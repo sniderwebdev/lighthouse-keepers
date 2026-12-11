@@ -20,3 +20,13 @@ class_name TestMarker
 func _ready() -> void:
 	# Invisible and inert. It is a coordinate with a name.
 	visible = false
+
+## Where this is on the ground plane. In a 2D room that is simply where it is;
+## the harness asks through this so one route can run in either kind of world.
+func plane_position() -> Vector2:
+	return global_position
+
+## How close counts as arrived, in this world's units (pixels here). Markers sit
+## ~20px from what they are for, so this stays inside Interactable.reach (34).
+func arrive_radius() -> float:
+	return 8.0

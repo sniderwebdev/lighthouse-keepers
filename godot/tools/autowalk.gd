@@ -120,6 +120,10 @@ const ROUTES: Dictionary = {
 	"crank_b": [[GO, "crank"], [TAP], [WAIT, 12.0]],
 	"crank_alone": [[GO, "crank"], [TAP], [WAIT, 14.0]],
 	"crank_couch": [[GO_BOTH, "crank", "crank_b"], [TAP_BOTH], [WAIT, 12.0]],
+	# The feel room, 2D or 3D — the marker ids are the same in both.
+	"feel_far": [[GO, "feel_far"], [WAIT, 30.0]],
+	"feel_crank_couch": [[GO_BOTH, "feel_crank", "feel_crank_b"], [TAP_BOTH], [WAIT, 6.0]],
+	"feel_walkabout": [[GO, "feel_far"], [GO, "feel_home"], [WAIT, 2.0]],
 }
 
 @export var route: String = "tour"
@@ -237,8 +241,11 @@ func _walk_to(prefix: String, marker_id: String) -> bool:
 		push_warning("autowalk: could not reach '%s' within %ds" % [marker_id, WALK_TIMEOUT])
 		return true
 
-	var to := marker.global_position - keeper.global_position
-	if to.length() > ARRIVE_RADIUS:
+	# Steered on the ground plane, in whatever units this world uses: pixels in a
+	# 2D room, metres in a 3D one. Both kinds of keeper and marker answer
+	# plane_position(), and the marker says how close counts as there.
+	var to: Vector2 = marker.plane_position() - keeper.plane_position()
+	if to.length() > float(marker.arrive_radius()):
 		_steer(prefix, to)
 		return false
 	# Arrived. Turn to whatever the marker says to face, so the thing we came for
@@ -264,7 +271,7 @@ func _dir_action(face: Vector2) -> String:
 func _dir_index(face: Vector2) -> int:
 	return int(round(atan2(-face.y, face.x) / (TAU / 8.0))) & 7
 
-func _keeper_for(prefix: String) -> Keeper:
+func _keeper_for(prefix: String) -> Node:
 	var world := _world()
 	if world == null:
 		return null
@@ -275,26 +282,27 @@ func _keeper_for(prefix: String) -> Keeper:
 		slot = Command.SLOT_B
 	elif not Net.is_couch() and not Net.claimed_slots.is_empty():
 		slot = Net.claimed_slots[0]
-	var keeper: Keeper = world.keeper_for(slot)
+	var keeper: Node = world.keeper_for(slot)
 	return keeper if keeper != null and keeper.is_local else null
 
-func _world() -> PlayableWorld:
+## Either kind of world. Untyped because a 2D room and a 3D room share a
+## contract (keeper_for) but not a base class.
+func _world() -> Node:
 	var host := get_tree().root.find_child("WorldHost", true, false)
 	if host == null:
 		return null
 	for child in host.get_children():
-		if child is PlayableWorld:
+		if child is PlayableWorld or child is PlayableWorld3D:
 			return child
 	return null
 
-func _marker(marker_id: String) -> TestMarker:
+func _marker(marker_id: String) -> Node:
 	var world := _world()
 	if world == null:
 		return null
-	for node in world.find_children("*", "TestMarker", true, false):
-		var marker := node as TestMarker
-		if marker != null and marker.marker_id == marker_id:
-			return marker
+	for node in world.find_children("*", "", true, false):
+		if (node is TestMarker or node is TestMarker3D) and node.marker_id == marker_id:
+			return node
 	return null
 
 # --- input ---

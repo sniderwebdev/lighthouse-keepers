@@ -138,6 +138,11 @@ func _physics_process(delta: float) -> void:
 		_gather_hold = maxf(0.0, _gather_hold - delta)
 	_apply_facing()
 
+## Where this keeper is on the ground plane — the harness's common language
+## for 2D and 3D rooms (see tools/autowalk.gd).
+func plane_position() -> Vector2:
+	return global_position
+
 ## Couch drop-in: this keeper was a mirror waiting for a partner who has now sat
 ## down at THIS machine. Stop replaying poses, start reading a pad.
 ##
