@@ -133,6 +133,16 @@ echo "=============================================================="
 echo "AC3 — the sliders exist, move, and persist"
 echo "=============================================================="
 
+# The self-test turns every bus DOWN one step and the mixer saves it. Run from
+# whatever the last run left behind, the levels ratchet to zero, a turn becomes
+# a no-op, and this check fails for a reason that is not in the code — after
+# having muted the game for the next human to launch it (found 2026-12-10:
+# audio.cfg read 0/0/0/0). Same disease as verify_m8's tuning.cfg, same cure:
+# start from the committed defaults, and leave the defaults behind.
+AUDIO_CFG="$HOME/Library/Application Support/Godot/app_userdata/Lighthouse Keepers/audio.cfg"
+reset_audio_cfg() { if [ -e "$AUDIO_CFG" ]; then mv -f "$AUDIO_CFG" "$OUT/audio.cfg.set-aside"; fi; }
+reset_audio_cfg
+
 VOL=VOL$TAG
 launch m10_vol --slot=keeper_a --world=$VOL --audio-selftest >/dev/null
 sleep 14
@@ -147,6 +157,7 @@ kill_all
 RELOADED=$(grep -oE "\[audio\] loaded: .*" "$OUT/m10_vol2.log" | tail -1)
 [ -n "$RELOADED" ]
 check "the levels survived relaunch" $? "${RELOADED:-nothing was loaded}"
+reset_audio_cfg
 
 # Controller-first law: a slider you have to drag is a slider a pad cannot use.
 # Comments stripped first: the file EXPLAINS why it has no HSlider, and a check

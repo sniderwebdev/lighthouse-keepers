@@ -306,6 +306,76 @@ gates remain), beach dressing, room dressing, remaining icons. Exit criteria:
 a stranger-couple could play Act 1 start to finish without the editor, and the
 author has run the full five-session arc in couch mode.
 
+## V3 LADDER — the 3D world (planned 2026-12-10, after DESIGN v3)
+
+DESIGN v3 changed two things: the world is 3D, and the game asks something of
+two people. The server, the wire, the UI and the content are untouched by the
+first; this ladder rebuilds the client's world layer room by room and then adds
+the three sanctioned sources of challenge. The 2D rooms and their verifiers
+stay working until M15 replaces them — nothing is deleted on the way.
+
+The 3D layer lives beside the 2D one (`godot/game3d/`, scenes suffixed `_3d`)
+and reuses everything that is not presentation: `Net`, `WorldState`,
+`Command`, `TideClock`, `DuskRamp`, the UI, the harness.
+
+## M12 — The 3D feel room
+
+The story-free tuning room, rebuilt in the v3 world. First because it is the
+smallest thing that exercises every new part: scripted models, the 3D keeper,
+the fixed camera, a sky and sea driven by the tide, zones, a tandem gate.
+
+Tasks:
+1. `art/blender/lk.py` (palette-locked kit, ink hull, glTF export),
+   `art/blender/build_models.py`, `tools/build_models.sh`.
+2. `Keeper3D`, `Interactor3D`/`Interactable3D`, `Crank3D`, `ShoreZone3D`,
+   `KeeperCamera3D`, `TideSky`, `PlayableWorld3D`, `TestMarker3D`.
+3. `scenes/feel_test_3d.tscn`, reachable as `--scene=feel3d`.
+4. The harness steers on the ground plane in either kind of world.
+
+Acceptance criteria (`tools/verify_m12.sh`):
+- [x] AC1 Every model on disk is rewritten by `tools/build_models.sh`; the kit
+      refuses a material colour that is not on the locked ramps.
+- [x] AC2 `feel3d` opens in couch mode with no script errors.
+- [x] AC3 The harness reaches `tm_feel_far` by marker; the tide closes the
+      sandbar; the SERVER reports the catch; the keeper is set down at the safe
+      return; inventory is unchanged; the camera kept both keepers in frame.
+- [x] AC4 Both slots reach the crank and the server fires the gate.
+- [x] AC5 Online: two instances, B sees A's mirror cross the room.
+- [x] AC6 Zero story content in the room.
+- [x] AC7 High water renders darker than low, with the keepers' light in it.
+- [ ] AC8 **A human playtest of the 3D room is logged in `PLAYTESTS.md`** —
+      the author and their partner, on the couch. Not a machine's to pass.
+
+Feel values: `Tuning.walk_speed` is unchanged and converted (24 px = 1 m).
+Camera framing (`KeeperCamera3D.NEAR_SIZE`/`FAR_SIZE`) and light energies are
+first guesses and belong to the playtest.
+
+## M13 — Asset production (outline)
+
+Models in the order the game meets them, each from a script: keepers (faces,
+hands, a carry pose), the tower, the cottage/hearth, the beach and jetty,
+resource nodes, stations, the crab. Replaces `ASSET_MANIFEST.md`'s sprite list
+with a model list. Gate: the author picks from renders, as with look-dev.
+
+## M14 — The two-person carry (outline)
+
+The first new challenge mechanic. `CARRY_ASSIST` (opcode 7) is already stubbed
+on the server. A heavy object moves only while both slots hold it; letting go
+costs the attempt, never the object. Built and tuned in the feel room first.
+Per DESIGN §5 it guards better hauls and shortcuts, never the only road.
+
+## M15 — Act 1 in the 3D world (outline; absorbs M11)
+
+Port beach and tower to 3D on the M13 models, with tide pressure tuned so the
+low-water window is a real decision. All M0–M10 verifiers are reinterpreted
+onto the 3D rooms (Testing law), then the 2D rooms are retired. Content
+Sessions 2–5 (old M11) land here. UI mocks are unchanged.
+
+## M16 — Storm nights (outline)
+
+The set piece: keep the lamp lit together. Uses the reserved storm phase.
+Needs the author's design sign-off before any task is written.
+
 ## Act 2 pre-decisions (locked now, implemented later)
 
 - **Zone authority**: Act 2 introduces coarse position truth — an `ENTER_ZONE`
