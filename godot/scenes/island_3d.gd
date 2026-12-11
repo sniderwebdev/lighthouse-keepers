@@ -20,6 +20,8 @@ func _ready() -> void:
 	EventBus.ambient_changed.emit(DuskRamp.ambient_for(_tide.t))
 	print("%.3f [island] open · %s" % [Time.get_unix_time_from_system(), Tuning.summary()])
 	EventBus.flag_changed.connect(_on_flag_changed)
+	EventBus.weather_changed.connect(_say_flood_line)
+	_tide.phase_changed.connect(_say_flood_line)
 	_budget_lights.call_deferred()
 
 func _on_flag_changed(_flag: String, _value: bool) -> void:
@@ -42,6 +44,9 @@ func _on_phase_changed(phase: String) -> void:
 # --- the tide takes the beach ---
 
 const CAUGHT_RETRY := 1.0
+## A gale drives the sea this much further up the sand (metres). Mirrors
+## WEATHER_SURGE in nakama/match_handler.ts — change them together.
+const SURGE := { "gale": 2.0 }
 var _caught_cooldown: Dictionary = {}
 
 ## The shore here is an L, so there is no box to stand a zone in and no wall to
@@ -50,7 +55,8 @@ var _caught_cooldown: Dictionary = {}
 ## tide) and what happens. Standing on the pier is standing above it.
 func _physics_process(delta: float) -> void:
 	super(delta)
-	var line := float(flood_lines.get(_tide.phase, -INF))
+	var line := flood_line()
+	var bar := float(flood_lines.get("MID", 11.0)) + surge()
 	for slot in [Command.SLOT_A, Command.SLOT_B]:
 		_caught_cooldown[slot] = maxf(0.0, float(_caught_cooldown.get(slot, 0.0)) - delta)
 		var keeper := keeper_for(slot)
@@ -61,7 +67,22 @@ func _physics_process(delta: float) -> void:
 		if u >= line or on_deck(at.x, at.y):
 			continue
 		_caught_cooldown[slot] = CAUGHT_RETRY
-		Net.send_command(Command.caught(slot, "sandbar" if u < float(flood_lines.get("MID", 11.0)) else "mid_beach"))
+		Net.send_command(Command.caught(slot, "sandbar" if u < bar else "mid_beach"))
+
+func surge() -> float:
+	return float(SURGE.get(String(WorldState.weather.get("kind", "clear")), 0.0))
+
+## How far inland the water reaches right now: the tide's line, and in a gale
+## a few metres more. The server holds the same two numbers.
+func flood_line() -> float:
+	if not flood_lines.has(_tide.phase):
+		return -INF
+	return float(flood_lines[_tide.phase]) + surge()
+
+func _say_flood_line(_kind: String = "") -> void:
+	print("%.3f [island] flood line %.1f (phase=%s weather=%s)" % [
+		Time.get_unix_time_from_system(), flood_line(), _tide.phase, WorldState.weather.get("kind", "clear"),
+	])
 
 ## CLAUDE.md: at most three warm lights in a scene besides the sky. Said out
 ## loud so a verifier can hold the scene to it.

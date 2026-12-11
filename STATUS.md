@@ -64,6 +64,21 @@ The author set a new direction (2026-12-10) and it is now law:
   manifest check can only pass once the manifest is committed; it was re-run
   after the commit). **M8 was not run**; the
   binaries in `build/` predate M14, M15 and M16.
+- **M16 slice 2 is built (2026-12-11): weather with teeth.** The author's
+  reply to the slice 1 report was "I like it all", read by the lead as a yes to
+  the look and to all four proposals. Built: a gale takes two metres more beach
+  (server `floodLine`, mirrored on the island); rain refills the pools and a
+  gale that has ended restocks driftwood, kelp, brass and glass; the log gets
+  `weather:gale`. Mist has no rule — the fog itself is the limit. The storm
+  night is DESIGNED in PLAN.md § M16 slice 4 and NOT built; it waits on the
+  author. `verify_m16.sh` 38/38; M2 16, M3 15, M6 24, M9 19, M14 16, M15 21,
+  M15-act1 26 re-run after the server change, 0 failures
+  `[VERIFIED 2026-12-11]`. M0, M1, M4, M5, M7, M10, drop-in, M12, M13 were NOT
+  re-run after slice 2 and are `[CARRIED]` from earlier the same day.
+  Judgments to check: the surge is 2 m (3 m left the yard's spawn 0.6 m from
+  the water at high tide); a keeper in the surge band is caught under the
+  sandbar's rule because the server still cannot see positions; whether mist
+  alone makes one keeper guide the other is unproven — it is a feel question.
 - **Three things failed once and passed on re-run, unchanged** — recorded
   because a pass that needed a second go is not the same as a pass: M9 "the
   world really was at high water" (the built app did not come live in 45 s);

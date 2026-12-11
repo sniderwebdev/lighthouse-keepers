@@ -515,21 +515,49 @@ writes shared state.
 **Not provable by machine:** that it looks right. Judged from
 `.m16-evidence/*.png` by the lead; the author's eye is the real test.
 
-### Slice 2 — weather with teeth (PROPOSED — needs the author)
+### Slice 2 — weather with teeth (DONE — author: "I like it all", 2026-12-11)
 
-Pillar 1 allows challenge from two-person jobs, tide pressure and storm nights
-only, so each of these is filed under one of those three:
+Each is filed under one of pillar 1's three sources of challenge.
 
-- **Mist is a two-person job.** In mist you see about ten metres. A keeper at
-  the lit lamp (or holding a lantern on the pier) is the mark the other walks
-  home by. No rule changes; the fog does it.
-- **A gale is tide pressure.** The swash already runs further up the sand in a
-  gale. Make the server's flood line follow it — the water takes a few metres
-  more beach — so a run to the sandbar is tighter in bad weather.
-- **Rain fills, a gale delivers.** Rain refills the tide pools mid-cycle; the
-  low water after a gale leaves extra flotsam on the sand. Bad weather pays.
-- **The storm night** (the old M16): a gale at high water in which the lamp
-  must be kept lit together. Still needs its own design.
+1. **A gale is tide pressure.** `WEATHER_SURGE` (server) / `SURGE` (island):
+   two metres more beach at MID and HIGH. `floodLine(phase, weather)` is pure.
+   A carryable resting in the reach is taken back when the gale arrives; a
+   keeper standing in it reports `caught` on the sandbar's rule. Two metres,
+   not three: three left the yard's spawn 0.6 m from the water at high tide.
+2. **Bad weather pays.** `weatherTurned`: rain or a gale arriving restocks the
+   pools (`fish_stub`, `smooth_stone`); a gale ENDING restocks `driftwood`,
+   `kelp`, `brass_scrap`, `glass_shard`, and the evening's log gets
+   `weather:gale`.
+3. **Mist is a two-person job.** No rule: the mist sheets thin to nothing
+   within ~2.5 m of a keeper and are whole by ~10 m, and are lit by the lamp
+   and lanterns. Whether that is ENOUGH to make one keeper guide the other is
+   a feel question no machine can answer.
+
+**AC (machine, `verify_m16.sh` AC7):** the flood line per phase and weather; a
+spot 12 m inland is dry at MID when fair and catches a keeper in a gale; rain
+does not bring driftwood, a blowing gale does not, a gale that has ended does,
+and the server did it; the log has the line.
+
+### Slice 4 — the storm night (DESIGNED by the lead, NOT BUILT)
+
+The set piece pillar 1 reserved. Proposed, for the author to cut or change:
+
+- **When:** once the lamp is lit (after Act 1's last milestone), a gale that
+  arrives at HIGH water is a storm night. Never before the lamp exists, and at
+  most one evening in three.
+- **What it asks:** the lamp gutters. It has a flame that drops over about a
+  minute; one keeper at the crank holds it up, and the crank only turns while
+  the other feeds the lamp works from the driftwood pile at the tower door. So
+  one is inside turning and one is going out into the weather and back.
+- **What makes it a co-op job and not a chore:** the one outside cannot see
+  far (rain, dark), and the tower's beam is their way home — which is only as
+  bright as the one inside is keeping it.
+- **Losing:** if the flame goes out, the storm passes anyway and the lamp is
+  simply dark until relit by the usual two-handed crank. Nothing is taken.
+- **Winning:** the lamp held through the storm brings something in on the next
+  low water that no other night does (a wreck's bell rope, toward Act 2).
+- **Needs before building:** the author's yes to the shape; numbers by
+  playtest.
 
 ### Slice 3 — owed polish
 

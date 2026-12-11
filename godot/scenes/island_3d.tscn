@@ -534,6 +534,12 @@ script = ExtResource("99")
 marker_id = "isle_yard"
 face = Vector2(1, 0)
 
+[node name="tm_surge_band" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 24.0, 0, 21.6)
+script = ExtResource("99")
+marker_id = "surge_band"
+face = Vector2(0, 1)
+
 [node name="tm_pier_start" type="Marker3D" parent="." groups=["grounded"]]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 30.5, 0, 12.2)
 script = ExtResource("99")

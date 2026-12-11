@@ -163,12 +163,29 @@ const ROOM_INLAND: { [room: string]: (x: number, z: number) => number } = {
 };
 const FLOOD_LINE: { [phase: string]: number } = { LOW: -1000, MID: 11, HIGH: 22, STORM: 22 };
 
+// WEATHER WITH TEETH (DESIGN.md §2, approved by the author 2026-12-11).
+// A gale drives the sea further up the sand than the tide alone would: this
+// many metres more, at MID and at HIGH. Low water is still low water. Mirrored
+// by SURGE in godot/scenes/island_3d.gd — change them together. Feel value.
+const WEATHER_SURGE: { [kind: string]: number } = { clear: 0, mist: 0, rain: 0, gale: 2 };
+// Rain fills the pools: these come back the moment it starts, whatever cycle
+// they were taken on.
+const RAIN_FILLS: string[] = ["fish_stub", "smooth_stone"];
+// What a gale throws up the beach, there for the taking once it has blown out.
+const GALE_FLOTSAM: string[] = ["driftwood", "kelp", "brass_scrap", "glass_shard"];
+
+/// Pure: how far inland the water reaches, for this tide under this weather.
+function floodLine(phase: string, weather: string): number {
+  const line = FLOOD_LINE[phase];
+  if (line === undefined) return -1000;
+  return line <= 0 ? line : line + (WEATHER_SURGE[weather] || 0);
+}
+
 /// Pure: is a thing resting here under water at this phase?
-function carryFlooded(def: CarryDef, rest: CarryRest, phase: string): boolean {
+function carryFlooded(def: CarryDef, rest: CarryRest, phase: string, weather: string): boolean {
   const inland = ROOM_INLAND[def.room];
   if (!inland || rest.placed) return false;
-  const line = FLOOD_LINE[phase];
-  return line !== undefined && inland(rest.x, rest.z) < line;
+  return inland(rest.x, rest.z) < floodLine(phase, weather);
 }
 const CARRYABLES: { [id: string]: CarryDef } = {
   // A fixture for the story-free feel room: a heavy crate, and a mark to set it
@@ -550,7 +567,7 @@ function carryRelease(
       s.world.carry[id] = rest;
       s.dirty = true;
       logger.info("carry %s set down at %s,%s (%s) in %s", id, rest.x.toFixed(2), rest.z.toFixed(2), why, s.worldId);
-      if (carryFlooded(def, rest, s.world.tide.phase)) {
+      if (carryFlooded(def, rest, s.world.tide.phase, s.world.weather.kind)) {
         // Set down in the water: the sea has it before it settles.
         delete s.world.carry[id];
         logger.info("carry %s taken back by the tide in %s", id, s.worldId);
@@ -581,7 +598,7 @@ function carryTide(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logger?
     const def = CARRYABLES[id];
     if (!s.world.carry[id]) continue;                       // never moved: already home
     if ((s.holding[id] || []).length === 2) continue;       // in hands: the keepers are the ones at risk
-    if (!carryFlooded(def, s.world.carry[id], s.world.tide.phase)) continue;
+    if (!carryFlooded(def, s.world.carry[id], s.world.tide.phase, s.world.weather.kind)) continue;
     delete s.world.carry[id];
     delete s.holding[id];
     s.dirty = true;
@@ -789,10 +806,12 @@ const matchSignal: nkruntime.MatchSignalFunction = (ctx, logger, nk, d, tick, st
       return { state: s, data: JSON.stringify({ ok: false, error: "unknown weather" }) };
     }
     // `hold` pins it: the natural roll is skipped until a later set_weather.
+    const was = s.world.weather.kind;
     s.world.weather = { kind: kind, since: weatherHalf(s.world.tide) };
     s.weatherHeld = req.hold !== false;
     s.dirty = true;
     broadcast(d, { weather: s.world.weather });
+    weatherTurned(s, was, kind, d, logger);
     logger.warn("DEV: weather of %s set to %s", s.worldId, kind);
     return { state: s, data: JSON.stringify({ ok: true, kind: kind }) };
   }
@@ -1234,14 +1253,47 @@ function rollWeather(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logge
   if (s.weatherHeld) return;
   const half = weatherHalf(s.world.tide);
   if (s.world.weather.since === half) return;
-  const kind = nextWeather(s.world.weather.kind, half, Math.random());
-  const changed = kind !== s.world.weather.kind;
+  const before = s.world.weather.kind;
+  const kind = nextWeather(before, half, Math.random());
+  const changed = kind !== before;
   s.world.weather = { kind: kind, since: half };
   s.dirty = true;
   if (changed) {
     broadcast(dispatcher, { weather: s.world.weather });
+    weatherTurned(s, before, kind, dispatcher, logger);
     if (logger) logger.info("weather of %s turned %s (half %d)", s.worldId, kind, half);
   }
+}
+
+/// What a change in the weather does to the world, beyond how it looks.
+/// Rain fills the pools. A gale takes more beach while it blows — so anything
+/// left lying in its reach goes back to the sea — and when it has blown out it
+/// leaves the sand full of what it dropped. Bad weather costs a little and
+/// pays (DESIGN.md pillar 1: demanding, never cruel).
+function weatherTurned(s: MatchState, was: string, now: string, dispatcher: nkruntime.MatchDispatcher, logger?: nkruntime.Logger) {
+  if (was === now) return;
+  let items: string[] = [];
+  if (now === "rain" || now === "gale") items = items.concat(RAIN_FILLS);
+  if (was === "gale") {
+    items = items.concat(GALE_FLOTSAM);
+    note(s, "weather:gale");
+  }
+  const restocked: { [id: string]: boolean } = {};
+  let any = false;
+  for (const id in s.world.nodes) {
+    const def = NODES[id];
+    if (def && items.indexOf(def.item) >= 0) {
+      delete s.world.nodes[id];
+      restocked[id] = true;
+      any = true;
+    }
+  }
+  if (any) {
+    s.dirty = true;
+    broadcast(dispatcher, { nodes: restocked });
+    if (logger) logger.info("weather %s -> %s restocked %s in %s", was, now, Object.keys(restocked).join(","), s.worldId);
+  }
+  carryTide(s, dispatcher, logger);
 }
 
 function normaliseWeather(stored: any): WeatherState {

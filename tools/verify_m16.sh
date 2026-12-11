@@ -223,6 +223,63 @@ stop_all
 
 echo
 echo "=============================================================="
+echo "AC7 — weather with teeth: a gale takes more beach, and bad weather pays"
+echo "=============================================================="
+NODE_OUT=$(node - "$REPO/nakama/build/index.js" <<'JS'
+const src = require("fs").readFileSync(process.argv[2], "utf8");
+const grab = (re) => { const m = src.match(re); if (!m) throw new Error("missing " + re); return m[0]; };
+eval(grab(/var FLOOD_LINE = [^;]+;/) + grab(/var WEATHER_SURGE = [^;]+;/) + grab(/function floodLine\([\s\S]*?\n}/) + ";globalThis.fl = floodLine;");
+console.log(["LOW", "MID", "HIGH"].map((p) => p + ":" + fl(p, "clear") + "/" + fl(p, "gale")).join(" "),
+  "others=" + ["mist", "rain"].every((k) => fl("MID", k) === fl("MID", "clear")));
+JS
+)
+echo "$NODE_OUT" | grep -q "LOW:-1000/-1000 MID:11/13 HIGH:22/24 others=true"
+check "a gale takes two metres more beach at mid and high water, and only a gale" $? "clear/gale $NODE_OUT"
+
+W=$(world WF)
+launch v_surge --couch-both --world=$W --scene=island3d --autowalk=isle_surge_pose
+wait_log "$(L v_surge)" "\[weather\] clear \(on arrival\)" 30
+wait_log "$(L v_surge)" "step 0 go done" 40
+set_tide $W 0.3
+wait_log "$(L v_surge)" "flood line 11.0 \(phase=MID weather=clear\)" 20
+sleep 4
+DRY=$(grep -c "\[caught\]\|caught={keeper_a" "$(L v_surge)" || true)
+[ "$DRY" = "0" ]
+check "twelve metres up the sand is dry at mid tide on a fair evening" $? "$DRY caught in 4 s standing there"
+set_weather $W gale
+wait_log "$(L v_surge)" "flood line 13.0 \(phase=MID weather=gale\)" 20
+check "the gale moves the line on the client" $? "$(grep -oE 'flood line 13.0.*' "$(L v_surge)" | head -1)"
+wait_log "$(L v_surge)" "caught=\{[^}]*keeper_a" 20
+check "and the same spot is the sea's now: the keeper standing there is caught" $? "$(grep -oE 'caught=\{[^}]*\}' "$(L v_surge)" | grep keeper_a | head -1)"
+stop_all
+
+W=$(world WG)
+launch v_pay --couch-both --world=$W --scene=island3d --autowalk=gather_once
+wait_log "$(L v_pay)" "\[node\] driftwood_01 visible=false" 40
+check "the driftwood is taken" $? "$(grep -oE '\[node\] driftwood_01 visible=false' "$(L v_pay)" | head -1)"
+# The node says "visible=true" once when the world opens; count from there.
+BACK() { grep -c "\[node\] driftwood_01 visible=true" "$(L v_pay)" || true; }
+BEFORE=$(BACK)
+set_weather $W rain
+sleep 3
+[ "$(BACK)" = "$BEFORE" ]
+check "rain does not bring driftwood (it fills the pools, nothing else)" $? "still gone under rain"
+set_weather $W gale
+sleep 2
+[ "$(BACK)" = "$BEFORE" ]
+check "a gale brings nothing while it is still blowing" $? "still gone in the gale"
+set_weather $W clear
+for i in $(seq 1 30); do [ "$(BACK)" != "$BEFORE" ] && break; sleep 0.5; done
+[ "$(BACK)" != "$BEFORE" ]
+check "when the gale has blown out, the sand is full again" $? "$(grep -oE '\[node\] driftwood_01 visible=true' "$(L v_pay)" | head -1)"
+server_log | grep -q "weather gale -> clear restocked .*driftwood_01.* in $W"
+check "and that was the server's doing" $? "$(server_log | grep -oE "weather gale -> clear restocked [a-z0-9_,]+ in $W" | head -1)"
+grep -q '"weather:gale"' "$REPO/godot/content/log/entries.tres" && grep -q 'note(s, "weather:gale")' "$REPO/nakama/match_handler.ts"
+check "the keeper's log remembers the gale" $? "weather:gale has a line"
+stop_all
+
+echo
+echo "=============================================================="
 echo "AC6 — the law holds"
 echo "=============================================================="
 WRITES=$(grep -nE "WorldState\.[a-z_]+(\[[^]]*\])? *=[^=]|Net\.send_command" "$REPO"/godot/game3d/weather_rig.gd "$REPO"/godot/game3d/tide_sky.gd | wc -l | tr -d ' ')
@@ -238,5 +295,5 @@ ERRS=$(cat "$OUT"/v_*.log | grep -cE "SCRIPT ERROR|Parse Error|Invalid call|Inva
 check "no script or engine errors in any run" $? "$ERRS"
 
 echo
-echo "M16 (slice 1): $pass passed, $fail failed"
+echo "M16 (slices 1-2): $pass passed, $fail failed"
 [ "$fail" = "0" ]

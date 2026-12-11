@@ -74,9 +74,10 @@ The move to 3D changes none of this: no camera stick, no aiming, no cursor.
 - **Sea, sky and weather are the realistic register (DESIGN.md §6a).** Models
   stay faceted; water, rain, mist and light behave like the real thing. They
   are built from shaders and noise made in code — still no photo textures — and
-  they are **presentation only**: which weather it is comes from
-  `WorldState.weather` (server-owned, like the tide), and nothing drawn decides
-  anything. The weather adds no `Light3D`.
+  what is DRAWN is presentation only: which weather it is comes from
+  `WorldState.weather` (server-owned, like the tide), and every rule the
+  weather has (the gale's surge, what rain and gales restock) lives in
+  `match_handler.ts`. Nothing drawn decides anything. The weather adds no `Light3D`.
 - **Do not turn on `light_angular_distance` (PCSS) on the sun, and keep
   `shadows_disabled` on any full-screen transparent sheet.** Both timed the GPU
   out on the author's Mac (Metal) — found by bisection, 2026-12-11.

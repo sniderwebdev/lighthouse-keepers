@@ -2,7 +2,7 @@
 
 Execute top-down. Mark items terminal in place.
 
-Queue version: 2026-12-11.2
+Queue version: 2026-12-11.3
 
 Written by the lead in the same session that implemented it, at the author's
 instruction ("act as lead", 2026-12-10). Direction: DESIGN.md v3; ladder:
@@ -61,8 +61,12 @@ small and dark), the east beach is bare, interiors float in a void.
 Author, 2026-12-11: the environment plays a major role and looks real. Server
 weather, the new sea, rain, mist, gale, sound. `tools/verify_m16.sh`.
 
-## 13. [BLOCKED: needs the author] M16 slice 2 — weather with teeth
-Four proposals in PLAN.md § M16. Each adds challenge, so each needs a yes.
+## 13. [DONE] M16 slice 2 — weather with teeth
+Approved by the author 2026-12-11 ("I like it all"). Gale surge, rain and
+gale restocks, mist. `verify_m16.sh` AC7.
+
+## 13a. [BLOCKED: needs the author] M16 slice 4 — the storm night
+Designed in PLAN.md § M16 slice 4. Needs a yes to its shape before building.
 
 ## 14. [ ] M16 slice 3 — owed weather polish (PLAN.md § M16)
 

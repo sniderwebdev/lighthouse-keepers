@@ -60,10 +60,17 @@ weather is an event, bad weather is always followed by fair, a new world's
 first evening is fair, and the first gale waits. How it looks and sounds is
 §6a.
 
-*What the weather does to play is not decided yet.* Today it changes what you
-can see and hear and nothing you can do. The lead's proposals for giving it
-teeth without breaking "never cruel" are in PLAN.md § M16 and need the author's
-word, because pillar 1 allows challenge from three places only.
+**What the weather does to play** (author-approved 2026-12-11, "I like it
+all"). Each is filed under one of pillar 1's three sources of challenge:
+
+- *Mist is a two-person job.* You see about ten metres. A lit lamp, or a
+  keeper holding a lantern, is the mark the other walks home by.
+- *A gale is tide pressure.* The sea reaches two metres further up the sand at
+  mid and high water. Anything left in that reach goes back to the sea; a
+  keeper standing in it is caught.
+- *Bad weather pays.* Rain fills the tide pools at once. When a gale has blown
+  out, the driftwood, kelp, brass and glass are all back on the sand.
+- *The storm night* is designed in PLAN.md § M16 slice 4 and not built.
 
 Zone gating is concentric from the tower:
 

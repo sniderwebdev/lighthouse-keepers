@@ -163,6 +163,8 @@ const ROUTES: Dictionary = {
 	# Weather (M16): out along the pier, where the sea is all round you.
 	"isle_pier_pose": [[GO, "pier_start"], [GO, "pier_end"], [WAIT, 120.0]],
 	"isle_pier_mid_pose": [[GO, "pier_start"], [GO, "pier_mid"], [WAIT, 120.0]],
+	# Sand the tide leaves dry at MID and a gale does not (12 m inland).
+	"isle_surge_pose": [[GO, "surge_band"], [WAIT, 120.0]],
 	"isle_yard_pose": [[GO, "isle_yard"], [WAIT, 120.0]],
 	# Elio's sea chest (M15): up from the west bar to the cottage door.
 	"isle_chest": [[GO_BOTH, "isle_chest_a", "isle_chest_b"], [TAP_BOTH], [WAIT_LIFTED, "sea_chest", true],

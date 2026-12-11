@@ -298,3 +298,14 @@ Rules as built (`sea_chest` in `match_handler.ts`):
 #### The Crab — idle_after_chest_home (one line, for the M15 port)
 - "That chest sat on the bar a year. One pair of hands got it that far. I
   watched him try. …I am glad it was not me who had to say so."
+
+### The weather (lead-authored, 2026-12-11 — DESIGN §2, PLAN M16)
+
+Rules the author approved ("I like it all", 2026-12-11): mist shortens sight; a
+gale takes two metres more beach; rain fills the tide pools; a gale leaves the
+sand full of driftwood, kelp, brass and glass once it has blown out.
+
+Log line, written once for an evening a gale blew through (`weather:gale`):
+
+> A gale came through. We sat it out by the fire and listened to it try the
+> door. When it had blown itself out, the sand was full of what it had dropped.
