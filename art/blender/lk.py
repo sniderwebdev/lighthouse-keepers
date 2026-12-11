@@ -36,7 +36,7 @@ RAMP = set(SKY + [SEA1, SEA2, SEA3, SEA4, WARM1, YEL, WARM, CORE, RED, RED2, CRE
                   "#f2b285", "#d8ecdf"])
 
 #: How far the ink hull stands off a character, in metres.
-INK_WIDTH = 0.034
+INK_WIDTH = 0.045
 
 
 def reset(seed=7):

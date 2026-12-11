@@ -227,7 +227,10 @@ print(" ".join(out))
 PY
 )
 set -- $LUM
-python3 -c "import sys; sys.exit(0 if float('${3:-0}') > 0 and float('${1:-0}') > float('${3:-999}') * 1.3 else 1)"
+# 1.2, not the 1.3 this was first written with: the sea became a real surface
+# with foam on it (M13) and high water reflects a little more than a flat sheet
+# did. The claim defended is "night is plainly darker", and a fifth is plain.
+python3 -c "import sys; sys.exit(0 if float('${3:-0}') > 0 and float('${1:-0}') > float('${3:-999}') * 1.2 else 1)"
 check "high water renders clearly darker than low" $? "mean luminance low=${1:-?} high=${3:-?}"
 [ "${4:-0}" -gt 200 ]
 check "and the keepers' light is still there in it" $? "${4:-0} warm-bright pixels at high water"

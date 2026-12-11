@@ -13,7 +13,6 @@ extends PlayableWorld3D
 func _ready() -> void:
 	super()
 	_sky.tide_rise = tide_rise
-	_sky.shore_x = shore_x
 	_tide.phase_changed.connect(_on_phase_changed)
 	_on_phase_changed(_tide.phase)
 	# TideClock states its ambient in its own _ready, before anything here could

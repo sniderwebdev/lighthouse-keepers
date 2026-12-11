@@ -33,11 +33,9 @@ var _clock: TideClock
 var _sun: DirectionalLight3D
 var _env: Environment
 var _water: MeshInstance3D
-var _water_mat: StandardMaterial3D
-var _foam: MeshInstance3D
-## Set by the world: where along x the ground is at a given height. With it the
-## sea gets a foam line exactly where it meets the sand.
-var shore_x: Callable
+var _water_mat: ShaderMaterial
+## Middle of the world on the ground plane; the sea is centred on it.
+var centre := Vector2(24, 14)
 
 func _ready() -> void:
 	_clock = get_node_or_null(tide_clock) as TideClock
@@ -68,27 +66,17 @@ func _build() -> void:
 
 	_water = MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(400, 400)
+	plane.size = Vector2(240, 240)
+	plane.subdivide_width = 96
+	plane.subdivide_depth = 96
 	_water.mesh = plane
-	_water_mat = StandardMaterial3D.new()
-	_water_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_water_mat.roughness = 0.18
-	_water_mat.metallic = 0.0
+	_water_mat = ShaderMaterial.new()
+	_water_mat.shader = preload("res://game3d/sea.gdshader")
 	_water.material_override = _water_mat
 	_water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	# Sits wherever the world is, so a room far from the origin still has a sea.
+	_water.position = Vector3(centre.x, 0.0, centre.y)
 	add_child(_water)
-
-	_foam = MeshInstance3D.new()
-	var strip := BoxMesh.new()
-	strip.size = Vector3(0.22, 0.02, 400.0)
-	_foam.mesh = strip
-	var foam_mat := StandardMaterial3D.new()
-	foam_mat.albedo_color = Color("#ece2d0")
-	foam_mat.roughness = 1.0
-	_foam.material_override = foam_mat
-	_foam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_foam.visible = false
-	add_child(_foam)
 
 func _process(_delta: float) -> void:
 	_apply()
@@ -115,11 +103,9 @@ func _apply() -> void:
 	_env.background_color = C_SEA_DEEP.darkened(lerpf(0.55, 0.1, dusk))
 
 	_water.position.y = level * tide_rise
-	if shore_x.is_valid():
-		_foam.visible = true
-		_foam.position = Vector3(float(shore_x.call(_water.position.y)), _water.position.y + 0.012, 0.0)
 	var sea := C_SEA_DEEP.lerp(C_SEA, dusk)
-	_water_mat.albedo_color = Color(sea.r, sea.g, sea.b, 0.86)
+	_water_mat.set_shader_parameter("sea", sea)
+	_water_mat.set_shader_parameter("foam", Color("#ece2d0").lerp(Color("#3f818b"), 1.0 - dusk * 0.6 - 0.25))
 
 ## The dusk ramp, read continuously. The 2D game stepped it because its dither
 ## law forbade gradients; v3 retired that law, and a real sunset does not step.

@@ -1,0 +1,54 @@
+extends PlayableWorld3D
+## The island, in the v3 world: the tower on its rise, home beside it, the pier,
+## the L of beach the tide takes twice a cycle.
+##
+## This is the stage Act 1 will be ported onto (PLAN.md M15) and, until then, a
+## place to walk the models in the light they were made for. It holds no story:
+## no bottles, no milestones, no dialogue. The tower reads `lamp_lit` and stays
+## dark without it.
+
+@onready var _tide: TideClock = %TideClock
+@onready var _sky: TideSky = %Sky
+@onready var _window_light: OmniLight3D = %WindowLight
+@onready var _tower: Tower3D = $Tower
+
+func _ready() -> void:
+	super()
+	_sky.tide_rise = tide_rise
+	_tide.phase_changed.connect(_on_phase_changed)
+	_on_phase_changed(_tide.phase)
+	EventBus.ambient_changed.emit(DuskRamp.ambient_for(_tide.t))
+	print("%.3f [island] open · %s" % [Time.get_unix_time_from_system(), Tuning.summary()])
+	EventBus.flag_changed.connect(_on_flag_changed)
+	_budget_lights.call_deferred()
+
+func _on_flag_changed(_flag: String, _value: bool) -> void:
+	_budget_lights.call_deferred()
+
+## Three warm lights, never four. Once the lamp is lit it floods the yard, so
+## the cottage's window stops being a light SOURCE (the glass still glows) and
+## the budget stays: lamp, and the two lanterns the keepers carry.
+func _budget_lights() -> void:
+	_window_light.visible = not _tower.is_lit()
+	_report_lights()
+
+func _on_phase_changed(phase: String) -> void:
+	print("%.3f [beach] phase=%s t=%.4f water_y=%.2f" % [
+		Time.get_unix_time_from_system(), phase, _tide.t, _tide.water_level * tide_rise,
+	])
+
+## CLAUDE.md: at most three warm lights in a scene besides the sky. Said out
+## loud so a verifier can hold the scene to it.
+func _report_lights() -> void:
+	var lit: PackedStringArray = []
+	for node in find_children("*", "Light3D", true, false):
+		var light := node as Light3D
+		if light is DirectionalLight3D or not light.is_visible_in_tree():
+			continue
+		# A sweeping beam and the lamp it comes from are one source.
+		if light is SpotLight3D and light.get_parent() is Tower3D:
+			continue
+		lit.append(String(light.get_parent().name) if light.name.begins_with("@") else String(light.name))
+	print("%.3f [island] warm lights: %d (%s)" % [
+		Time.get_unix_time_from_system(), lit.size(), ", ".join(lit),
+	])

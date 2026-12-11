@@ -42,6 +42,7 @@ const SCENES := {
 	"feel": "res://scenes/feel_test.tscn",
 	# The 3D world (DESIGN v3). Ported room by room; this is the first.
 	"feel3d": "res://scenes/feel_test_3d.tscn",
+	"island3d": "res://scenes/island_3d.tscn",
 }
 const DEFAULT_SCENE := "beach"
 

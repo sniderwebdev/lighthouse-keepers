@@ -123,6 +123,11 @@ const ROUTES: Dictionary = {
 	# The feel room, 2D or 3D — the marker ids are the same in both.
 	"feel_far": [[GO, "feel_far"], [WAIT, 30.0]],
 	"feel_crank_couch": [[GO_BOTH, "feel_crank", "feel_crank_b"], [TAP_BOTH], [WAIT, 6.0]],
+	# The 3D island.
+	"isle_pier": [[GO, "isle_pier_head"], [GO, "isle_pier_end"], [WAIT, 60.0]],
+	"isle_beach": [[GO, "isle_pier_head"], [GO, "isle_beach"], [WAIT, 60.0]],
+	"isle_tower": [[GO, "isle_tower"], [WAIT, 60.0]],
+	"isle_tour": [[GO, "isle_tower"], [GO, "isle_home"], [GO, "isle_pier_head"], [GO, "isle_pier_end"], [WAIT, 2.0]],
 	"feel_walkabout": [[GO, "feel_far"], [GO, "feel_home"], [WAIT, 2.0]],
 }
 

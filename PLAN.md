@@ -350,12 +350,39 @@ Feel values: `Tuning.walk_speed` is unchanged and converted (24 px = 1 m).
 Camera framing (`KeeperCamera3D.NEAR_SIZE`/`FAR_SIZE`) and light energies are
 first guesses and belong to the playtest.
 
-## M13 — Asset production (outline)
+## M13 — The island's models, and the stage they stand on
 
-Models in the order the game meets them, each from a script: keepers (faces,
-hands, a carry pose), the tower, the cottage/hearth, the beach and jetty,
-resource nodes, stations, the crab. Replaces `ASSET_MANIFEST.md`'s sprite list
-with a model list. Gate: the author picks from renders, as with look-dev.
+The author's instruction (2026-12-10): do not wait on the playtest — judge the
+look from the running game and keep going. So M13 is judged from in-engine
+screenshots by the lead, and the author keeps the last word on all of it.
+
+Tasks:
+1. Models, each from `art/blender/build_models.py`: tower (lamp and windows as
+   separate objects the game lights), cottage, pier, driftwood, kelp, three
+   rocks, the crab (inked, limbs separate), the island's ground.
+2. The island is a height GRID plus decks, not one slope: `PlayableWorld3D`
+   reads it from `island.json`, so feet, mesh and pier agree.
+3. `sea.gdshader`: faceted swell, clear shallows, foam where it meets anything.
+4. `scenes/island_3d.tscn` (`--scene=island3d`): the stage Act 1 is ported onto
+   in M15. No story in it. `Tower3D` reads `lamp_lit` and is dark without it.
+
+Acceptance criteria (`tools/verify_m13.sh`):
+- [x] AC1 Every model is rewritten by the build; the ink outline is on
+      `keeper_a`, `keeper_b` and `crab` and on nothing else.
+- [x] AC2 `island3d` opens; the lamp is dark; at most three warm lights.
+- [x] AC3 The harness tours tower → home → pier head → pier end by marker and
+      ends standing on the deck; the camera holds both keepers throughout.
+- [x] AC4 Setting `lamp_lit` on the server lights the tower on the client, and
+      the lamp is one of three lights, not a fourth.
+- [x] AC5 Online: B sees A's mirror walk the pier, at deck height.
+- [x] AC6 No story content.
+- [x] AC7 Five screenshots written; night darker than dusk; a lit lamp
+      brighter than an unlit night.
+
+Still owed inside M13 (not started): keeper faces/hands and a carry pose,
+resource nodes, stations, the hearth and tower INTERIOR, a walk cycle better
+than swinging limbs. `ASSET_MANIFEST.md` still lists sprites and needs
+rewriting as a model list.
 
 ## M14 — The two-person carry (outline)
 

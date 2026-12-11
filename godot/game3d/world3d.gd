@@ -32,6 +32,15 @@ var room := Rect2(0, 0, 48, 28)
 var tide_rise := 1.6
 var zone_lines: Dictionary = {}
 var _profile: Array = []
+## Or, for a world whose ground is not one slope: heights on a grid, and decks
+## (piers, platforms) that stand above it — [x0, z0, x1, z1, y] each.
+var _grid: PackedFloat32Array = []
+var _grid_nx := 0
+var _grid_nz := 0
+var _grid_step := 1.0
+var _decks: Array = []
+## Named points the terrain script chose, so the scene never repeats a number.
+var places: Dictionary = {}
 
 var _keepers: Dictionary = {}   ## slot -> Keeper3D
 var _dropin_cooldown := 0.0
@@ -81,10 +90,24 @@ func _load_terrain() -> void:
 	tide_rise = float(data.get("tide_rise", tide_rise))
 	_profile = data.get("profile", [])
 	zone_lines = data.get("zones", {})
+	places = data.get("places", {})
+	_decks = data.get("decks", [])
+	var grid: Dictionary = data.get("grid", {})
+	if not grid.is_empty():
+		_grid_step = float(grid["step"])
+		_grid_nx = int(grid["nx"])
+		_grid_nz = int(grid["nz"])
+		_grid = PackedFloat32Array(grid["h"])
 
 ## Height of the ground under a point. One profile along x, straight between its
 ## points — the same numbers the mesh was built from, so feet and sand agree.
-func ground_y(x: float, _z: float = 0.0) -> float:
+func ground_y(x: float, z: float = 0.0) -> float:
+	if _grid_nx > 0:
+		var h := _grid_height(x, z)
+		for deck: Array in _decks:
+			if x >= float(deck[0]) and x <= float(deck[2]) and z >= float(deck[1]) and z <= float(deck[3]):
+				h = maxf(h, float(deck[4]))
+		return h
 	if _profile.is_empty():
 		return 0.0
 	for i in range(_profile.size() - 1):
@@ -94,6 +117,17 @@ func ground_y(x: float, _z: float = 0.0) -> float:
 			var t := clampf((x - float(a[0])) / (float(b[0]) - float(a[0])), 0.0, 1.0)
 			return lerpf(float(a[1]), float(b[1]), t)
 	return float((_profile[-1] as Array)[1])
+
+func _grid_height(x: float, z: float) -> float:
+	var fx := clampf(x / _grid_step, 0.0, float(_grid_nx - 1) - 0.001)
+	var fz := clampf(z / _grid_step, 0.0, float(_grid_nz - 1) - 0.001)
+	var ix := int(fx)
+	var iz := int(fz)
+	var tx := fx - float(ix)
+	var tz := fz - float(iz)
+	var a := lerpf(_grid[iz * _grid_nx + ix], _grid[iz * _grid_nx + ix + 1], tx)
+	var b := lerpf(_grid[(iz + 1) * _grid_nx + ix], _grid[(iz + 1) * _grid_nx + ix + 1], tx)
+	return lerpf(a, b, tz)
 
 ## The inverse: how far up the shore a given height is. Where the sea's edge is.
 func shore_x(y: float) -> float:
@@ -216,3 +250,6 @@ func _physics_process(delta: float) -> void:
 			keeper.position.x, keeper.position.z, keeper.position.y, _camera.size,
 			1 if frame.has_point(keeper.plane_position()) else 0,
 		])
+	# Flushed every frame: a verifier reads the last row the moment a log line
+	# appears, and a buffered trace answers with where the keeper WAS.
+	_trace.flush()

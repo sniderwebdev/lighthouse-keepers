@@ -2,7 +2,7 @@
 
 Execute top-down. Mark items terminal in place.
 
-Queue version: 2026-12-10.1
+Queue version: 2026-12-10.2
 
 Written by the lead in the same session that implemented it, at the author's
 instruction ("act as lead", 2026-12-10). Direction: DESIGN.md v3; ladder:
@@ -16,14 +16,27 @@ Built; `tools/verify_m12.sh` 15/15 machine checks. AC8 is the author's.
 every AC that uses it reverted to UNVERIFIED until re-run. Result in STATUS.md.
 
 ## 2. [BLOCKED: needs the author] M12 AC8 — play the 3D room
-Two people, one couch: `godot --path godot -- --couch --scene=feel3d --world=PLAY01`
-(pad 1 / WASD is keeper A; pad 2 / arrows drops in as keeper B). Log it in
-PLAYTESTS.md. Camera distance, walk speed and how dark high water gets are the
-things to have an opinion about.
+Still owed and still only the author's: a logged playtest cannot be invented.
+It no longer blocks anything (author, 2026-12-10: "you should be able to test
+this all yourself"), so feel values simply stay at their converted defaults
+until two people have an opinion.
+`godot --path godot -- --couch --scene=feel3d --world=PLAY01` — or
+`--scene=island3d` for the island.
 
-## 3. [BLOCKED: waits on item 2] M13 — asset production
-Do not start until the room has been played: the playtest decides camera
-distance, and camera distance decides how much detail a model needs.
+## 3. [DONE] M13 (first slice) — the island's models and stage
+`tools/verify_m13.sh` 17/17. What is still owed inside M13 is listed in
+PLAN.md § M13.
+
+## 4. [DONE] Rebuild the binaries and re-run M8 against them
+Result in STATUS.md.
+
+## 5. [ ] M14 — the two-person carry (PLAN.md § M14)
+Next. Server first (`CARRY_ASSIST` is a stub), then a carryable in the feel
+room, then the island.
+
+## 6. [ ] M15 — port Act 1 onto the island
+Zones on the L-shaped shore, resource nodes, stations, the crab as an Npc,
+the tower interior, the title flow entering a 3D world.
 
 ## Standing author items
 - The playtest above. It is also M8 AC5, still open since August.

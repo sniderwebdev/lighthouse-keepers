@@ -13,7 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lk  # noqa: E402
-from lk import (CORAL1, CORE, CREAM, DARK, DARK2, GRASS1, GRASS2, RED, ROCK1, ROCK2, ROCK3, SAND,  # noqa: E402
+from lk import (CORAL2, SEA3, CORAL1, CORE, CREAM, DARK, DARK2, GRASS1, GRASS2, RED, ROCK1, ROCK2, ROCK3, SAND,  # noqa: E402
                 SEA1, SEA4, SKIN, WARM, YEL, ball, box, cone, cyl, mat, rock, torus)
 
 R = math.radians
@@ -230,10 +230,321 @@ def feel_room():
     print("LK_EXPORTED %s" % path)
 
 
+# ---- the island: buildings ---------------------------------------------------
+def tower():
+    """The lighthouse. Three objects, because two of them change with the story:
+    `lamp` (the glass and its core) and `windows` are dark until the keepers
+    have earned the light — the game swaps their material, the model does not
+    decide."""
+    lk.reset()
+    root = lk.empty("tower")
+    segs, th, r0, r1 = 5, 7.5, 1.7, 1.15
+    z0 = 0.5
+    parts = [cyl(1.95, 0.5, (0, 0, 0.25), mat(DARK2), verts=16)]
+    for i in range(segs):
+        a, b = i / segs, (i + 1) / segs
+        parts.append(cone(r0 + (r1 - r0) * a, r0 + (r1 - r0) * b, th / segs, (0, 0, z0 + th * (a + b) / 2),
+                          mat(RED if i % 2 else CREAM), verts=16))
+    top = z0 + th
+    parts.append(cyl(1.75, 0.18, (0, 0, top + 0.09), mat(DARK), verts=16))
+    parts.append(torus(1.7, 0.035, (0, 0, top + 0.6), mat(DARK), seg=16))
+    for k in range(8):
+        a = k * math.tau / 8
+        parts.append(cyl(0.03, 0.5, (math.cos(a) * 1.7, math.sin(a) * 1.7, top + 0.38), mat(DARK), verts=5))
+    lamp_z = top + 0.9
+    for k in range(8):
+        a = k * math.tau / 8 + 0.39
+        parts.append(cyl(0.04, 1.3, (math.cos(a) * 0.92, math.sin(a) * 0.92, lamp_z), mat(DARK), verts=5))
+    parts.append(cone(1.15, 0.08, 1.0, (0, 0, lamp_z + 1.15), mat(RED), verts=10))
+    parts.append(ball(0.12, (0, 0, lamp_z + 1.7), mat(DARK)))
+    parts.append(box((0.75, 0.2, 1.3), (0, -r0 + 0.02, z0 + 0.65), mat(DARK)))        # the door
+    parts.append(box((0.9, 0.5, 0.12), (0, -r0 - 0.2, 0.06), mat(ROCK3)))             # its step
+    for zz, rr in [(z0 + 3.2, 1.47), (z0 + 5.6, 1.3)]:
+        parts.append(box((0.56, 0.16, 0.08), (0, -rr, zz - 0.36), mat(DARK)))
+    lk.join("shell", parts, (0, 0, 0), root)
+    lamp = [cyl(0.88, 1.26, (0, 0, lamp_z), mat(SEA1, rough=0.15), verts=8),
+            ball(0.36, (0, 0, lamp_z), mat(SEA4), sub=2)]
+    lk.join("lamp", lamp, (0, 0, lamp_z), root)
+    wins = [box((0.3, 0.2, 0.3), (0, -r0, z0 + 1.0), mat(SEA1))]
+    for zz, rr in [(z0 + 3.2, 1.47), (z0 + 5.6, 1.3)]:
+        wins.append(box((0.4, 0.2, 0.6), (0, -rr + 0.03, zz), mat(SEA1)))
+    lk.join("windows", wins, (0, 0, 0), root)
+    lk.export("tower")
+
+
+def cottage():
+    """Home. Its window is lit — somebody lives here — and is its own object so
+    the game can put the light where the glass is."""
+    lk.reset()
+    root = lk.empty("cottage")
+    parts = [box((2.9, 2.2, 1.6), (0, 0, 0.8), mat(CREAM)),
+             box((3.0, 2.3, 0.18), (0, 0, 0.09), mat(ROCK3)),
+             box((0.45, 0.45, 1.0), (0.85, 0.35, 2.55), mat(ROCK3)),
+             box((0.55, 0.55, 0.1), (0.85, 0.35, 3.08), mat(DARK)),
+             box((0.6, 0.12, 1.05), (-0.7, -1.1, 0.6), mat(DARK)),
+             box((0.76, 0.1, 0.1), (-0.7, -1.12, 1.17), mat(DARK2)),
+             box((0.9, 0.5, 0.1), (-0.7, -1.4, 0.05), mat(ROCK3)),
+             box((0.06, 0.14, 0.56), (0.6, -1.12, 1.0), mat(DARK)),
+             box((0.7, 0.14, 0.06), (0.6, -1.12, 1.0), mat(DARK)),
+             box((0.8, 0.2, 0.07), (0.6, -1.16, 0.7), mat(DARK2))]
+    roof = cyl(1.45, 3.3, (0, 0, 2.02), mat(DARK), verts=3)
+    roof.rotation_euler = (R(90), R(30), R(90))
+    roof.scale = (1, 0.72, 1)
+    parts.append(roof)
+    # a woodpile under the eave: this is a house that gets used
+    for k in range(5):
+        parts.append(cyl(0.09, 0.7, (1.75, -0.6 + 0.19 * (k % 3), 0.1 + 0.17 * (k // 3)), mat(ROCK3 if k % 2 else SAND),
+                         verts=6, rot=(0, R(90), 0)))
+    lk.join("house", parts, (0, 0, 0), root)
+    win = [box((0.64, 0.1, 0.5), (0.6, -1.1, 1.0), mat(WARM, emit=5.0))]
+    lk.join("window", win, (0.6, -1.1, 1.0), root)
+    lk.export("cottage")
+
+
+PIER_LEN = 28.0
+
+
+def pier():
+    """Runs south (-Y) from its origin, deck top at z=0."""
+    lk.reset()
+    parts = []
+    n = int(PIER_LEN / 0.5)
+    for k in range(n):
+        y = -0.25 - k * 0.5
+        parts.append(box((1.7 + 0.08 * math.sin(k * 2.3), 0.44, 0.08), (0.03 * math.sin(k * 2.1), y, -0.04),
+                         mat(ROCK3 if k % 3 else SAND), rot=(0, 0, 0.03 * math.sin(k * 1.7))))
+    for k in range(int(PIER_LEN / 3.5) + 1):
+        y = -0.4 - k * 3.5
+        for dx in (-0.75, 0.75):
+            parts.append(cyl(0.1, 2.6, (dx, y, -1.2), mat(DARK2), verts=6))
+            parts.append(cyl(0.12, 0.3, (dx, y, 0.15), mat(DARK2), verts=6))
+        parts.append(box((1.6, 0.1, 0.1), (0, y, -0.14), mat(DARK2)))
+    # the mooring lantern at the far end: unlit glass until somebody lights it
+    parts.append(cyl(0.05, 1.3, (0.75, -PIER_LEN + 0.3, 0.75), mat(DARK), verts=6))
+    parts.append(box((0.2, 0.2, 0.26), (0.75, -PIER_LEN + 0.3, 1.5), mat(SEA3, rough=0.2)))
+    parts.append(box((0.26, 0.26, 0.04), (0.75, -PIER_LEN + 0.3, 1.65), mat(DARK)))
+    lk.join("pier", parts)
+    lk.export("pier")
+
+
+# ---- the island: props and a neighbour -----------------------------------------
+def driftwood():
+    lk.reset()
+    parts = []
+    for k in range(3):
+        parts.append(cyl(0.09 + 0.03 * k, 1.5 - 0.3 * k, (0.12 * k, 0.22 * k, 0.1 + 0.05 * k), mat(ROCK3 if k else SAND),
+                         verts=6, rot=(R(90), 0, 0.25 * k)))
+    parts.append(cyl(0.04, 0.5, (0.3, -0.3, 0.28), mat(SAND), verts=5, rot=(R(50), 0, 0.9)))
+    lk.join("driftwood", parts)
+    lk.export("driftwood")
+
+
+def kelp():
+    lk.reset()
+    parts = []
+    for k in range(5):
+        parts.append(box((0.16, 0.9 - 0.08 * k, 0.03), (0.12 * k, 0.06 * k, 0.03 + 0.01 * k), mat(GRASS2 if k % 2 else GRASS1),
+                         rot=(0, 0, 0.5 * k)))
+    lk.join("kelp", parts)
+    lk.export("kelp")
+
+
+def rocks():
+    for i, (seed, sizes) in enumerate([(3, [1.0]), (5, [0.8, 0.5]), (8, [1.3, 0.7, 0.45])]):
+        lk.reset(seed=seed)
+        parts = []
+        for k, r in enumerate(sizes):
+            parts.append(rock(r, (k * 0.9 * (1 if k < 2 else -0.6), 0.5 * k, r * 0.25), mat([ROCK2, ROCK1, ROCK3][k])))
+        lk.join("rock", parts)
+        lk.export("rock_%s" % "abc"[i])
+
+
+def crab():
+    """The neighbour. A character, so it is inked; its legs are separate so it
+    can scuttle by code."""
+    lk.reset()
+    root = lk.empty("crab")
+    shell = [ball(0.3, (0, 0.1, 0.36), mat(CORAL1), sub=2, scale=(1, 1, 0.92)),
+             cone(0.22, 0.0, 0.34, (0.05, 0.24, 0.6), mat(CORAL2), verts=7, rot=(R(-35), 0, 0)),
+             torus(0.2, 0.05, (0, -0.1, 0.3), mat(CREAM), seg=8, rot=(R(75), 0, 0)),
+             ball(0.17, (0, -0.2, 0.18), mat(CORAL2), sub=2, scale=(1.2, 1, 0.7))]
+    for dx in (-0.08, 0.08):
+        shell.append(cyl(0.02, 0.18, (dx, -0.3, 0.32), mat(CORAL2), verts=5))
+        shell.append(ball(0.05, (dx, -0.3, 0.43), mat(DARK)))
+    groups = [lk.join("body", shell, (0, 0, 0.15), root)]
+    for name, dx in (("claw_l", -0.28), ("claw_r", 0.28)):
+        parts = [ball(0.12, (dx, -0.36, 0.15), mat(CORAL1), sub=1, scale=(1, 1.3, 0.8)),
+                 cone(0.07, 0.0, 0.16, (dx * 0.9, -0.5, 0.17), mat(CORAL2), verts=5, rot=(R(90), 0, 0))]
+        groups.append(lk.join(name, parts, (dx * 0.6, -0.22, 0.15), root))
+    for name, dx in (("legs_l", -1), ("legs_r", 1)):
+        parts = []
+        for k in range(3):
+            parts.append(cyl(0.025, 0.26, (dx * (0.26 + 0.03 * k), -0.08 + 0.13 * k, 0.09), mat(CORAL2), verts=5,
+                             rot=(0, R(55 * dx), 0)))
+        groups.append(lk.join(name, parts, (dx * 0.16, 0.05, 0.15), root))
+    for g in groups:
+        lk.ink(g, 0.03)
+    lk.export("crab")
+
+
+# ---- the island: its ground --------------------------------------------------
+# Height is a function of how far inland a point is (u, metres from the
+# low-water line), so the same linear shore as the feel room wraps round an
+# L-shaped beach: sea to the south and to the west. The tower stands on a rise.
+ISLE_W, ISLE_D = 64.0, 40.0
+ISLE_PROFILE = [(-8.0, -0.6), (-2.0, -0.3), (0.0, 0.08), (11.0, 0.80), (22.0, 1.52), (23.0, 1.70), (40.0, 1.85)]
+TOWER_AT, COTTAGE_AT = (47.0, 5.0), (37.5, 6.5)
+PIER_X, PIER_Z0, PIER_Y = 30.5, 11.2, 1.80
+
+
+def isle_u(x, z):
+    a = 36.0 - z + 2.0 * math.sin(x * 0.17)
+    b = x - 6.0 + 1.5 * math.sin(z * 0.23)
+    k = 3.0
+    m = min(a, b)
+    return m - k * math.log(math.exp(-(a - m) / k) + math.exp(-(b - m) / k))
+
+
+def isle_h(x, z):
+    u = isle_u(x, z)
+    h = ISLE_PROFILE[-1][1]
+    if u <= ISLE_PROFILE[0][0]:
+        h = ISLE_PROFILE[0][1]
+    else:
+        for (u0, h0), (u1, h1) in zip(ISLE_PROFILE, ISLE_PROFILE[1:]):
+            if u <= u1:
+                h = h0 + (h1 - h0) * (u - u0) / (u1 - u0)
+                break
+    dx, dz = x - TOWER_AT[0], z - TOWER_AT[1]
+    return h + 1.1 * math.exp(-(dx * dx + dz * dz) / (3.6 * 3.6))
+
+
+def island():
+    import bpy
+    lk.reset(seed=23)
+
+    def at(x, z, lift=0.0):
+        return (x, -z, isle_h(x, z) + lift)
+
+    m = 8.0
+    xs = [-m + k for k in range(int(ISLE_W + 2 * m) + 1)]
+    zs = [-m + k for k in range(int(ISLE_D + 2 * m) + 1)]
+    verts, index = [], {}
+    for i, x in enumerate(xs):
+        for j, z in enumerate(zs):
+            jx, jz = random.uniform(-0.32, 0.32), random.uniform(-0.32, 0.32)
+            index[(i, j)] = len(verts)
+            verts.append((x + jx, -(z + jz), isle_h(x + jx, z + jz) + random.uniform(-0.04, 0.04)))
+    bands = [ROCK1, ROCK2, SAND, GRASS1]
+    by_band = {b: [] for b in bands + [ROCK3]}
+    for j in range(len(zs) - 1):
+        for i in range(len(xs) - 1):
+            cx, cz = xs[i] + 0.5, zs[j] + 0.5
+            u = isle_u(cx, cz) + 0.8 * math.sin(cx * 0.9 + cz * 0.6) + random.uniform(-0.45, 0.45)
+            band = bands[sum(1 for e in (-0.3, 11.0, 22.3) if u > e)]
+            dx, dz = cx - TOWER_AT[0], cz - TOWER_AT[1]
+            if dx * dx + dz * dz < 3.3 * 3.3 + random.uniform(-2, 2):
+                band = ROCK3            # the tower's rock shows through the turf
+            q = [index[(i, j)], index[(i, j + 1)], index[(i + 1, j + 1)], index[(i + 1, j)]]
+            by_band[band] += [(q[0], q[1], q[2]), (q[0], q[2], q[3])] if random.random() < 0.5 else \
+                             [(q[0], q[1], q[3]), (q[1], q[2], q[3])]
+    strips = []
+    for band, faces in by_band.items():
+        mesh = bpy.data.meshes.new("band")
+        mesh.from_pydata(verts, [], faces)
+        o = bpy.data.objects.new("band", mesh)
+        bpy.context.scene.collection.objects.link(o)
+        # Sand the tide has just left is dark and catches the sun; dry sand is
+        # pale and does not. That sheen is how you read where the water reaches.
+        o.data.materials.append(mat(band, rough=0.3) if band == ROCK2 else mat(band))
+        strips.append(o)
+    lk.join("ground", strips)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.delete_loose()
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    decor = []
+
+    def scatter(n, lo, hi, fn):
+        made = 0
+        for _ in range(n * 30):
+            if made >= n:
+                break
+            x, z = random.uniform(-2, ISLE_W + 4), random.uniform(-2, ISLE_D + 2)
+            if lo <= isle_u(x, z) <= hi:
+                fn(x, z)
+                made += 1
+
+    scatter(150, 0.5, 22.0, lambda x, z: decor.append(
+        rock(random.uniform(0.05, 0.15), at(x, z, 0.03), mat(random.choice([ROCK1, ROCK2, CREAM])), sub=1)))
+    scatter(420, 23.3, 60.0, lambda x, z: decor.append(
+        cone(0.09, 0.0, random.uniform(0.25, 0.55), at(x, z, 0.16), mat(GRASS2), verts=5)))
+
+    def pool(x, z):
+        r = random.uniform(0.6, 1.1)
+        o = cyl(r, 0.03, at(x, z, 0.06), mat(SEA1, rough=0.2), verts=12)
+        o.scale = (1, 0.75, 1)
+        decor.append(o)
+        for j in range(5):
+            a = j * 1.3 + x
+            decor.append(rock(0.22, at(x + math.cos(a) * r, z + math.sin(a) * r * 0.75), mat(ROCK2)))
+    scatter(6, 2.0, 9.5, pool)
+    # the path home: stepping stones from the pier head to the cottage door and on to the tower
+    path = [(PIER_X, PIER_Z0 - 0.6), (32.5, 9.6), (34.6, 8.9), (36.2, 8.6), (38.0, 8.9), (40.0, 9.0),
+            (42.0, 8.4), (43.8, 7.6), (45.4, 7.4)]
+    for x, z in path:
+        o = cyl(0.42, 0.1, at(x, z, 0.03), mat(ROCK3), verts=7)
+        o.scale = (1, 0.8, 1)
+        o.rotation_euler = (0, 0, random.uniform(0, 3))
+        decor.append(o)
+    # a low fence along the bank by the cottage
+    for k in range(9):
+        x = 33.0 + k * 1.1
+        z = 12.2 + 0.5 * math.sin(k * 0.8)
+        decor.append(box((0.1, 0.1, 0.7), at(x, z, 0.3), mat(DARK2)))
+        if k < 8:
+            decor.append(box((1.1, 0.06, 0.08), at(x + 0.55, z + 0.1, 0.5), mat(ROCK3), rot=(0, 0, -0.2 * math.cos(k * 0.8))))
+    # the far edges are rock: north and east the island goes on up, out of reach
+    for k in range(48):
+        x = -4 + k * 1.6 + random.uniform(-0.4, 0.4)
+        if isle_u(x, -1.0) > 6:
+            decor.append(rock(random.uniform(1.0, 2.0), at(x, -1.2, 0.2), mat(random.choice([ROCK1, ROCK2, ROCK3]))))
+    for k in range(30):
+        z = -2 + k * 1.5
+        if isle_u(ISLE_W + 1, z) > 6:
+            decor.append(rock(random.uniform(1.0, 2.1), at(ISLE_W + 1.2, z, 0.2), mat(random.choice([ROCK1, ROCK2, ROCK3]))))
+    # skerries out in the water
+    for x, z, r in [(2.0, 8.0, 1.3), (1.0, 22.0, 0.9), (12.0, 39.5, 1.1), (50.0, 40.5, 1.5), (58.0, 38.5, 0.8), (3.5, 33.0, 1.6)]:
+        decor.append(rock(r, (x, -z, -0.1), mat(ROCK1)))
+    lk.join("decor", decor)
+    lk.export("island")
+
+    step = 0.5
+    nx, nz = int(ISLE_W / step) + 1, int(ISLE_D / step) + 1
+    grid = [round(isle_h(i * step, j * step), 3) for j in range(nz) for i in range(nx)]
+    meta = {"room": [ISLE_W, ISLE_D], "tide_rise": TIDE_RISE,
+            "grid": {"step": step, "nx": nx, "nz": nz, "h": grid},
+            "decks": [[PIER_X - 0.8, PIER_Z0, PIER_X + 0.8, PIER_Z0 + PIER_LEN, PIER_Y]],
+            "places": {"tower": list(TOWER_AT), "cottage": list(COTTAGE_AT), "pier": [PIER_X, PIER_Z0, PIER_Y]}}
+    path = os.path.join(lk.OUT_DIR, "island.json")
+    with open(path, "w") as f:
+        json.dump(meta, f)
+    print("LK_EXPORTED %s" % path)
+
+
 if __name__ == "__main__":
     keeper("a")
     keeper("b")
     crate()
     crank()
     feel_room()
+    tower()
+    cottage()
+    pier()
+    driftwood()
+    kelp()
+    rocks()
+    crab()
+    island()
     print("LK_BUILD_OK")
