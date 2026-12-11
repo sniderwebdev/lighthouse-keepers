@@ -22,6 +22,7 @@
 [ext_resource type="Script" path="res://game3d/npc3d.gd" id="42"]
 [ext_resource type="Script" path="res://game3d/doorway3d.gd" id="43"]
 [ext_resource type="Script" path="res://game3d/shoal_glimmer3d.gd" id="44"]
+[ext_resource type="Script" path="res://game3d/storm_station3d.gd" id="45"]
 [ext_resource type="Script" path="res://game3d/test_marker3d.gd" id="99"]
 [ext_resource type="PackedScene" path="res://game3d/sea_chest3d.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://assets/models/carry_mark.glb" id="31"]
@@ -571,3 +572,45 @@ script = ExtResource("44")
 [node name="Camera" type="Camera3D" parent="."]
 unique_name_in_owner = true
 script = ExtResource("2")
+
+[node name="OilStore" type="Area3D" parent="Actors" groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 34.0, 0, 7.0)
+script = ExtResource("45")
+kind = "store"
+reach = 1.9
+
+[node name="OilPump" type="Area3D" parent="Actors" groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 49.6, 0, 7.6)
+script = ExtResource("45")
+kind = "pump"
+reach = 1.9
+
+[node name="bell_rope_01" type="Area3D" parent="Actors" groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 9.5, 0, 21.5)
+script = ExtResource("40")
+node_id = "bell_rope_01"
+item_id = "bell_rope"
+
+[node name="tm_oil_store" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 34.0, 0, 8.5)
+script = ExtResource("99")
+marker_id = "oil_store"
+face = Vector2(0, -1)
+
+[node name="tm_storm_pump_a" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 50.9, 0, 7.6)
+script = ExtResource("99")
+marker_id = "storm_pump_a"
+face = Vector2(-1, 0)
+
+[node name="tm_storm_pump_b" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 49.6, 0, 8.9)
+script = ExtResource("99")
+marker_id = "storm_pump_b"
+face = Vector2(0, -1)
+
+[node name="tm_bell_rope_01" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.45, 0, 21.5)
+script = ExtResource("99")
+marker_id = "bell_rope_01"
+face = Vector2(-1, 0)

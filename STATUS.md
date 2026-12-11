@@ -64,6 +64,27 @@ The author set a new direction (2026-12-10) and it is now law:
   manifest check can only pass once the manifest is committed; it was re-run
   after the commit). **M8 was not run**; the
   binaries in `build/` predate M14, M15 and M16.
+- **M16 slice 4 is built (2026-12-11): the storm night.** Author: "Yes build
+  the storm night and continue". Opcode 13 `STORM`; the flame, the oil and
+  who holds a can are the server's. `verify_m16_storm.sh` 25/25
+  `[VERIFIED 2026-12-11]`. Full regression after it, same day: M0 9, M1 10,
+  M2 16, M3 15, M4 20, M5 13, M6 24, M7 18, M9 19, drop-in 13, M12 15, M13 17,
+  M14 16, M15 21, M15-act1 26, M16 38 — 0 failures; M10 13/14 during the run
+  (manifest not yet committed), re-run after the commit — see below.
+  **Changed from the approved design, by the lead:** the approved text had
+  one keeper inside at the crank and one fetching wood from the tower door.
+  Couch keepers share a screen and go through doors together, so the night
+  was moved OUTDOORS: an oil pump at the tower's foot and an oil store by the
+  cottage. Judgments to check: every number is a guess (a harness that never
+  fumbles keeps the flame above 0.8, so it may be too easy); nothing on
+  screen announces the storm except the lamp guttering and the prompts (a
+  banner would be new UI and needs a mock); the bell rope does nothing yet.
+  M8 NOT run; binaries predate M14–M16.
+- **Story audit (2026-12-11, lead).** Lead-authored text only: two log
+  entries cut from four sentences to the log's three; the crab gains two
+  idle lines (`idle_noticed`: chest home, storm held). The log and crab files
+  were edited AFTER M5/M6 ran in the regression above; M6 re-run after the
+  commit — see below.
 - **M16 slice 2 is built (2026-12-11): weather with teeth.** The author's
   reply to the slice 1 report was "I like it all", read by the lead as a yes to
   the look and to all four proposals. Built: a gale takes two metres more beach

@@ -26,10 +26,12 @@ const OP = {
   TALK: 10,        // { npc_id, slot } — advance an NPC's stage if its conditions hold
   CLAIM: 11,       // { slot } — a second player on this connection joins mid-session
 
+  STORM: 13,       // storm night: { slot, act: "can" | "pour" | "pump" }
+
   // 12 is RESERVED for Act 2's ENTER_ZONE (PLAN.md "Act 2 pre-decisions"). That
   // plan originally called it opcode 9, which 9/10/11 had already been spent on
   // by the time the slice shipped. Reserved rather than declared: it is not a
-  // command until the boat exists. Next free opcode is 13.
+  // command until the boat exists. Next free opcode is 14.
 
   // Not commands. Where a keeper APPEARS to be is presentation, not authoritative
   // shared state (PLAN.md M1): never validated against the world, never persisted,
@@ -125,6 +127,54 @@ const GATES: { [id: string]: GateDef } = {
   // what ADVANCE_STEP does; lighting it is what the two of you do.
   relight_lamp: { requires_flag: "lamp_ready", grants_flag: "lamp_lit" },
 };
+
+// ---- THE STORM NIGHT (DESIGN §5 source 3, PLAN.md M16 slice 4) -----------------
+//
+// A gale that arrives at high water, once the lamp is lit and both keepers are
+// here, is a storm night. The lamp drinks its oil and the flame drops. One
+// keeper works the pump at the tower's foot; it only lifts while there is oil
+// in the filler, and the other carries that oil, a can at a time, from the
+// store by the cottage — across the yard, in the dark, a stride from the
+// surge. Held to the end, the sea leaves something no other night does. Lost,
+// the lamp is dark until the two of them relight it. Nothing is ever taken.
+//
+// Everything here is OUTDOORS on purpose: on the couch both keepers share one
+// screen and go through doors together, so a job with one inside and one
+// outside could not be played by the people this game is for.
+//
+// Every number is a FEEL value and a guess until a logged playtest says so.
+const STORM_SECONDS = 90;         // how long the storm asks it of you
+const STORM_FALL_SECONDS = 45;    // a full flame, left alone, is out in this long
+const STORM_RISE_SECONDS = 30;    // an empty flame, pumped with oil, is full in this long
+const STORM_CAN_SECONDS = 5;      // how long one can keeps the pump lifting
+const STORM_OIL_CAP_SECONDS = 10; // the filler holds two cans
+const STORM_STROKE_MS = 2500;     // one stroke of the pump keeps it working this long
+const STORM_EVERY_CYCLES = 3;     // at most one evening in three
+const STORM_CHANCE = 0.35;        // when one is due, how likely this high water brings it
+const STORM_REACH = 2.6;          // metres from a station that counts as at it
+const STORM_ROOM = "island3d";
+// Mirrors the StormStation3D nodes in godot/scenes/island_3d.tscn.
+const STORM_PUMP = { x: 49.6, z: 7.6 };
+const STORM_STORE = { x: 34.0, z: 7.0 };
+const STORM_HELD_FLAG = "storm_held";
+
+interface Storm {
+  ends: number;                          // wall-clock ms
+  flame: number;                         // 0..1
+  oil: number;                           // seconds of lift in the filler
+  strokes: { [slot: string]: number };   // slot -> ms of their last stroke
+  cans: { [slot: string]: boolean };     // slot -> carrying a can
+  sent: number;                          // ms of the last broadcast
+}
+
+/// Pure: one step of the flame. It rises only while somebody is pumping AND
+/// there is oil to lift; otherwise it falls.
+function stormStep(flame: number, oil: number, pumping: boolean, dt: number): { flame: number; oil: number } {
+  if (pumping && oil > 0) {
+    return { flame: Math.min(1, flame + dt / STORM_RISE_SECONDS), oil: Math.max(0, oil - dt) };
+  }
+  return { flame: Math.max(0, flame - dt / STORM_FALL_SECONDS), oil: oil };
+}
 
 // ---- THE TWO-PERSON CARRY (DESIGN §5, PLAN.md M14) ---------------------------
 //
@@ -269,6 +319,8 @@ interface NodeDef {
   yield: number;
   zone: string;
   respawn_cycles: number;
+  /// The sea has not brought this until the flag is true.
+  requires_flag?: string;
 }
 
 /// A node the sea does not restock. Expressed as a respawn interval longer than
@@ -276,6 +328,9 @@ interface NodeDef {
 /// line of arithmetic with no "unless" in it.
 const NEVER_RESPAWNS = 1000000;
 const NODES: { [id: string]: NodeDef } = {
+  // What a held storm leaves on the bar: the bell rope off the wreck (Act 2's
+  // first thread). Once, ever.
+  bell_rope_01: { item: "bell_rope", yield: 1, zone: "sandbar", respawn_cycles: NEVER_RESPAWNS, requires_flag: STORM_HELD_FLAG },
   driftwood_01: { item: "driftwood", yield: 3, zone: "sandbar", respawn_cycles: 1 },
   driftwood_02: { item: "driftwood", yield: 1, zone: "mid_beach", respawn_cycles: 1 },
   driftwood_03: { item: "driftwood", yield: 1, zone: "mid_beach", respawn_cycles: 1 },
@@ -352,6 +407,9 @@ interface WorldState {
   npcs: { [id: string]: number };
   // carryable id -> where it rests. Absent means it has never been moved.
   carry: { [id: string]: CarryRest };
+  // Storm nights: the cycle the last one came on (or the lamp was lit), and
+  // how many have been held. Absent until the lamp has been lit.
+  storm?: { last: number; held: number };
   // The keeper's log, oldest first. A keepsake, so it is never pruned.
   log: LogEntry[];
   updated_at: number;
@@ -371,6 +429,9 @@ interface MatchState {
   worldId: string;
   // Dev: the weather was pinned by debug_set_weather; skip the natural roll.
   weatherHeld: boolean;
+  // The storm night in progress, if there is one. Runtime only: a world that
+  // went to sleep mid-storm wakes to find it has passed.
+  storm: Storm | null;
   // slot -> is somebody driving it right now (runtime only, never persisted)
   presence: { [slot: string]: boolean };
   // CONNECTION (sessionId) -> slots it has claimed. 1 online, 2 for couch.
@@ -483,6 +544,7 @@ const matchInit: nkruntime.MatchInitFunction = (ctx, logger, nk, params) => {
     claims: {},
     pending: {},
     tandem: {},
+    storm: null,
     holding: {},
     poses: {},
     caught: {},
@@ -668,6 +730,7 @@ const matchJoin: nkruntime.MatchJoinFunction = (ctx, logger, nk, dispatcher, tic
         log: s.world.log,
         presence: s.presence,
         caught: remainingCaught(s),
+        storm: stormState(s),
         you: { slots: granted, world: s.worldId },
       }),
       [p],
@@ -728,6 +791,9 @@ const matchLoop: nkruntime.MatchLoopFunction = (ctx, logger, nk, dispatcher, tic
 
   // 1b) release anyone who has finished wading home.
   expireCaught(s, dispatcher);
+
+  // 1c) the storm night, if there is one.
+  stormTick(s, dispatcher, logger);
 
   // 2) process incoming commands authoritatively.
   for (let i = 0; i < messages.length; i++) {
@@ -1039,11 +1105,46 @@ function handleCommand(
         s.dirty = true;
         delete s.tandem[gateId];
         note(s, "gate:" + gateId);
+        if (gate.grants_flag === "lamp_lit") {
+          w.storm = { last: w.tide.cycle, held: w.storm ? w.storm.held : 0 };
+        }
         const gdiff: { [k: string]: boolean } = {};
         gdiff[gate.grants_flag] = true;
         broadcast(dispatcher, { flags: gdiff });
         logger.info("tandem gate %s fired (%s) in %s", gateId, gate.grants_flag, s.worldId);
       }
+      break;
+    }
+    case OP.STORM: {
+      // One of the three things a keeper does on a storm night. The server
+      // holds the flame, the oil and who has a can; it checks the keeper is
+      // standing where the thing is (their pose — trusted for this, as it is
+      // for the carry) and nothing else about them.
+      const st = s.storm;
+      if (!st) return;
+      const slot = resolveSlot(s, sessionId, data.slot);
+      if (!slot) return;
+      const pose = s.poses[slot];
+      if (!pose || pose.r !== STORM_ROOM) return;
+      const act = String(data.act || "");
+      const now = Date.now();
+      const at = act === "can" ? STORM_STORE : STORM_PUMP;
+      if (planeDist(pose.x, pose.y, at.x, at.z) > STORM_REACH) return;
+      if (act === "can") {
+        if (st.cans[slot]) return;
+        st.cans[slot] = true;
+      } else if (act === "pour") {
+        if (!st.cans[slot]) return;
+        st.cans[slot] = false;
+        st.oil = Math.min(STORM_OIL_CAP_SECONDS, st.oil + STORM_CAN_SECONDS);
+      } else if (act === "pump") {
+        if (st.cans[slot]) return;           // hands full
+        st.strokes[slot] = now;
+      } else {
+        return;
+      }
+      st.sent = 0;                           // say so on the next tick
+      logger.debug("storm: %s %s (oil %s) in %s", slot, act, st.oil.toFixed(1), s.worldId);
       break;
     }
     case OP.CARRY_ASSIST: {
@@ -1121,6 +1222,11 @@ function handleCommand(
       // stood, and if that is under water the sea takes it back.
       for (const cid in s.holding) {
         if (s.holding[cid].indexOf(slot) >= 0) carryRelease(s, cid, dispatcher, logger, slot + " caught by the tide");
+      }
+      // And the can of oil goes with the wave.
+      if (s.storm && s.storm.cans[slot]) {
+        s.storm.cans[slot] = false;
+        s.storm.sent = 0;
       }
       const cdiff: { [k: string]: number } = {};
       cdiff[slot] = SLOW_WALK_MS;
@@ -1254,7 +1360,10 @@ function rollWeather(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logge
   const half = weatherHalf(s.world.tide);
   if (s.world.weather.since === half) return;
   const before = s.world.weather.kind;
-  const kind = nextWeather(before, half, Math.random());
+  let kind = nextWeather(before, half, Math.random());
+  // A storm night that is due comes in on a high water, not whenever the dice
+  // happen to say gale.
+  if (s.world.tide.phase === "HIGH" && stormDue(s) && Math.random() < STORM_CHANCE) kind = "gale";
   const changed = kind !== before;
   s.world.weather = { kind: kind, since: half };
   s.dirty = true;
@@ -1294,6 +1403,92 @@ function weatherTurned(s: MatchState, was: string, now: string, dispatcher: nkru
     if (logger) logger.info("weather %s -> %s restocked %s in %s", was, now, Object.keys(restocked).join(","), s.worldId);
   }
   carryTide(s, dispatcher, logger);
+  if (now === "gale" && s.world.tide.phase === "HIGH" && stormDue(s)) stormBegin(s, dispatcher, logger);
+  else if (was === "gale" && s.storm) stormEnd(s, s.storm.flame > 0 ? "held" : "lost", dispatcher, logger);
+}
+
+/// Is this world owed a storm night? The lamp must be lit (there is nothing to
+/// keep alight otherwise), BOTH keepers must be here (it is a two-person job,
+/// and a keeper alone is never asked for one), and the last one must be a
+/// while ago.
+function stormDue(s: MatchState): boolean {
+  const w = s.world;
+  if (s.storm || !w.flags["lamp_lit"]) return false;
+  if (!s.presence["keeper_a"] || !s.presence["keeper_b"]) return false;
+  return !w.storm || w.tide.cycle - w.storm.last >= STORM_EVERY_CYCLES;
+}
+
+function stormState(s: MatchState): { [k: string]: any } {
+  const st = s.storm;
+  if (!st) return { active: false };
+  const now = Date.now();
+  let pumping = "";
+  for (let i = 0; i < SLOTS.length; i++) {
+    if (st.strokes[SLOTS[i]] && now - st.strokes[SLOTS[i]] <= STORM_STROKE_MS) pumping = SLOTS[i];
+  }
+  return {
+    active: true,
+    flame: Math.round(st.flame * 100) / 100,
+    oil: Math.round(st.oil * 10) / 10,
+    cans: { keeper_a: !!st.cans["keeper_a"], keeper_b: !!st.cans["keeper_b"] },
+    pumping: pumping,
+    left: Math.max(0, Math.round((st.ends - now) / 1000)),
+  };
+}
+
+function stormBegin(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logger?: nkruntime.Logger) {
+  const w = s.world;
+  s.storm = { ends: Date.now() + STORM_SECONDS * 1000, flame: 1, oil: 0, strokes: {}, cans: {}, sent: 0 };
+  w.storm = { last: w.tide.cycle, held: w.storm ? w.storm.held : 0 };
+  s.dirty = true;
+  if (logger) logger.info("storm night begins in %s (cycle %d)", s.worldId, w.tide.cycle);
+}
+
+function stormTick(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logger?: nkruntime.Logger) {
+  const st = s.storm;
+  if (!st) return;
+  const now = Date.now();
+  // Somebody left. It was a job for two; it is not held against the one who stayed.
+  if (!s.presence["keeper_a"] || !s.presence["keeper_b"]) { stormEnd(s, "passed", dispatcher, logger); return; }
+  let pumping = false;
+  for (let i = 0; i < SLOTS.length; i++) {
+    if (st.strokes[SLOTS[i]] && now - st.strokes[SLOTS[i]] <= STORM_STROKE_MS) pumping = true;
+  }
+  const next = stormStep(st.flame, st.oil, pumping, 1 / TICK_RATE);
+  st.flame = next.flame;
+  st.oil = next.oil;
+  if (st.flame <= 0) { stormEnd(s, "lost", dispatcher, logger); return; }
+  if (now >= st.ends) { stormEnd(s, "held", dispatcher, logger); return; }
+  if (now - st.sent >= 500) {
+    st.sent = now;
+    broadcast(dispatcher, { storm: stormState(s) });
+  }
+}
+
+function stormEnd(s: MatchState, result: string, dispatcher: nkruntime.MatchDispatcher, logger?: nkruntime.Logger) {
+  if (!s.storm) return;
+  const w = s.world;
+  s.storm = null;
+  s.dirty = true;
+  const diff: { [k: string]: any } = { storm: { active: false, result: result } };
+  if (result === "lost") {
+    // The lamp is out. It is not broken, and nothing else is touched: the oil
+    // is still in it, and the crank relights it the way it always has.
+    w.flags["lamp_lit"] = false;
+    diff.flags = { lamp_lit: false };
+    note(s, "storm:lost");
+  } else if (result === "held") {
+    if (w.storm) w.storm.held += 1;
+    note(s, "storm:held");
+    if (!w.flags[STORM_HELD_FLAG]) {
+      w.flags[STORM_HELD_FLAG] = true;
+      diff.flags = {};
+      diff.flags[STORM_HELD_FLAG] = true;
+      diff.nodes = nodeStates(s);
+    }
+  }
+  broadcast(dispatcher, diff);
+  if (logger) logger.info("storm night %s in %s", result, s.worldId);
 }
 
 function normaliseWeather(stored: any): WeatherState {
@@ -1320,6 +1515,7 @@ function resolveSlot(s: MatchState, sessionId: string, explicit?: string): Slot 
 // --- resource nodes ---
 
 function nodeIsReady(w: WorldState, nodeId: string, def: NodeDef): boolean {
+  if (def.requires_flag && !w.flags[def.requires_flag]) return false;
   const takenOn = w.nodes[nodeId];
   if (takenOn === undefined) return true;
   return w.tide.cycle - takenOn >= def.respawn_cycles;
@@ -1457,6 +1653,8 @@ function loadWorld(nk: nkruntime.Nakama, worldId: string): WorldState {
       bottles: stored.bottles || {},
       npcs: stored.npcs || {},
       carry: stored.carry || {},
+      storm: stored.storm && typeof stored.storm.last === "number"
+        ? { last: stored.storm.last, held: Number(stored.storm.held) || 0 } : undefined,
       log: stored.log || [],
       updated_at: stored.updated_at || 0,
     };

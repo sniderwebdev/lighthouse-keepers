@@ -2,7 +2,7 @@
 
 Execute top-down. Mark items terminal in place.
 
-Queue version: 2026-12-11.3
+Queue version: 2026-12-11.4
 
 Written by the lead in the same session that implemented it, at the author's
 instruction ("act as lead", 2026-12-10). Direction: DESIGN.md v3; ladder:
@@ -65,8 +65,9 @@ weather, the new sea, rain, mist, gale, sound. `tools/verify_m16.sh`.
 Approved by the author 2026-12-11 ("I like it all"). Gale surge, rain and
 gale restocks, mist. `verify_m16.sh` AC7.
 
-## 13a. [BLOCKED: needs the author] M16 slice 4 — the storm night
-Designed in PLAN.md § M16 slice 4. Needs a yes to its shape before building.
+## 13a. [DONE] M16 slice 4 — the storm night
+Author: "Yes build the storm night and continue" (2026-12-11). Built outdoors
+(pump + oil) so it works on one screen. `verify_m16_storm.sh`.
 
 ## 14. [ ] M16 slice 3 — owed weather polish (PLAN.md § M16)
 

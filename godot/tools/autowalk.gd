@@ -41,6 +41,7 @@ const MASH := "mash"        # [MASH, seconds?]                press/release ever
 const UI := "ui"            # [UI, "ui_down"]                 send a UI action as an event
 const TAP_B := "tap_b"      # [TAP_B]                         press the SECOND pad's interact once
 const WAIT_LIFTED := "wait_lifted"   # [WAIT_LIFTED, object_id, want]  until the world says it is (not) carried by two
+const STORM_RUN := "storm_run"  # [STORM_RUN, a_pump, b_store, b_pump]  A pumps, B carries oil, until the storm is over
 const WAIT := "wait"        # [WAIT, seconds]                 the only timed step there is
 const HOLD_DIR := "hold_dir"  # [HOLD_DIR, a_dir, b_dir, seconds]
 ## [READ] — tap until the open panel closes itself.
@@ -165,6 +166,12 @@ const ROUTES: Dictionary = {
 	"isle_pier_mid_pose": [[GO, "pier_start"], [GO, "pier_mid"], [WAIT, 120.0]],
 	# Sand the tide leaves dry at MID and a gale does not (12 m inland).
 	"isle_surge_pose": [[GO, "surge_band"], [WAIT, 120.0]],
+	# The storm night, played properly: A on the pump, B on the oil.
+	"isle_storm": [[GO_BOTH, "storm_pump_a", "storm_pump_b"], [STORM_RUN, "storm_pump_a", "oil_store", "storm_pump_b"], [WAIT, 6.0]],
+	# ...and not played at all: both stand in the yard and watch it go out.
+	"isle_storm_pump": [[GO, "storm_pump_a"], [MASH, 40.0], [WAIT, 60.0]],
+	"isle_storm_idle": [[GO_BOTH, "storm_pump_a", "storm_pump_b"], [WAIT, 120.0]],
+	"isle_bell_rope": [[GO, "bell_rope_01"], [TAP], [WAIT, 4.0]],
 	"isle_yard_pose": [[GO, "isle_yard"], [WAIT, 120.0]],
 	# Elio's sea chest (M15): up from the west bar to the cottage door.
 	"isle_chest": [[GO_BOTH, "isle_chest_a", "isle_chest_b"], [TAP_BOTH], [WAIT_LIFTED, "sea_chest", true],
@@ -190,6 +197,7 @@ var _finished := false
 ## Whether a panel (reader, dialogue, board) currently owns the screen. READ
 ## steps page until this goes false.
 var _modal_open := false
+var _storm_seen := false
 
 func _ready() -> void:
 	_steps = ROUTES.get(route, ROUTES["tour"])
@@ -277,6 +285,25 @@ func _run_step(step: Array, delta: float) -> bool:
 			# page turn.
 			_press("", fmod(_step_time, TAP_TIME * 2.0) < TAP_TIME)
 			return false
+		STORM_RUN:
+			# Ends on a condition (the world says the storm is over), never a
+			# clock. A stays and strokes; B goes wherever a keeper with, or
+			# without, a can should be going.
+			var storm_on := bool(WorldState.storm.get("active", false))
+			if storm_on:
+				_storm_seen = true
+			elif _storm_seen:
+				return true
+			if _walk_to("", String(step[1]), true):
+				_release_dirs("")
+				_press("", fmod(_step_time, 1.2) < TAP_TIME)
+			var has_can := bool(WorldState.storm.get("cans", {}).get(Command.SLOT_B, false))
+			if _walk_to("p2_", String(step[3] if has_can else step[2]), true):
+				_release_dirs("p2_")
+				_press("p2_", fmod(_step_time, 0.5) < TAP_TIME)
+			else:
+				_press("p2_", false)
+			return false
 		WAIT:
 			return _step_time >= float(step[1])
 		HOLD_DIR:
@@ -291,7 +318,7 @@ func _run_step(step: Array, delta: float) -> bool:
 ## Steers the keeper toward a named marker and reports arrival. Facing is part of
 ## arriving: the interactor picks by facing as well as distance, so a keeper who
 ## walked past something has not arrived at it.
-func _walk_to(prefix: String, marker_id: String) -> bool:
+func _walk_to(prefix: String, marker_id: String, patient: bool = false) -> bool:
 	var keeper := _keeper_for(prefix)
 	var marker := _marker(marker_id)
 	if keeper == null or marker == null:
@@ -299,7 +326,7 @@ func _walk_to(prefix: String, marker_id: String) -> bool:
 			push_warning("autowalk: no local keeper, or no marker '%s'" % marker_id)
 			return true
 		return false
-	if _step_time >= WALK_TIMEOUT:
+	if _step_time >= WALK_TIMEOUT and not patient:
 		push_warning("autowalk: could not reach '%s' within %ds" % [marker_id, WALK_TIMEOUT])
 		return true
 
@@ -405,6 +432,11 @@ func _send_dpad(dir: String) -> void:
 	ev.button_index = BUTTONS[dir]
 	ev.pressed = true
 	Input.parse_input_event(ev)
+
+func _release_dirs(prefix: String) -> void:
+	for dir in DIRS:
+		if Input.is_action_pressed(prefix + dir):
+			Input.action_release(prefix + dir)
 
 func _release_all(prefix: String) -> void:
 	for dir in DIRS:

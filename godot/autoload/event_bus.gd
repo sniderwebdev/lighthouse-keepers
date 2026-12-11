@@ -19,6 +19,8 @@ signal tide_changed(phase: String, t: float)
 signal tide_progressed(phase: String, t: float, cycle: int)
 ## The server turned the weather: "clear", "mist", "rain" or "gale".
 signal weather_changed(kind: String)
+## A storm night began, moved, or ended. `state` is WorldState.storm.
+signal storm_changed(state: Dictionary)
 ## The light the sky is casting on everything, whenever it steps.
 signal ambient_changed(color: Color)
 signal inventory_changed(item_id: String, new_count: int)

@@ -538,26 +538,50 @@ spot 12 m inland is dry at MID when fair and catches a keeper in a gale; rain
 does not bring driftwood, a blowing gale does not, a gale that has ended does,
 and the server did it; the log has the line.
 
-### Slice 4 — the storm night (DESIGNED by the lead, NOT BUILT)
+### Slice 4 — the storm night (DONE — author: "Yes build the storm night", 2026-12-11)
 
-The set piece pillar 1 reserved. Proposed, for the author to cut or change:
+The set piece pillar 1 reserved (DESIGN §5, source 3).
 
-- **When:** once the lamp is lit (after Act 1's last milestone), a gale that
-  arrives at HIGH water is a storm night. Never before the lamp exists, and at
-  most one evening in three.
-- **What it asks:** the lamp gutters. It has a flame that drops over about a
-  minute; one keeper at the crank holds it up, and the crank only turns while
-  the other feeds the lamp works from the driftwood pile at the tower door. So
-  one is inside turning and one is going out into the weather and back.
-- **What makes it a co-op job and not a chore:** the one outside cannot see
-  far (rain, dark), and the tower's beam is their way home — which is only as
-  bright as the one inside is keeping it.
-- **Losing:** if the flame goes out, the storm passes anyway and the lamp is
-  simply dark until relit by the usual two-handed crank. Nothing is taken.
-- **Winning:** the lamp held through the storm brings something in on the next
-  low water that no other night does (a wreck's bell rope, toward Act 2).
-- **Needs before building:** the author's yes to the shape; numbers by
-  playtest.
+- **When:** the lamp is lit, BOTH keepers are present, and a gale arrives on
+  HIGH water. At most one evening in three (`STORM_EVERY_CYCLES`), counted
+  from the night the lamp was lit; when one is due, a high water brings it
+  35% of the time. A keeper alone is never given one.
+- **What it asks:** the flame drops (`WorldState.storm.flame`, the server's).
+  One keeper works the **oil pump** at the tower's foot — a stroke of the
+  button every couple of seconds — and it only lifts while there is oil in
+  its filler. The other carries **cans of oil** from Elio's store by the
+  cottage, one at a time, across the yard. Opcode 13 `STORM {slot, act}` with
+  `can`, `pour`, `pump`; the server checks the keeper's pose is at the thing.
+- **The only meter is the lamp.** It dims and gutters with the flame; the
+  beam dims with it. No HUD.
+- **Losing:** the flame reaches zero → `lamp_lit` goes false. Nothing else
+  changes; the crank relights it as it always did. Caught by the surge with a
+  can in hand, the can is lost (not the keeper's progress).
+- **Winning:** held to the end → `storm_held`, and `bell_rope_01` appears on
+  the sandbar, once ever (item `bell_rope`, Act 2's first thread).
+- **If somebody leaves:** the storm passes with no result.
+
+**Changed from the design the author approved, and why.** The approved text
+had one keeper inside at the crank and one fetching driftwood from the tower
+door. On the couch — the way this game is actually played — both keepers
+share a screen and go through doors together, so that job could not be done.
+The whole night is therefore OUTDOORS: the crank became a pump at the tower's
+foot, and the wood became oil (which is what the lamp burns — CONTENT.md)
+fetched from a store 16 m away by the cottage, so "going out into the
+weather" is a real run, a stride from the surge.
+
+**Numbers (all guesses until a logged playtest):** storm 90 s; a full flame
+alone is out in 45 s; pumped with oil it fills in 30 s; a can is 5 s of
+lift; the filler holds two cans; a stroke lasts 2.5 s.
+
+**AC (machine, `verify_m16_storm.sh`, 25 checks):** the flame arithmetic; no
+storm without the lamp, with one keeper, or at mid tide; two idle keepers
+lose the flame and nothing banked; a harness playing both roles holds it,
+the lamp stays lit and the bell rope arrives and can be gathered; online,
+both screens see one storm; no client writes, opcode in sync, no new lights.
+
+**Not proven:** that it is fun, or the right difficulty. A harness that never
+fumbles keeps the flame above 0.8; what two people do is a playtest.
 
 ### Slice 3 — owed polish
 

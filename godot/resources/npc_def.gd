@@ -29,3 +29,6 @@ class_name NpcDef
 @export var idle_lines: PackedStringArray
 ## Replaces the idle rotation once the lamp is burning.
 @export var idle_after_lamp_lit: PackedStringArray
+## Things they have noticed: flag -> one line, added to the idle rotation once
+## the flag is true (the chest came home; a storm was held).
+@export var idle_noticed: Dictionary = {}

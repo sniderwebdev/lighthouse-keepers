@@ -32,6 +32,9 @@ var carry: Dictionary = {}
 ## What the sky is doing, as the server last said: { kind, since }. Kinds are
 ## "clear", "mist", "rain", "gale" (nakama/match_handler.ts WEATHER_KINDS).
 var weather := { "kind": "clear", "since": 0 }
+## The storm night, if there is one: { active, flame, oil, cans, pumping, left }
+## while it lasts, { active: false, result } when it has just ended.
+var storm: Dictionary = { "active": false }
 
 ## Called by Net when an authoritative diff arrives. A diff may contain any
 ## subset of keys; we apply only what's present and emit granular signals.
@@ -52,6 +55,10 @@ func apply_diff(diff: Dictionary) -> void:
 		weather.merge(diff["weather"], true)
 		if weather.get("kind", "clear") != old_kind:
 			EventBus.weather_changed.emit(String(weather["kind"]))
+
+	if diff.has("storm"):
+		storm = diff["storm"]
+		EventBus.storm_changed.emit(storm)
 
 	if diff.has("inventory"):
 		# Apply the WHOLE diff before telling anyone about any of it. A craft

@@ -54,14 +54,20 @@ static func npc_lines(npc_id: String) -> PackedStringArray:
 		return beats[stage - 1]
 	# Everything said. Now they idle — and the lamp changes what idling sounds
 	# like, because it is the one thing in Act 1 the crab admits to noticing.
+	var pool: PackedStringArray = def.idle_lines
 	if WorldState.flags.get("lamp_lit", false) and not def.idle_after_lamp_lit.is_empty():
-		return def.idle_after_lamp_lit
-	if def.idle_lines.is_empty():
+		pool = def.idle_after_lamp_lit
+	pool = pool.duplicate()
+	# And whatever else they have noticed since.
+	for flag in def.idle_noticed:
+		if WorldState.flags.get(String(flag), false):
+			pool.append(String(def.idle_noticed[flag]))
+	if pool.is_empty():
 		return PackedStringArray()
 	# Rotates on the tide rather than at random: the same visit says the same
 	# thing, and a later one has moved on.
-	var idx: int = int(WorldState.tide.get("cycle", 0)) % def.idle_lines.size()
-	return PackedStringArray([def.idle_lines[idx]])
+	var idx: int = int(WorldState.tide.get("cycle", 0)) % pool.size()
+	return PackedStringArray([pool[idx]])
 
 ## First line only — kept for callers that just want something to show.
 static func npc_line(npc_id: String) -> String:

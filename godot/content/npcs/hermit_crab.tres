@@ -12,3 +12,7 @@ stage_deliveries = [PackedStringArray("Hm. Round enough.", "Elio patched the hul
 name_exchange = PackedStringArray("A name. No.", "Names are for things the sea hasn't decided about.", "It decided about me a long time ago.")
 idle_lines = PackedStringArray("The tide is early. It's never early. It's me who's late.", "I liked the quiet. I like this better. Don't tell the quiet.", "The lamp watches you work. Towers gossip. Ask any barnacle.", "Elio counted seconds at the window. I count tides. Mine keep coming back.", "You two argue like gulls. The good kind of arguing. Keep it.")
 idle_after_lamp_lit = PackedStringArray("So. The light's back. …The water noticed. That's all I'll say.")
+idle_noticed = {
+"second_lantern": "That chest sat on the bar a year. One pair of hands got it that far. I watched him try. …I am glad it was not me who had to say so.",
+"storm_held": "I have watched that lamp go out in less wind. …There were two of you. That is the only difference. It is all of it."
+}

@@ -16,6 +16,7 @@ class_name ResourceNode3D
 const LOOKS := {
 	"driftwood": "driftwood", "kelp": "kelp", "brass_scrap": "brass_scrap",
 	"glass_shard": "glass_shard", "fish_stub": "tide_pool", "smooth_stone": "smooth_stone",
+	"bell_rope": "bell_rope",
 }
 ## Part of the model that stays when the thing has been taken (the pool the
 ## fish were in). Everything else goes.

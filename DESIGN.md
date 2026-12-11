@@ -70,7 +70,13 @@ all"). Each is filed under one of pillar 1's three sources of challenge:
   keeper standing in it is caught.
 - *Bad weather pays.* Rain fills the tide pools at once. When a gale has blown
   out, the driftwood, kelp, brass and glass are all back on the sand.
-- *The storm night* is designed in PLAN.md § M16 slice 4 and not built.
+- *The storm night* (built 2026-12-11; PLAN.md § M16 slice 4). Once the lamp
+  is lit, a gale on high water with both keepers present makes the flame
+  drop. One works the oil pump at the tower's foot; the other runs cans from
+  the store by the cottage. The lamp itself is the only meter. Lose and the
+  lamp is dark until relit — nothing else. Hold it and the sea leaves the
+  wreck's bell rope on the bar. It all happens outdoors, because on the
+  couch two keepers cannot be on opposite sides of a door.
 
 Zone gating is concentric from the tower:
 

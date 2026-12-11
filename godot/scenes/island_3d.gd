@@ -21,6 +21,8 @@ func _ready() -> void:
 	print("%.3f [island] open · %s" % [Time.get_unix_time_from_system(), Tuning.summary()])
 	EventBus.flag_changed.connect(_on_flag_changed)
 	EventBus.weather_changed.connect(_say_flood_line)
+	EventBus.storm_changed.connect(_on_storm_changed)
+	_on_storm_changed(WorldState.storm)
 	_tide.phase_changed.connect(_say_flood_line)
 	_budget_lights.call_deferred()
 
@@ -40,6 +42,41 @@ func _on_phase_changed(phase: String) -> void:
 	print("%.3f [beach] phase=%s t=%.4f water_y=%.2f" % [
 		Time.get_unix_time_from_system(), phase, _tide.t, _tide.water_level * tide_rise,
 	])
+
+# --- the storm night ---
+
+const CAN_MODEL := "res://assets/models/oil_can.glb"
+var _storm_was := false
+
+## Who is carrying a can is the server's to say; this puts one in their hand.
+## Said out loud each time so a verifier can follow the night.
+func _on_storm_changed(state: Dictionary) -> void:
+	var active := bool(state.get("active", false))
+	var cans: Dictionary = state.get("cans", {})
+	for slot in [Command.SLOT_A, Command.SLOT_B]:
+		var keeper := keeper_for(slot)
+		if keeper == null:
+			continue
+		var can := keeper.get_node_or_null("OilCan") as Node3D
+		var has := active and bool(cans.get(slot, false))
+		if can == null and has:
+			can = (load(CAN_MODEL) as PackedScene).instantiate() as Node3D
+			can.name = "OilCan"
+			can.position = Vector3(0.34, 0.5, 0.12)
+			keeper.add_child(can)
+		if can != null:
+			can.visible = has
+	if active:
+		if not _storm_was:
+			print("%.3f [storm] begins" % Time.get_unix_time_from_system())
+		print("%.3f [storm] flame=%.2f oil=%.1f pumping=%s can_a=%s can_b=%s left=%d" % [
+			Time.get_unix_time_from_system(), float(state.get("flame", 0.0)), float(state.get("oil", 0.0)),
+			String(state.get("pumping", "")), bool(cans.get(Command.SLOT_A, false)),
+			bool(cans.get(Command.SLOT_B, false)), int(state.get("left", 0)),
+		])
+	elif _storm_was or state.has("result"):
+		print("%.3f [storm] over: %s" % [Time.get_unix_time_from_system(), String(state.get("result", "passed"))])
+	_storm_was = active
 
 # --- the tide takes the beach ---
 

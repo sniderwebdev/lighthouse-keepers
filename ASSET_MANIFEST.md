@@ -54,6 +54,7 @@ new work, and each will need scene changes as well as art.
 
 | Asset | Current path | Canvas | Frame grid | Animations / use | Palette ramps | Replace by |
 |---|---|---|---|---|---|---|
+| Item icon — bell_rope | godot/art/placeholder/items/bell_rope.png | 12x12 | single frame | — | per item; warm only if it is a story object or a light | pack-recolor |
 | Item icon — brass_scrap | godot/art/placeholder/items/brass_scrap.png | 12x12 | single frame | — | per item; warm only if it is a story object or a light | pack-recolor |
 | Item icon — chowder | godot/art/placeholder/items/chowder.png | 12x12 | single frame | — | per item; warm only if it is a story object or a light | pack-recolor |
 | Item icon — driftwood | godot/art/placeholder/items/driftwood.png | 12x12 | single frame | — | per item; warm only if it is a story object or a light | pack-recolor |

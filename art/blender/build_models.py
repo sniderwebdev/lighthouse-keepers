@@ -657,6 +657,72 @@ def bottle():
     lk.export("bottle")
 
 
+# ---- the storm night (PLAN.md M16 slice 4) ---------------------------------------
+
+
+def _can(loc, tilt=0.0):
+    x, y, z = loc
+    return [cyl(0.11, 0.26, (x, y, z + 0.13), mat(YEL, rough=0.4), verts=8, rot=(0, 0, tilt)),
+            cone(0.07, 0.03, 0.1, (x, y, z + 0.31), mat(WARM1, rough=0.4), verts=6),
+            cyl(0.02, 0.2, (x + 0.12, y, z + 0.3), mat(DARK), verts=5, rot=(0, R(55), 0))]
+
+
+def oil_can():
+    """What a keeper carries across the yard on a storm night."""
+    lk.reset(seed=11)
+    lk.join("oil_can", _can((0, 0, 0)))
+    lk.export("oil_can")
+
+
+def oil_store():
+    """Elio's oil, kept under a lean-to by the cottage and well away from the
+    lamp. The cans are brass: they are what the eye should find in the dark."""
+    lk.reset(seed=12)
+    parts = [box((1.5, 0.7, 0.1), (0, 0, 0.05), mat(DARK2)),
+             box((0.1, 0.7, 1.3), (-0.7, 0, 0.65), mat(DARK)),
+             box((0.1, 0.7, 1.3), (0.7, 0, 0.65), mat(DARK)),
+             box((1.5, 0.08, 1.3), (0, 0.33, 0.65), mat(DARK2)),
+             box((1.4, 0.62, 0.06), (0, 0, 0.68), mat(ROCK3)),
+             box((1.8, 1.0, 0.08), (0, -0.05, 1.36), mat(ROCK2), rot=(R(-12), 0, 0))]
+    for k, (x, z) in enumerate([(-0.42, 0.1), (-0.05, 0.1), (0.36, 0.1), (-0.25, 0.71), (0.2, 0.71)]):
+        parts += _can((x, -0.08, z), tilt=0.4 * k)
+    lk.join("oil_store", parts)
+    lk.export("oil_store")
+
+
+def oil_pump():
+    """The lamp's oil pump, at the tower's foot. The grip is warm for the same
+    reason the crank's is: it is the thing to put a hand on."""
+    lk.reset(seed=13)
+    root = lk.empty("oil_pump")
+    body = [cyl(0.3, 0.12, (0, 0, 0.06), mat(DARK), verts=10),
+            cyl(0.13, 1.0, (0, 0, 0.56), mat(DARK2), verts=8),
+            box((0.24, 0.24, 0.2), (0, 0, 1.08), mat(ROCK3)),
+            # the filler: a brass funnel on a side arm
+            cyl(0.05, 0.4, (0.28, 0, 0.7), mat(DARK), verts=6, rot=(0, R(90), 0)),
+            cone(0.07, 0.22, 0.26, (0.5, 0, 0.86), mat(YEL, rough=0.4), verts=8),
+            # the pipe that goes up into the tower
+            cyl(0.05, 1.5, (-0.12, 0.6, 0.9), mat(DARK), verts=6, rot=(R(-55), 0, 0))]
+    lk.join("body", body, (0, 0, 0), root)
+    handle = [box((0.07, 1.0, 0.07), (0, -0.4, 1.12), mat(DARK)),
+              cyl(0.05, 0.3, (0, -0.9, 1.12), mat(YEL, emit=1.5), verts=7, rot=(0, R(90), 0))]
+    lk.join("handle", handle, (0, 0, 1.12), root)
+    lk.export("oil_pump")
+
+
+def bell_rope():
+    """Off the wreck's bell: what the sea leaves on the bar after a storm that
+    was held. A story object, so its brass is allowed to glow."""
+    lk.reset(seed=14)
+    parts = [torus(0.3, 0.06, (0, 0, 0.06), mat(lk.SKY[7]), seg=10),
+             torus(0.2, 0.06, (0.03, 0.02, 0.16), mat(lk.SKY[7]), seg=9),
+             cyl(0.05, 0.7, (0.45, 0.2, 0.06), mat(lk.SKY[7]), verts=6, rot=(R(90), 0, 0.7)),
+             torus(0.09, 0.03, (0.72, 0.43, 0.07), mat(YEL, emit=2.0, rough=0.4), seg=8, rot=(R(80), 0, 0.7)),
+             ball(0.07, (0.03, 0.02, 0.27), mat(YEL, emit=2.0, rough=0.4), sub=1)]
+    lk.join("bell_rope", parts)
+    lk.export("bell_rope")
+
+
 # ---- inside ---------------------------------------------------------------------
 # Interiors are cutaways: the wall nearest the camera is a kerb, so two keepers
 # and everything they can touch are never behind masonry. Coordinates are the
@@ -889,4 +955,8 @@ if __name__ == "__main__":
     bottle()
     tower_interior()
     cottage_interior()
+    oil_can()
+    oil_store()
+    oil_pump()
+    bell_rope()
     print("LK_BUILD_OK")

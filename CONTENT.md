@@ -291,9 +291,10 @@ Rules as built (`sea_chest` in `match_handler.ts`):
 - carried: "Set it down"
 
 #### Keeper's log — highlights.story
-- sea_chest_home: "We carried Elio's sea chest up from the sandbar — an end
+- sea_chest_home: "We carried Elio's sea chest up from the sandbar, an end
   each, the only way it moves. Inside: brass, glass, and a second lantern,
-  never lit. He kept two of everything. Now there are two of us to use them."
+  never lit. He kept two of everything, and now there are two of us to use
+  them."
 
 #### The Crab — idle_after_chest_home (one line, for the M15 port)
 - "That chest sat on the bar a year. One pair of hands got it that far. I
@@ -309,3 +310,43 @@ Log line, written once for an evening a gale blew through (`weather:gale`):
 
 > A gale came through. We sat it out by the fire and listened to it try the
 > door. When it had blown itself out, the sand was full of what it had dropped.
+
+### The storm night (lead-authored, 2026-12-11 — DESIGN §5, PLAN M16 slice 4)
+
+Canon: Elio kept the lamp oil in a lean-to by the cottage, well away from the
+lamp, and pumped it up the tower by hand. In a storm the lamp drinks it.
+
+Prompts: "Take a can of oil" · "Your hands are full" · "Pour the oil" ·
+"Work the pump". On any other evening the two read "Elio's oil store" and
+"The lamp's oil pump".
+
+Item: **Bell Rope** (`bell_rope`) — off the wreck's bell; what the sea leaves
+on the bar after a storm that was held. It does nothing yet: Act 2 uses it.
+
+Log line for a storm that was held (`storm:held`):
+
+> The storm came for the lamp: one of us on the pump, one running oil across
+> the yard in the dark, the beam the only way to tell where home was. It held.
+> In the morning the sea had left something on the bar.
+
+Log line for a storm that was lost (`storm:lost`):
+
+> The storm took the flame tonight. It did not take anything else. We sat with
+> the dark a while, then went up and put our hands on the crank again.
+
+### Story audit, 2026-12-11 (lead)
+
+Read in play order against the author's rules above. Changes, all to
+lead-authored text only:
+
+- The sea chest and held-storm log entries ran to four sentences; the log's
+  rule is 1–3. Both are now three.
+- The crab had nothing to say about the chest or a storm. Two lines join his
+  idle rotation once they have happened (`idle_noticed` on his NpcDef):
+  - after the chest is home: the `idle_after_chest_home` line written for M15
+    (above), which had never been wired into the game.
+  - after a storm is held: "I have watched that lamp go out in less wind.
+    …There were two of you. That is the only difference. It is all of it."
+
+Nothing in the author's text was changed, and nothing in it conflicts with
+the chest, the oil store or the bell rope.
