@@ -1,0 +1,442 @@
+extends CharacterBody3D
+class_name Keeper3D
+## Keeper — one of the world's two identities, in the 3D world.
+##
+## The same rules as Keeper, which this replaces room by room: a LOCAL keeper
+## reads a pad and publishes its pose at 10Hz, a REMOTE one replays poses from the
+## other connection, and nothing here touches shared state. Anything the world is
+## held to goes through Net.send_command().
+##
+## A pose is still two numbers. The keeper walks on the ground plane (x east,
+## z south); height is looked up from the world's ground profile, never sent and
+## never simulated — there is no jumping and nothing to fall off.
+
+## Tuning.walk_speed is in the 2D game's pixels per second and is a FEEL value
+## (CLAUDE.md Testing law), so it is converted here rather than re-chosen: a
+## keeper was 24 px tall and is now about one metre.
+const PX_PER_M := 24.0
+const ACCEL := 25.0        ## m/s², the old 600 px/s² in metres
+const DECEL := 37.5
+const SOAKED_SPEED_SCALE := 0.5
+const CATCH_DIP := 0.45
+
+const POSE_HZ := 10.0
+const POSE_INTERVAL := 1.0 / POSE_HZ
+const INTERP_DELAY := 0.15
+const RESYNC_RATE := 2.0
+const POSE_BUFFER_MAX := 16
+
+## Metres per full stride. A property of the model, so the feet never skate
+## whatever a playtest does to walk speed.
+const STRIDE := 0.9
+const LEG_SWING := 0.65
+const ARM_SWING := 0.4
+const BOB := 0.035
+const TURN_RATE := 14.0
+const GATHER_HOLD := 0.32
+const GATHER_LEAN := 0.5
+const HOLD_SECONDS := 0.2
+
+## The light a keeper carries. It grows as the sky darkens, so high water is when
+## the two of you read most clearly as the only warm things on the shore
+## (DESIGN §6: you find the human thing by finding the warmth).
+const LANTERN_COLOR := Color("#ffd97a")
+const LANTERN_DAY := 0.25
+const LANTERN_NIGHT := 2.6
+const LANTERN_RANGE := 6.5
+
+const MODELS := {
+	Command.SLOT_A: "res://assets/models/keeper_a.glb",
+	Command.SLOT_B: "res://assets/models/keeper_b.glb",
+}
+
+@export var slot: String = Command.SLOT_A
+@export var input_prefix: String = ""
+@export var is_local: bool = false
+@export var room: String = ""
+
+## Set by the world: where to stand when the water sets you down, and how high
+## the ground is under a point.
+var safe_return := Vector3.ZERO
+var ground_y: Callable = func(_x: float, _z: float) -> float: return 0.0
+
+var facing: int = 6          ## 8-dir index, counter-clockwise from east
+var is_soaked := false
+
+var _model: Node3D
+var _body: Node3D
+var _leg_l: Node3D
+var _leg_r: Node3D
+var _arm_l: Node3D
+var _arm_r: Node3D
+var _body_rest := Vector3.ZERO
+var _lantern: OmniLight3D
+var _interactor: Interactor3D
+var _prompt: Label3D
+
+var _ui_blocked := false
+var _hold_timer := 0.0
+var _hold_fired := false
+var _interact_latched := false
+var _pose_timer := 0.0
+var _last_sent := Vector2.INF
+var _buffer: Array[Dictionary] = []
+var _play_head := 0.0
+var _has_pose := false
+var _elsewhere := false
+var _walked := 0.0
+var _gather_hold := 0.0
+var _yaw := 0.0
+var _dip: Tween
+
+func _ready() -> void:
+	collision_layer = 2
+	collision_mask = 1
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	_build()
+	if not is_local:
+		EventBus.keeper_pose_received.connect(_on_pose_received)
+		EventBus.keeper_presence_changed.connect(_on_presence_changed)
+	EventBus.keeper_caught.connect(_on_caught)
+	EventBus.keeper_released.connect(_on_released)
+	EventBus.ui_modal_changed.connect(_on_ui_modal_changed)
+	EventBus.ambient_changed.connect(_on_ambient_changed)
+	EventBus.sfx_requested.connect(_on_sfx_requested)
+	EventBus.node_changed.connect(_on_node_taken)
+	_interactor.target_changed.connect(_on_target_changed)
+	_settle()
+	_update_visibility()
+
+## Built in code rather than in a scene so the model can be swapped by replacing
+## a .glb and nothing else: this only asks the file for five parts by name.
+func _build() -> void:
+	var shape := CollisionShape3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.3
+	capsule.height = 3.0      # tall on purpose: height never lets you past a wall
+	shape.shape = capsule
+	shape.position.y = 1.0
+	add_child(shape)
+
+	_model = (load(MODELS[slot]) as PackedScene).instantiate()
+	add_child(_model)
+	_body = _model.find_child("body", true, false)
+	_leg_l = _model.find_child("leg_l", true, false)
+	_leg_r = _model.find_child("leg_r", true, false)
+	_arm_l = _model.find_child("arm_l", true, false)
+	_arm_r = _model.find_child("arm_r", true, false)
+	if _body != null:
+		_body_rest = _body.position
+	# The ink hull is a line, not a thing: it must not cast a second, fatter
+	# shadow under the keeper.
+	for node in _model.find_children("*_ink", "MeshInstance3D", true, false):
+		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+	_lantern = OmniLight3D.new()
+	_lantern.light_color = LANTERN_COLOR
+	_lantern.omni_range = LANTERN_RANGE
+	_lantern.omni_attenuation = 1.4
+	_lantern.light_energy = LANTERN_DAY
+	_lantern.shadow_enabled = slot == Command.SLOT_A
+	# Keeper A's sits where the lantern is drawn; B's rides at her belt until she
+	# has a light of her own to hold (ASSET_MANIFEST).
+	_lantern.position = Vector3(0.31, 0.55, 0.5) if slot == Command.SLOT_A else Vector3(0.0, 0.6, 0.35)
+	_model.add_child(_lantern)
+
+	_interactor = Interactor3D.new()
+	var reach := CollisionShape3D.new()
+	var sphere := SphereShape3D.new()
+	sphere.radius = 1.9
+	reach.shape = sphere
+	_interactor.add_child(reach)
+	_interactor.position.y = 0.6
+	add_child(_interactor)
+
+	_prompt = Label3D.new()
+	_prompt.top_level = true
+	_prompt.visible = false
+	_prompt.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_prompt.no_depth_test = true
+	_prompt.shaded = false
+	_prompt.font_size = 40
+	_prompt.outline_size = 10
+	_prompt.pixel_size = 0.0065
+	_prompt.modulate = Color("#ece2d0")
+	_prompt.outline_modulate = Color("#1f1b29")
+	add_child(_prompt)
+
+func _physics_process(delta: float) -> void:
+	if is_local:
+		_drive(delta)
+	else:
+		_replay(delta)
+	_walked += Vector2(velocity.x, velocity.z).length() * delta
+	if _gather_hold > 0.0:
+		_gather_hold = maxf(0.0, _gather_hold - delta)
+	_animate(delta)
+
+func plane_position() -> Vector2:
+	return Vector2(global_position.x, global_position.z)
+
+## Which way the keeper is looking, on the ground plane (x east, y south).
+func facing_vector() -> Vector2:
+	var angle := float(facing) * TAU / 8.0
+	return Vector2(cos(angle), -sin(angle))
+
+## Couch drop-in: a mirror becomes somebody's keeper. One-way, as in Keeper.
+func become_local(prefix: String) -> void:
+	if is_local:
+		return
+	is_local = true
+	input_prefix = prefix
+	if EventBus.keeper_pose_received.is_connected(_on_pose_received):
+		EventBus.keeper_pose_received.disconnect(_on_pose_received)
+	if EventBus.keeper_presence_changed.is_connected(_on_presence_changed):
+		EventBus.keeper_presence_changed.disconnect(_on_presence_changed)
+	_buffer.clear()
+	_has_pose = true
+	_elsewhere = false
+	_update_visibility()
+	_on_target_changed(_interactor.target)
+
+# --- local: read the pad, move, publish ---
+
+func _drive(delta: float) -> void:
+	var wish := Vector2.ZERO
+	if not _ui_blocked:
+		wish = Input.get_vector(
+			input_prefix + "move_left", input_prefix + "move_right",
+			input_prefix + "move_up", input_prefix + "move_down",
+		)
+	if wish.length() > 1.0:
+		wish = wish.normalized()
+
+	var speed := Tuning.get_value("walk_speed") / PX_PER_M * (SOAKED_SPEED_SCALE if is_soaked else 1.0)
+	var wanted := Vector3(wish.x, 0.0, wish.y) * speed
+	var rate := ACCEL if wish != Vector2.ZERO else DECEL
+	velocity = velocity.move_toward(wanted, rate * delta)
+	velocity.y = 0.0
+	move_and_slide()
+	_settle()
+
+	if wish != Vector2.ZERO:
+		facing = _facing_from(wish)
+
+	_pose_timer += delta
+	if _pose_timer >= POSE_INTERVAL:
+		_pose_timer = 0.0
+		_publish_pose()
+
+	_read_interact(delta)
+	_place_prompt()
+
+## Feet on the ground, wherever the ground is.
+func _settle() -> void:
+	position.y = float(ground_y.call(position.x, position.z))
+
+func _read_interact(delta: float) -> void:
+	var reachable := _interactor.target
+	if _ui_blocked or reachable == null or not reachable.can_interact():
+		_hold_timer = 0.0
+		_hold_fired = false
+		return
+	var action := input_prefix + "interact"
+	if _interact_latched:
+		if Input.is_action_pressed(action):
+			return
+		_interact_latched = false
+	if not reachable.requires_hold():
+		if Input.is_action_just_pressed(action):
+			reachable.interact(self)
+		return
+	if Input.is_action_pressed(action):
+		if not _hold_fired:
+			_hold_timer += delta
+			if _hold_timer >= HOLD_SECONDS:
+				_hold_fired = true
+				reachable.interact(self)
+	else:
+		_hold_timer = 0.0
+		_hold_fired = false
+
+func _publish_pose() -> void:
+	var here := plane_position()
+	if here.is_equal_approx(_last_sent):
+		return
+	_last_sent = here
+	Net.send_pose(slot, here, facing, room)
+
+# --- remote: replay what arrived ---
+
+func _on_pose_received(
+	p_slot: String, pos: Vector2, p_facing: int, sent_at: float, p_room: String,
+) -> void:
+	if p_slot != slot:
+		return
+	if p_room != room:
+		if not _elsewhere:
+			_elsewhere = true
+			_update_visibility()
+		return
+	if _elsewhere:
+		_elsewhere = false
+		_update_visibility()
+	if not _buffer.is_empty() and sent_at <= float(_buffer[-1]["st"]):
+		return
+	_buffer.append({"st": sent_at, "pos": pos, "f": p_facing})
+	if _buffer.size() > POSE_BUFFER_MAX:
+		_buffer.pop_front()
+	if not _has_pose:
+		_has_pose = true
+		_play_head = sent_at - INTERP_DELAY
+		_set_pose(pos, p_facing)
+		_update_visibility()
+
+func _replay(delta: float) -> void:
+	if not _has_pose or _buffer.is_empty():
+		velocity = Vector3.ZERO
+		return
+	var newest := float(_buffer[-1]["st"])
+	_play_head += delta
+	var target := newest - INTERP_DELAY
+	_play_head = lerpf(_play_head, target, clampf(delta * RESYNC_RATE, 0.0, 1.0))
+	_play_head = minf(_play_head, newest)
+	while _buffer.size() >= 2 and float(_buffer[1]["st"]) <= _play_head:
+		_buffer.pop_front()
+	var before := plane_position()
+	var from: Dictionary = _buffer[0]
+	if _buffer.size() == 1:
+		_set_pose(from["pos"], int(from["f"]))
+	else:
+		var to: Dictionary = _buffer[1]
+		var span := float(to["st"]) - float(from["st"])
+		var alpha := 1.0 if span <= 0.0 else clampf((_play_head - float(from["st"])) / span, 0.0, 1.0)
+		_set_pose((from["pos"] as Vector2).lerp(to["pos"] as Vector2, alpha), int(to["f"]))
+	# A mirror has no velocity of its own; give it one so it walks rather than
+	# glides. Derived from what it actually moved, so it cannot disagree.
+	var moved := (plane_position() - before) / maxf(delta, 0.0001)
+	velocity = Vector3(moved.x, 0.0, moved.y)
+
+func _set_pose(pos: Vector2, p_facing: int) -> void:
+	position.x = pos.x
+	position.z = pos.y
+	_settle()
+	facing = p_facing
+
+# --- how it moves ---
+
+func _animate(delta: float) -> void:
+	# Turn toward the facing rather than snapping to it. Facing itself stays
+	# eight-way — that is what the interactor and the wire use.
+	var dir := facing_vector()
+	var want := atan2(dir.x, dir.y)
+	_yaw = lerp_angle(_yaw, want, clampf(delta * TURN_RATE, 0.0, 1.0))
+	_model.rotation.y = _yaw
+
+	var speed := Vector2(velocity.x, velocity.z).length()
+	var amp := clampf(speed / 1.2, 0.0, 1.0)
+	var phase := _walked / STRIDE * TAU
+	var swing := sin(phase) * amp
+	if _leg_l != null:
+		_leg_l.rotation.x = swing * LEG_SWING
+	if _leg_r != null:
+		_leg_r.rotation.x = -swing * LEG_SWING
+	if _arm_l != null:
+		_arm_l.rotation.x = -swing * ARM_SWING
+	if _arm_r != null:
+		# Keeper A's right arm is holding a lantern out; it sways, it does not swing.
+		_arm_r.rotation.x = swing * (0.08 if slot == Command.SLOT_A else ARM_SWING)
+	if _body != null:
+		var lean := 0.0
+		if _gather_hold > 0.0:
+			lean = GATHER_LEAN * sin(PI * (1.0 - _gather_hold / GATHER_HOLD))
+		_body.rotation.x = lerpf(_body.rotation.x, lean + amp * 0.06, clampf(delta * 18.0, 0.0, 1.0))
+		_body.position.y = _body_rest.y + absf(sin(phase)) * BOB * amp
+
+func _on_ambient_changed(ambient: Color) -> void:
+	var value := maxf(ambient.r, maxf(ambient.g, ambient.b))
+	var darkness := clampf(inverse_lerp(DuskRamp.DAY_VALUE, DuskRamp.NIGHT_VALUE, value), 0.0, 1.0)
+	_lantern.light_energy = lerpf(LANTERN_DAY, LANTERN_NIGHT, darkness)
+	print("%.3f [warmth] %s ambient_v=%.3f lantern=%.2f" % [
+		Time.get_unix_time_from_system(), slot, value, _lantern.light_energy,
+	])
+
+# --- reaching for things ---
+
+func _on_ui_modal_changed(open: bool) -> void:
+	_ui_blocked = open
+	if not open and Input.is_action_pressed(input_prefix + "interact"):
+		_interact_latched = true
+	if open:
+		_prompt.visible = false
+	elif _interactor.target != null:
+		_on_target_changed(_interactor.target)
+
+func _on_target_changed(target: Interactable3D) -> void:
+	# A prompt says what YOUR button will do; a mirror has no button here.
+	if not is_local or target == null:
+		_prompt.visible = false
+		return
+	_prompt.text = target.prompt_text()
+	_prompt.visible = true
+	_place_prompt()
+
+func _place_prompt() -> void:
+	var target := _interactor.target
+	if target == null or not _prompt.visible:
+		return
+	_prompt.text = target.prompt_text()
+	_prompt.global_position = target.prompt_position()
+
+func _on_node_taken(_node_id: String, ready_now: bool) -> void:
+	if not ready_now:
+		_gather_hold = GATHER_HOLD
+
+func _on_sfx_requested(id: String) -> void:
+	if id == "craft":
+		_gather_hold = GATHER_HOLD
+
+# --- caught by the water ---
+
+## The server confirmed this keeper was caught. Both clients play the dip; only
+## the client that drives the keeper moves it. Nothing is lost (DESIGN §1).
+func _on_caught(p_slot: String, _slow_seconds: float) -> void:
+	if p_slot != slot:
+		return
+	is_soaked = true
+	if is_local:
+		velocity = Vector3.ZERO
+		_last_sent = Vector2.INF
+	if _dip != null and _dip.is_valid():
+		_dip.kill()
+	_dip = create_tween()
+	_dip.tween_property(_model, "scale", Vector3(1.0, 0.05, 1.0), CATCH_DIP)
+	_dip.tween_callback(_return_to_safety)
+	_dip.tween_property(_model, "scale", Vector3.ONE, CATCH_DIP)
+
+func _on_released(p_slot: String) -> void:
+	if p_slot == slot:
+		is_soaked = false
+
+func _return_to_safety() -> void:
+	if not is_local:
+		return
+	position.x = safe_return.x
+	position.z = safe_return.z
+	_settle()
+	_publish_pose()
+
+# --- presence ---
+
+func _on_presence_changed(p_slot: String, _present: bool) -> void:
+	if p_slot == slot:
+		_update_visibility()
+
+func _update_visibility() -> void:
+	visible = is_local or (
+		WorldState.presence.get(slot, false) and _has_pose and not _elsewhere
+	)
+
+func _facing_from(dir: Vector2) -> int:
+	var angle := atan2(-dir.y, dir.x)
+	return int(round(angle / (TAU / 8.0))) & 7

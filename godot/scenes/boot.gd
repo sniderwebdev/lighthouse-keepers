@@ -40,6 +40,8 @@ const SCENES := {
 	"room": "res://scenes/world.tscn",
 	# Story-free, for tuning how it feels without spending Session 1 on it.
 	"feel": "res://scenes/feel_test.tscn",
+	# The 3D world (DESIGN v3). Ported room by room; this is the first.
+	"feel3d": "res://scenes/feel_test_3d.tscn",
 }
 const DEFAULT_SCENE := "beach"
 
@@ -71,7 +73,7 @@ var _debug_craft: PackedStringArray = []
 var _debug_visible := false
 var _skip_title := false
 var _scene := DEFAULT_SCENE
-var _world: Node2D = null
+var _world: Node = null
 
 func _ready() -> void:
 	_parse_flags()
@@ -343,8 +345,11 @@ func _run_dropin_selftest() -> void:
 	_report_dropin("after")
 
 func _report_dropin(label: String) -> void:
-	var world := _world as PlayableWorld
-	var keeper: Keeper = world.keeper_for(Command.SLOT_B) if world != null else null
+	# Untyped on purpose: the keeper is a Keeper in a 2D room and a Keeper3D in a
+	# 3D one, and this report only reads three properties both have.
+	var keeper: Node = null
+	if _world != null and _world.has_method("keeper_for"):
+		keeper = _world.keeper_for(Command.SLOT_B)
 	_log("[dropin:%s] claimed=[%s] presence=[a=%s b=%s] keeper_b.is_local=%s keeper_b.visible=%s keeper_b.input=%s" % [
 		label, ", ".join(Net.claimed_slots),
 		WorldState.presence.get(Command.SLOT_A, false),
