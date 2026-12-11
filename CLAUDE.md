@@ -1,6 +1,8 @@
 # CLAUDE.md — rules for implementing The Lighthouse Keepers
 
-You are implementing a cozy two-player lighthouse-restoration game. Read `DESIGN.md`
+You are implementing a two-player co-op lighthouse-restoration game: a real 3D
+world, controller-first, demanding but never cruel (direction set by the author
+2026-12-10 — see `DESIGN.md` v3). Read `DESIGN.md`
 for the vision and systems; read `PLAN.md` for the milestone ladder and what to build
 next. This file is the law of the repo: conventions and constraints that apply to
 every task. When a task conflicts with this file, this file wins; if something here
@@ -12,6 +14,9 @@ seems wrong, stop and ask rather than silently deviating.
 - **Nakama 3.x** server, **TypeScript runtime** in `nakama/` (tsc → `nakama/build/`).
 - **nakama-godot** addon for the client (`godot/addons/com.heroiclabs.nakama/`).
 - Local stack via `docker-compose.yml` at repo root (Nakama + Postgres).
+- **Blender 4.5 LTS** for all models, driven by script and run headless
+  (`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup
+  --python …`). Sources in `art/blender/`, glTF output in `godot/assets/models/`.
 - Do not add other networking layers, ENet, or Godot high-level multiplayer. All
   shared state flows through the Nakama match. No exceptions.
 
@@ -41,6 +46,7 @@ seems wrong, stop and ask rather than silently deviating.
 
 The game must be fully playable start-to-finish with a gamepad, designed for
 gamepad *first*. Keyboard/mouse is an adaptation, never the design target.
+The move to 3D changes none of this: no camera stick, no aiming, no cursor.
 
 - **Input actions, never raw keys/buttons.** All input goes through the actions
   defined in `project.godot` (`move_*`, `interact`, `cancel`, `use_tool`,
@@ -57,20 +63,30 @@ gamepad *first*. Keyboard/mouse is an adaptation, never the design target.
   equivalent of 16px at 1080p; button glyphs come from one glyph helper so they
   can be re-skinned per platform later; no OS dialogs, no file pickers.
 
-## Rendering & art law
+## Rendering & art law (rewritten 2026-12-10 — 3D)
 
-- **Base viewport 640×360, integer-scaled.** `viewport` stretch mode, `integer`
-  scale. Camera uses pixel snapping. No sub-pixel movement on sprites.
-- **Perspective: top-down 3/4** (Winter Burrow-style). Y-sort for depth; feet are
-  the sort origin. The side-view concept art is key-art/cutscene style, not the
-  gameplay projection.
-- **Palette is locked** — use only the ramps in `DESIGN.md` §6. New art must
-  quantize to those ramps. The warm/cool law applies: warm colors only for people,
-  story objects, and light sources.
-- **The sky ramp is the tide UI.** Sky/ambient tint is derived from
-  `WorldState.tide` via the ramp lookup — do not build a separate tide meter.
-- No smooth gradients; dither at band boundaries. No rotation on pixel sprites;
-  use flipping and drawn frames.
+- **The world is 3D.** `Node3D` scenes, a fixed **orthographic top-down 3/4
+  camera looking north**, no player camera control. Gameplay happens on the
+  ground plane; a keeper's position on the wire is still two numbers.
+- **The look is DESIGN.md §6:** faceted low-poly, flat materials, real lights
+  and soft shadows, and a dark ink outline (#1f1b29) on **characters only**.
+  Reference renders live in `design/lookdev/`. Do not outline scenery.
+- **Palette is locked — as material colours.** Every material's base colour
+  comes from the ramps in `DESIGN.md` §6. No photo textures. Screen pixels are
+  lit, so they are not expected to be on-ramp; materials are.
+- **The warm/cool law applies to lights.** Every light source is warm and means
+  something (lamp, lantern, window, hearth, story object). At most three per
+  scene besides the sky. Never add a warm light for decoration.
+- **The sky is the tide UI.** Sun/moon, ambient and sea tint are derived from
+  `WorldState.tide` via the dusk ramp, and the water plane rises with it — do
+  not build a separate tide meter.
+- **Models come from scripts.** Every model is produced by a Blender Python
+  script under `art/blender/` and exported to glTF. A model that exists only as
+  a hand-saved file is not in the repo. Animation is by rig or by code, never by
+  swapping meshes per frame.
+- **UI stays 2D and stays as mocked.** The UI canvas remains 640×360 logical
+  units, scaled to the window; the 3D world renders at the window's resolution
+  behind it. Flat fills, hard edges, palette-locked, per `design/UI_BRIEF.md`.
 
 ## Code conventions
 
@@ -168,6 +184,9 @@ against a binary nobody had built.
 - Don't invent content (item names, dialogue, recipe values) beyond what
   `PLAN.md`/`DESIGN.md` specify — stub with `TODO_CONTENT` markers instead. The
   bottles and the closing beat are personal; the author writes those.
-- Don't add difficulty, damage, hunger, or fail states. Cozy, not cruel.
+- Don't add damage, hunger, death, or anything that takes away progress or
+  banked inventory. Demanding, never cruel. Challenge comes from exactly three
+  places — two-person jobs, tide pressure, storm nights (DESIGN.md §5) — and a
+  fourth needs the author's say-so.
 - Don't optimize prematurely; two players and a crab do not need spatial hashing.
 - Don't upgrade engine/server versions mid-milestone.

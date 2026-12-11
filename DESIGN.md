@@ -1,10 +1,15 @@
-# The Lighthouse Keepers — Design Doc v2 (aligned)
+# The Lighthouse Keepers — Design Doc v3 (3D, and it asks something of you)
 
 > Two keepers restore a lighthouse on a lonely coast, tend the lamp, and read the
-> story the sea washes in. A cozy two-player game where the tide sets the rhythm
-> and the light only shines when you both reach for it.
+> story the sea washes in. A two-player game where the tide sets the rhythm, the
+> work takes both of you, and the light only shines when you both reach for it.
 
-This version supersedes v1. It aligns four things that were developed separately:
+**v3 (author, 2026-12-10) changes two things and only two.** The game is now a
+real 3D world rather than 2D pixel art (§6, rewritten), and it is now allowed to
+be *challenging* — through coordination and the tide, never through loss (§1
+pillar 1, §5). Changes from v2 are marked **[v3]**. Everything else stands.
+
+v2 superseded v1. It aligns four things that were developed separately:
 the vision, the core loop, the co-op architecture, and the pixel-art direction
 (locked from concept v2). Changes from v1 are marked **[NEW]** or **[CHANGED]**.
 
@@ -17,7 +22,10 @@ Every session should end with one warm, visible thing you made together.
 
 **Pillars** (every feature must serve at least one; anything serving none is cut):
 
-1. **Cozy, not cruel.** Systems shape choices, never punish with loss.
+1. **[v3] Demanding, never cruel.** The game asks real things of two people —
+   timing a run against the water, carrying what one cannot, holding a light
+   steady while the other works. A failed attempt costs the attempt. It never
+   costs progress, inventory already banked, or anything you would grieve.
 2. **Better together.** Core moments are designed for two; the climax requires both.
 3. **Restoration with purpose.** You're bringing the *light* back, not just decorating.
 4. **Rhythm, not threat.** The tide is a clock. Stakes come from timing, not danger.
@@ -113,6 +121,18 @@ axes incidentally.
   two-person carries for heavy salvage, one-rows-one-lights boat trips (Act 2),
   one-cooks-one-reads-aloud evenings. Solo play always remains viable for
   everything except the gates below.
+- **[v3] Where the challenge comes from.** Three sources, approved 2026-12-10,
+  and no others without asking:
+  1. *Two-person jobs* — heavy salvage that takes both keepers to carry
+     (`CARRY_ASSIST`), one holding the lantern while the other works.
+  2. *Tide pressure* — runs to the far sandbar with a real clock and real route
+     choices. Misjudge it and you lose the run, not the evening.
+  3. *Storm nights* — a set piece where the two of you keep the lamp lit
+     together (the `STORM` phase, reserved since v1).
+  **LEAD'S CALL, flagged for the author:** the Act 1 milestone chain stays
+  completable by one keeper, as v2 promised. Two-person jobs guard the *better*
+  hauls and the shortcuts, not the only road. Specific numbers (carry speed,
+  windows, storm length) are feel values and are set by logged playtests.
 - **Co-op gates are reserved for climaxes only**: relighting the lamp (Act 1),
   raising the wreck bell (Act 2), the finale (Act 3). Both players must act
   together; the moment is the reward. Never gate routine progress on both being
@@ -122,14 +142,27 @@ axes incidentally.
 
 ---
 
-## 6. Art direction spec **[NEW — locked from concept v2]**
+## 6. Art direction spec **[v3 — rewritten 2026-12-10; replaces the pixel-art spec]**
 
-**Grid & rendering:** 4px base pixel unit for environment, 2–3px detail reserved
-for the hero characters and focal objects. Crisp edges, no anti-aliasing, no
-raster effects. "High-res pixel art": detail comes from palette discipline and
-dithering, not smaller pixels everywhere.
+Reference renders: `design/lookdev/` (throwaway Blender spike; the look, not the
+assets). The author chose this look from three rendered alternatives.
 
-**Palette (the locked ramps):**
+**The look, in one line:** a faceted low-poly 3D world lit by real light sources,
+with a dark ink outline on characters only.
+
+**World:** low-poly, flat-shaded, visible facets. Chunky, readable shapes over
+fine detail. No photo textures — colour comes from flat materials taken from the
+ramps below. Shadows are real and soft.
+
+**Characters (keepers, the crab, every later neighbour):** the same faceted
+modelling, plus a dark outline (#1f1b29) so they read at gameplay size against
+any ground. Nothing else in the world is outlined. That exclusivity is the
+point: the line means "someone".
+
+**Camera:** fixed top-down 3/4, orthographic, looking north. No player camera
+control. Gameplay framing puts a keeper at roughly 6–7% of screen height.
+
+**Palette (the locked ramps — now material colours, not pixel values):**
 
 | Ramp | Steps |
 |------|-------|
@@ -142,26 +175,37 @@ dithering, not smaller pixels everywhere.
 | Life greens | #2f4a38, #3d5f4c |
 | Creature corals | #d2603f, #cf6f57, #e88a6a |
 
-**The warm/cool law:** cool ramps (sky, sea, rock) belong to the world; warm ramps
-belong exclusively to people, story, and safety — lantern light, lit windows, the
-keepers' coats, bottles' notes. The eye should always be able to find "the human
-thing" by finding the warmth. Never spend warm colors on neutral scenery.
+Every material's base colour is a ramp colour. What lands on screen is that
+colour *under light*, so screen pixels are no longer expected to be on-ramp —
+the old "no off-ramp hexes" check applies to materials, not to screenshots.
 
-**Light tells the story:** at most three meaningful light sources per scene, and
-each must mean something (the beam = duty, the lantern = you, the window = them).
-Hero sprites get a 1-unit rim light on the side facing the nearest source.
+**The warm/cool law (unchanged, and now physical):** cool ramps belong to the
+world; warm ramps belong to people, story, and safety. Every **light source** in
+the game is warm and means something. The eye finds "the human thing" by finding
+the warmth — at night, literally, because the keepers' lantern and the lit
+windows are the only things casting it.
 
-**Dither law:** every gradient boundary (sky bands, sea bands, large glows) gets a
-2-row checkerboard dither. No smooth gradients anywhere.
+**Light tells the story (unchanged):** at most three meaningful warm light
+sources per scene (the beam = duty, the lantern = you, the window = them), plus
+the sky. The sky is one cool-to-golden directional light and never competes.
 
-**Silhouette-first characters:** the keeper reads at a glance from shape alone
-(sou'wester brim, scarf tail, lantern arm). Two keepers must be distinguishable in
-silhouette — different hat/hair shapes, not just palette swap. (Customization at
-new-game: she picks hers first.)
+**The sky is still the tide clock:** sun/moon colour and angle, ambient colour
+and the sea's tint are all driven from the dusk ramp by tide `t`. LOW = golden
+dusk, long shadows. HIGH = deep night, moonlight, the tower glowing. The tide
+itself is now visible too — a water plane that actually rises over the sand.
 
-**Meshy pipeline fit:** Meshy assets are for *modeling reference and pre-rendered
-sprite sources*, not direct import — render to sprite, quantize to the ramps
-above, hand-clean edges. The palette table is the quantization target.
+**Silhouette-first characters (unchanged):** the two keepers are told apart by
+shape — A: sou'wester brim, yellow coat, lantern arm. B: hair bun, scarf tail,
+red coat. (Customization at new-game: she picks hers first.)
+
+**Asset pipeline:** models are built in Blender 4.5 LTS by script
+(`art/blender/`, reproducible, no hand-saved .blend as the only source),
+exported as glTF into `godot/assets/models/`. Meshy or any other generator may
+be used for *reference* only.
+
+**Retired by v3:** the 4px pixel grid, the dither law, "no rotation on sprites",
+sprite sheets and frame grids. The five UI mocks are NOT retired — UI stays flat,
+hard-edged and on-palette exactly as `design/UI_BRIEF.md` says.
 
 ---
 
@@ -224,8 +268,9 @@ handful of new opcodes at most.
 
 A quick audit that everything above serves the pillars:
 
-- *Cozy, not cruel*: wet-not-dead tide fail; no durability/hunger death spirals;
-  silent rejects on invalid commands.
+- *Demanding, never cruel* **[v3]**: the tide and the two-person jobs ask for
+  skill; wet-not-dead tide fail; no durability/hunger death spirals; no lost
+  progress; silent rejects on invalid commands.
 - *Better together*: co-op gates at climaxes only; tandem invitations; the second
   silhouette in the window from the very first concept frame.
 - *Restoration with purpose*: every milestone chain terminates in a light-related
