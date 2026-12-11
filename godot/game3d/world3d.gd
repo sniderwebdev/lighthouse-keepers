@@ -35,6 +35,9 @@ var _profile: Array = []
 ## Or, for a world whose ground is not one slope: heights on a grid, and decks
 ## (piers, platforms) that stand above it — [x0, z0, x1, z1, y] each.
 var _grid: PackedFloat32Array = []
+var _grid_u: PackedFloat32Array = []
+## phase -> how far inland the water reaches at it (metres from low water).
+var flood_lines: Dictionary = {}
 var _grid_nx := 0
 var _grid_nz := 0
 var _grid_step := 1.0
@@ -98,6 +101,8 @@ func _load_terrain() -> void:
 		_grid_nx = int(grid["nx"])
 		_grid_nz = int(grid["nz"])
 		_grid = PackedFloat32Array(grid["h"])
+		_grid_u = PackedFloat32Array(grid.get("u", []))
+	flood_lines = data.get("flood", {})
 
 ## Height of the ground under a point. One profile along x, straight between its
 ## points — the same numbers the mesh was built from, so feet and sand agree.
@@ -118,15 +123,29 @@ func ground_y(x: float, z: float = 0.0) -> float:
 			return lerpf(float(a[1]), float(b[1]), t)
 	return float((_profile[-1] as Array)[1])
 
+## How far inland a point is, in metres from the low-water line. The same
+## numbers the server uses to decide what the tide has covered.
+func inland(x: float, z: float) -> float:
+	if _grid_u.is_empty():
+		return INF
+	return _sample(_grid_u, x, z)
+
+## True when a keeper standing here is on a deck above the ground, not on it.
+func on_deck(x: float, z: float) -> bool:
+	return _grid_nx > 0 and ground_y(x, z) > _grid_height(x, z) + 0.05
+
 func _grid_height(x: float, z: float) -> float:
+	return _sample(_grid, x, z)
+
+func _sample(grid: PackedFloat32Array, x: float, z: float) -> float:
 	var fx := clampf(x / _grid_step, 0.0, float(_grid_nx - 1) - 0.001)
 	var fz := clampf(z / _grid_step, 0.0, float(_grid_nz - 1) - 0.001)
 	var ix := int(fx)
 	var iz := int(fz)
 	var tx := fx - float(ix)
 	var tz := fz - float(iz)
-	var a := lerpf(_grid[iz * _grid_nx + ix], _grid[iz * _grid_nx + ix + 1], tx)
-	var b := lerpf(_grid[(iz + 1) * _grid_nx + ix], _grid[(iz + 1) * _grid_nx + ix + 1], tx)
+	var a := lerpf(grid[iz * _grid_nx + ix], grid[iz * _grid_nx + ix + 1], tx)
+	var b := lerpf(grid[(iz + 1) * _grid_nx + ix], grid[(iz + 1) * _grid_nx + ix + 1], tx)
 	return lerpf(a, b, tz)
 
 ## The inverse: how far up the shore a given height is. Where the sea's edge is.

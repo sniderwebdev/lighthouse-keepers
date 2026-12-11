@@ -416,12 +416,44 @@ Not in M14: what Act 1's keepers actually carry and what it earns them
 (TODO_CONTENT — the author's), the tide taking back a thing left on the
 sandbar, and any carry on the island.
 
-## M15 — Act 1 in the 3D world (outline; absorbs M11)
+## M15 — Act 1 in the 3D world (absorbs M11)
 
-Port beach and tower to 3D on the M13 models, with tide pressure tuned so the
-low-water window is a real decision. All M0–M10 verifiers are reinterpreted
-onto the 3D rooms (Testing law), then the 2D rooms are retired. Content
-Sessions 2–5 (old M11) land here. UI mocks are unchanged.
+Port beach and tower to 3D on the M13 models, with tide pressure that makes
+the low-water window a real decision. Content authority: the author's
+instruction of 2026-12-10 — the lead may create and decide story. New text is
+recorded in `CONTENT.md` under "Lead-authored content"; the author's own text
+is never edited, and the [PERSONAL] final card stays the author's.
+
+### Slice 1 — the tide matters, and Elio's sea chest (DONE)
+
+- The island's shore floods by distance inland, not by boxes: a local keeper
+  on covered sand reports it, the server rules on it (`CAUGHT`, unchanged).
+  The pier is above it.
+- `sea_chest`: on the west sandbar; an end each to the cottage door. Left on
+  sand the tide covers, or in your hands when it catches you, it goes back to
+  where it lay. Home, it grants `second_lantern` (keeper B's light) and the
+  lens's price in brass and glass — a shortcut, not a gate.
+- The server mirrors the island's shore as one function (`ROOM_INLAND`).
+
+Acceptance criteria (`tools/verify_m15.sh`), all passing:
+- [x] AC1 Before the chest, the island has one lantern, and the chest is on the bar.
+- [x] AC2 Couch: carried home; flag granted once; B's lantern lights; the
+      basket gains 3 brass scrap + 2 glass shards; still at most three lights.
+- [x] AC3 Left on the bar at mid water: taken back, keepers caught, nothing lost.
+- [x] AC4 Caught while carrying: it comes down and the sea takes it back.
+- [x] AC5 A keeper on the pier at mid water is not caught.
+- [x] AC6 Online: both instances agree it is home and B's lantern is lit.
+- [x] AC7 Log sentence exists; CONTENT.md records it as lead-authored; the
+      [PERSONAL] card is untouched; server and terrain agree on the shore.
+
+### Slice 2 — the rest of Act 1 on the island (NOT STARTED)
+
+Resource nodes and the radial wheel in 3D; stations (stove, workbench); the
+milestone posts and the five restorations with visible states; the bottles on
+the sand; the crab as an `Npc` with his stages and the new chest line; the
+tower interior and the crank at the top; the shoal glimmer; the title flow
+entering a 3D world. Then every M0–M10 verifier reinterpreted onto the 3D
+rooms and the 2D rooms retired.
 
 ## M16 — Storm nights (outline)
 

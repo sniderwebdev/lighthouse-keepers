@@ -141,6 +141,17 @@ const ROUTES: Dictionary = {
 		[WAIT, 1.5], [TAP], [WAIT_LIFTED, "feel_crate", false], [WAIT, 2.0]],
 	"feel_carry_end_b": [[GO, "feel_carry_b"], [TAP], [WAIT_LIFTED, "feel_crate", true], [GO, "feel_set_b"],
 		[WAIT, 6.0]],
+	# Elio's sea chest (M15): up from the west bar to the cottage door.
+	"isle_chest": [[GO_BOTH, "isle_chest_a", "isle_chest_b"], [TAP_BOTH], [WAIT_LIFTED, "sea_chest", true],
+		[GO_BOTH, "isle_door_a", "isle_door_b"], [TAP], [WAIT_LIFTED, "sea_chest", false], [WAIT, 3.0]],
+	"isle_chest_fumble": [[GO_BOTH, "isle_chest_a", "isle_chest_b"], [TAP_BOTH], [WAIT_LIFTED, "sea_chest", true],
+		[GO_BOTH, "isle_bar_a", "isle_bar_b"], [TAP], [WAIT_LIFTED, "sea_chest", false], [WAIT, 60.0]],
+	"isle_chest_end_a": [[GO, "isle_chest_a"], [TAP], [WAIT_LIFTED, "sea_chest", true], [GO, "isle_door_a"],
+		[WAIT, 1.5], [TAP], [WAIT_LIFTED, "sea_chest", false], [WAIT, 3.0]],
+	"isle_chest_end_b": [[GO, "isle_chest_b"], [TAP], [WAIT_LIFTED, "sea_chest", true], [GO, "isle_door_b"],
+		[WAIT, 8.0]],
+	"isle_chest_hold": [[GO_BOTH, "isle_chest_a", "isle_chest_b"], [TAP_BOTH], [WAIT_LIFTED, "sea_chest", true],
+		[WAIT, 60.0]],
 	"feel_walkabout": [[GO, "feel_far"], [GO, "feel_home"], [WAIT, 2.0]],
 }
 

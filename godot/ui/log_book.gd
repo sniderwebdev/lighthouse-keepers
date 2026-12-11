@@ -163,7 +163,7 @@ func _show_entry(index: int) -> void:
 ## match does not record those events yet, so none can fire. See STATUS.md.
 const TEMPLATES_PATH := "res://content/log/entries.tres"
 ## Highest first. The one thing worth remembering about a night.
-const PRIORITY: PackedStringArray = ["milestone:", "npc:", "bottle:", "gate:"]
+const PRIORITY: PackedStringArray = ["milestone:", "carry:", "npc:", "bottle:", "gate:"]
 
 static var _templates: LogTemplates = null
 

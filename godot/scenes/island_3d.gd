@@ -29,13 +29,39 @@ func _on_flag_changed(_flag: String, _value: bool) -> void:
 ## the cottage's window stops being a light SOURCE (the glass still glows) and
 ## the budget stays: lamp, and the two lanterns the keepers carry.
 func _budget_lights() -> void:
-	_window_light.visible = not _tower.is_lit()
+	var b := keeper_for(Command.SLOT_B)
+	var carried := 1 + (1 if b != null and b.has_lantern() else 0)
+	_window_light.visible = carried + (1 if _tower.is_lit() else 0) < 3
 	_report_lights()
 
 func _on_phase_changed(phase: String) -> void:
 	print("%.3f [beach] phase=%s t=%.4f water_y=%.2f" % [
 		Time.get_unix_time_from_system(), phase, _tide.t, _tide.water_level * tide_rise,
 	])
+
+# --- the tide takes the beach ---
+
+const CAUGHT_RETRY := 1.0
+var _caught_cooldown: Dictionary = {}
+
+## The shore here is an L, so there is no box to stand a zone in and no wall to
+## raise: the sea itself is the edge. A local keeper standing on sand the water
+## has covered says so; the SERVER decides whether that is true (it owns the
+## tide) and what happens. Standing on the pier is standing above it.
+func _physics_process(delta: float) -> void:
+	super(delta)
+	var line := float(flood_lines.get(_tide.phase, -INF))
+	for slot in [Command.SLOT_A, Command.SLOT_B]:
+		_caught_cooldown[slot] = maxf(0.0, float(_caught_cooldown.get(slot, 0.0)) - delta)
+		var keeper := keeper_for(slot)
+		if keeper == null or not keeper.is_local or keeper.is_soaked or _caught_cooldown[slot] > 0.0:
+			continue
+		var at := keeper.plane_position()
+		var u := inland(at.x, at.y)
+		if u >= line or on_deck(at.x, at.y):
+			continue
+		_caught_cooldown[slot] = CAUGHT_RETRY
+		Net.send_command(Command.caught(slot, "sandbar" if u < float(flood_lines.get("MID", 11.0)) else "mid_beach"))
 
 ## CLAUDE.md: at most three warm lights in a scene besides the sky. Said out
 ## loud so a verifier can hold the scene to it.

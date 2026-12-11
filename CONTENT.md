@@ -251,3 +251,50 @@ Status as shipped (2026-07-30):
 
 All four [SWAP] slots now carry authored text rather than markers. Nothing in
 `godot/content/` contains a "[SWAP" string.
+
+---
+
+## Lead-authored content (2026-12-10)
+
+Written by the implementation lead after the author's instruction of
+2026-12-10 ("you should be able to create and decide a true story"). Everything
+ABOVE this line is the author's and is untouched. Everything below is offered
+in the same voice and is the author's to cut or rewrite. The [PERSONAL] final
+card is still nobody's to write but the author's.
+
+### The sea chest (the first two-person carry — DESIGN §5)
+
+Canon: the night he left, Elio packed two things — the boat, and a sea chest he
+meant to take with him. He got the chest as far as the low-water sand on the
+west bar and no further. It is the same sentence as the crank: "It always
+wanted two hands. I only ever had the one pair." It has sat there a year,
+half-buried, uncovered at every low tide and drowned at every high one.
+
+What is in it: the things a man who kept two of everything could not bring
+himself to use alone. His second lantern, never lit. And the brass and glass he
+had been putting by for the lens.
+
+Rules as built (`sea_chest` in `match_handler.ts`):
+- It lies on the west sandbar: reachable at LOW water only.
+- An end each, or it does not move. Carried to the cottage door, it is home.
+- Left on sand the tide is about to cover, the sea takes it back to where it
+  lay. It costs the attempt. It never costs the chest.
+- Home, it grants: the second lantern (keeper B carries a light from then on),
+  and 3 brass scrap + 2 glass shards — exactly the lens's price, so the two of
+  you can skip that gathering. A shortcut, not a gate: the lens can still be
+  paid for the slow way, alone (DESIGN §5, lead's call).
+
+#### Prompts
+- unheld: "Take an end"
+- one holder, to the other keeper: "Take the other end"
+- one holder, to that keeper: "Let go — it takes two"
+- carried: "Set it down"
+
+#### Keeper's log — highlights.story
+- sea_chest_home: "We carried Elio's sea chest up from the sandbar — an end
+  each, the only way it moves. Inside: brass, glass, and a second lantern,
+  never lit. He kept two of everything. Now there are two of us to use them."
+
+#### The Crab — idle_after_chest_home (one line, for the M15 port)
+- "That chest sat on the bar a year. One pair of hands got it that far. I
+  watched him try. …I am glad it was not me who had to say so."

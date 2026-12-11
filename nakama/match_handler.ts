@@ -144,6 +144,31 @@ interface CarryDef {
   socket: [number, number]; // where it is wanted
   socket_radius: number;
   grants_flag: string;      // set when it is set down on the socket
+  grants_items?: { [item: string]: number };   // and what was inside it
+}
+
+// How far inland a point is, in metres from the low-water line, per room. The
+// tide covers everything below 11 m at MID and below 22 m at HIGH. This is the
+// one piece of geometry the server knows, and it knows it for one reason: to
+// say whether a thing left on the sand is about to be under water. Mirrors
+// isle_u() in art/blender/build_models.py — change them together.
+const ROOM_INLAND: { [room: string]: (x: number, z: number) => number } = {
+  island3d: function (x: number, z: number): number {
+    const a = 36.0 - z + 2.0 * Math.sin(x * 0.17);
+    const b = x - 6.0 + 1.5 * Math.sin(z * 0.23);
+    const k = 3.0;
+    const m = Math.min(a, b);
+    return m - k * Math.log(Math.exp(-(a - m) / k) + Math.exp(-(b - m) / k));
+  },
+};
+const FLOOD_LINE: { [phase: string]: number } = { LOW: -1000, MID: 11, HIGH: 22, STORM: 22 };
+
+/// Pure: is a thing resting here under water at this phase?
+function carryFlooded(def: CarryDef, rest: CarryRest, phase: string): boolean {
+  const inland = ROOM_INLAND[def.room];
+  if (!inland || rest.placed) return false;
+  const line = FLOOD_LINE[phase];
+  return line !== undefined && inland(rest.x, rest.z) < line;
 }
 const CARRYABLES: { [id: string]: CarryDef } = {
   // A fixture for the story-free feel room: a heavy crate, and a mark to set it
@@ -152,6 +177,14 @@ const CARRYABLES: { [id: string]: CarryDef } = {
   feel_crate: {
     room: "feel3d", home: [34.5, 12.5], reach: 2.0, tether: 3.4,
     socket: [44.0, 16.0], socket_radius: 1.0, grants_flag: "feel_crate_placed",
+  },
+  // Elio's sea chest (CONTENT.md, "Lead-authored content"). It lies on the west
+  // sandbar where one pair of hands had to leave it; home is the cottage door.
+  // Inside: his second lantern, and the lens's price in brass and glass.
+  sea_chest: {
+    room: "island3d", home: [12.0, 17.0], reach: 2.0, tether: 3.4,
+    socket: [36.8, 9.4], socket_radius: 1.3, grants_flag: "second_lantern",
+    grants_items: { brass_scrap: 3, glass_shard: 2 },
   },
 };
 
@@ -497,18 +530,44 @@ function carryRelease(
       s.world.carry[id] = rest;
       s.dirty = true;
       logger.info("carry %s set down at %s,%s (%s) in %s", id, rest.x.toFixed(2), rest.z.toFixed(2), why, s.worldId);
+      if (carryFlooded(def, rest, s.world.tide.phase)) {
+        // Set down in the water: the sea has it before it settles.
+        delete s.world.carry[id];
+        logger.info("carry %s taken back by the tide in %s", id, s.worldId);
+      }
       if (rest.placed && !s.world.flags[def.grants_flag]) {
         s.world.flags[def.grants_flag] = true;
         note(s, "carry:" + id);
         const fdiff: { [k: string]: boolean } = {};
         fdiff[def.grants_flag] = true;
-        broadcast(dispatcher, { flags: fdiff });
+        const pdiff: { [k: string]: any } = { flags: fdiff };
+        if (def.grants_items) {
+          for (const item in def.grants_items) grant(s, item, def.grants_items[item]);
+          pdiff.inventory = changedInv(s.world, def.grants_items);
+        }
+        broadcast(dispatcher, pdiff);
         logger.info("carry %s placed (%s) in %s", id, def.grants_flag, s.worldId);
       }
     }
   }
   delete s.holding[id];
   broadcastCarry(dispatcher, s, id);
+}
+
+/// The tide turned. Anything left lying where the water now is goes back to
+/// where it lay before anyone moved it. It costs the attempt, never the thing.
+function carryTide(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logger?: nkruntime.Logger): void {
+  for (const id in CARRYABLES) {
+    const def = CARRYABLES[id];
+    if (!s.world.carry[id]) continue;                       // never moved: already home
+    if ((s.holding[id] || []).length === 2) continue;       // in hands: the keepers are the ones at risk
+    if (!carryFlooded(def, s.world.carry[id], s.world.tide.phase)) continue;
+    delete s.world.carry[id];
+    delete s.holding[id];
+    s.dirty = true;
+    broadcastCarry(dispatcher, s, id);
+    if (logger) logger.info("carry %s taken back by the tide in %s", id, s.worldId);
+  }
 }
 
 /// Called whenever a holder moves or leaves: is this carry still a carry?
@@ -627,7 +686,7 @@ const matchLoop: nkruntime.MatchLoopFunction = (ctx, logger, nk, dispatcher, tic
   }
 
   // 1) advance the tide ONLY when at least one keeper is present (design choice).
-  if (anyonePresent(s)) advanceTide(s, dispatcher);
+  if (anyonePresent(s)) advanceTide(s, dispatcher, logger);
 
   // 1b) release anyone who has finished wading home.
   expireCaught(s, dispatcher);
@@ -722,6 +781,7 @@ const matchSignal: nkruntime.MatchSignalFunction = (ctx, logger, nk, d, tick, st
   }
   s.dirty = true;
   broadcast(d, { tide: tideDiff(s.world.tide) });
+  carryTide(s, d, logger);
   logger.warn("DEV: tide of world %s jumped to t=%f (%s)", s.worldId, t, s.world.tide.phase);
   return { state: s, data: JSON.stringify({ ok: true, phase: s.world.tide.phase, t: t }) };
 };
@@ -1004,6 +1064,11 @@ function handleCommand(
       const now = Date.now();
       if (s.caught[slot] && s.caught[slot] > now) return;  // already wading home
       s.caught[slot] = now + SLOW_WALK_MS;
+      // Caught with an end of something in your hands: it comes down where you
+      // stood, and if that is under water the sea takes it back.
+      for (const cid in s.holding) {
+        if (s.holding[cid].indexOf(slot) >= 0) carryRelease(s, cid, dispatcher, logger, slot + " caught by the tide");
+      }
       const cdiff: { [k: string]: number } = {};
       cdiff[slot] = SLOW_WALK_MS;
       broadcast(dispatcher, { caught: cdiff });
@@ -1057,7 +1122,7 @@ function anyonePresent(s: MatchState): boolean {
   return false;
 }
 
-function advanceTide(s: MatchState, dispatcher: nkruntime.MatchDispatcher) {
+function advanceTide(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logger?: nkruntime.Logger) {
   const t = s.world.tide;
   const step = 1 / (Math.max(1, t.cycle_seconds) * TICK_RATE);
   const before = t.t;
@@ -1096,6 +1161,7 @@ function advanceTide(s: MatchState, dispatcher: nkruntime.MatchDispatcher) {
       rollBottles(s, dispatcher);
     }
     broadcast(dispatcher, { tide: tideDiff(t) });
+    carryTide(s, dispatcher, logger);
   } else if (Math.floor(before * 20) !== Math.floor(t.t * 20)) {
     // lightweight progress ticks for smooth client interpolation
     broadcast(dispatcher, { tide: tideDiff(t) });

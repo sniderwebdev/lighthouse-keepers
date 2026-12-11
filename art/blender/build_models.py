@@ -72,6 +72,14 @@ def keeper(kind):
 
     for g in groups:
         lk.ink(g)
+    if kind == "b":
+        # Elio's second lantern, at her belt. Its own object: the game shows it
+        # only once the sea chest has been carried home (CONTENT.md).
+        lamp = [box((0.12, 0.12, 0.16), (-0.33, -0.2, 0.42), mat(CORE, emit=6.0)),
+                box((0.15, 0.15, 0.03), (-0.33, -0.2, 0.51), mat(DARK)),
+                box((0.15, 0.15, 0.03), (-0.33, -0.2, 0.33), mat(DARK)),
+                cyl(0.012, 0.12, (-0.33, -0.2, 0.58), mat(DARK), verts=4)]
+        lk.join("second_lantern", lamp, (-0.33, -0.2, 0.42), root)
     lk.export("keeper_" + kind)
 
 
@@ -99,6 +107,27 @@ def heavy_crate():
         parts.append(torus(0.16, 0.035, (dx, 0, 0.42), mat(CREAM), seg=8, rot=(0, R(90), 0)))
     lk.join("heavy_crate", parts)
     lk.export("heavy_crate")
+
+
+def sea_chest():
+    """Elio's sea chest. A story object, so it is allowed warmth: brass bands
+    and a brass lock. A handle at each end, because it takes two."""
+    lk.reset()
+    parts = [box((1.5, 0.82, 0.55), (0, 0, 0.275), mat(DARK2)),
+             box((1.56, 0.88, 0.08), (0, 0, 0.04), mat(DARK))]
+    lid = cyl(0.41, 1.5, (0, 0, 0.55), mat(DARK2), verts=10, rot=(0, R(90), 0))
+    lid.scale = (0.62, 1, 1)
+    parts.append(lid)
+    for dx in (-0.5, 0.5):
+        band = cyl(0.43, 0.1, (dx, 0, 0.55), mat(YEL), verts=10, rot=(0, R(90), 0))
+        band.scale = (0.64, 1, 1)
+        parts.append(band)
+        parts.append(box((0.1, 0.86, 0.56), (dx, 0, 0.28), mat(YEL)))
+    parts.append(box((0.16, 0.06, 0.2), (0, -0.44, 0.5), mat(WARM, emit=1.2)))
+    for dx in (-0.8, 0.8):
+        parts.append(torus(0.16, 0.035, (dx, 0, 0.36), mat(CREAM), seg=8, rot=(0, R(90), 0)))
+    lk.join("sea_chest", parts)
+    lk.export("sea_chest")
 
 
 def carry_mark():
@@ -550,8 +579,10 @@ def island():
     step = 0.5
     nx, nz = int(ISLE_W / step) + 1, int(ISLE_D / step) + 1
     grid = [round(isle_h(i * step, j * step), 3) for j in range(nz) for i in range(nx)]
+    inland = [round(isle_u(i * step, j * step), 2) for j in range(nz) for i in range(nx)]
     meta = {"room": [ISLE_W, ISLE_D], "tide_rise": TIDE_RISE,
-            "grid": {"step": step, "nx": nx, "nz": nz, "h": grid},
+            "grid": {"step": step, "nx": nx, "nz": nz, "h": grid, "u": inland},
+            "flood": {"MID": 11.0, "HIGH": 22.0},
             "decks": [[PIER_X - 0.8, PIER_Z0, PIER_X + 0.8, PIER_Z0 + PIER_LEN, PIER_Y]],
             "places": {"tower": list(TOWER_AT), "cottage": list(COTTAGE_AT), "pier": [PIER_X, PIER_Z0, PIER_Y]}}
     path = os.path.join(lk.OUT_DIR, "island.json")
@@ -566,6 +597,7 @@ if __name__ == "__main__":
     crate()
     crank()
     heavy_crate()
+    sea_chest()
     carry_mark()
     feel_room()
     tower()

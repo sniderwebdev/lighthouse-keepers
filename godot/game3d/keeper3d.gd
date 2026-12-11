@@ -74,6 +74,9 @@ var _arm_l: Node3D
 var _arm_r: Node3D
 var _body_rest := Vector3.ZERO
 var _lantern: OmniLight3D
+var _second_lantern: Node3D
+var _darkness := 0.0
+const SECOND_LANTERN_FLAG := "second_lantern"
 var _interactor: Interactor3D
 var _prompt: Label3D
 
@@ -105,6 +108,7 @@ func _ready() -> void:
 	EventBus.keeper_released.connect(_on_released)
 	EventBus.ui_modal_changed.connect(_on_ui_modal_changed)
 	EventBus.ambient_changed.connect(_on_ambient_changed)
+	EventBus.flag_changed.connect(_on_flag_changed)
 	EventBus.sfx_requested.connect(_on_sfx_requested)
 	EventBus.node_changed.connect(_on_node_taken)
 	_interactor.target_changed.connect(_on_target_changed)
@@ -142,10 +146,12 @@ func _build() -> void:
 	_lantern.omni_attenuation = 1.4
 	_lantern.light_energy = LANTERN_DAY
 	_lantern.shadow_enabled = slot == Command.SLOT_A
-	# Keeper A's sits where the lantern is drawn; B's rides at her belt until she
-	# has a light of her own to hold (ASSET_MANIFEST).
-	_lantern.position = Vector3(0.31, 0.55, 0.5) if slot == Command.SLOT_A else Vector3(0.0, 0.6, 0.35)
+	_lantern.position = Vector3(0.31, 0.55, 0.5) if slot == Command.SLOT_A else Vector3(-0.33, 0.5, 0.3)
 	_model.add_child(_lantern)
+	# Keeper B has no light of her own until the two of them have carried
+	# Elio's sea chest home; his second lantern is in it (CONTENT.md).
+	_second_lantern = _model.find_child("second_lantern", true, false) as Node3D
+	_apply_lantern()
 
 	_interactor = Interactor3D.new()
 	var reach := CollisionShape3D.new()
@@ -378,10 +384,29 @@ func _animate(delta: float) -> void:
 func _on_ambient_changed(ambient: Color) -> void:
 	var value := maxf(ambient.r, maxf(ambient.g, ambient.b))
 	var darkness := clampf(inverse_lerp(DuskRamp.DAY_VALUE, DuskRamp.NIGHT_VALUE, value), 0.0, 1.0)
-	_lantern.light_energy = lerpf(LANTERN_DAY, LANTERN_NIGHT, darkness)
+	_darkness = darkness
+	_apply_lantern()
 	print("%.3f [warmth] %s ambient_v=%.3f lantern=%.2f" % [
 		Time.get_unix_time_from_system(), slot, value, _lantern.light_energy,
 	])
+
+func has_lantern() -> bool:
+	return slot == Command.SLOT_A or WorldState.has_flag(SECOND_LANTERN_FLAG)
+
+func _apply_lantern() -> void:
+	var lit := has_lantern()
+	_lantern.visible = lit
+	_lantern.light_energy = lerpf(LANTERN_DAY, LANTERN_NIGHT, _darkness)
+	if _second_lantern != null:
+		_second_lantern.visible = lit
+
+func _on_flag_changed(flag: String, _value: bool) -> void:
+	if flag == SECOND_LANTERN_FLAG:
+		_apply_lantern()
+		if slot == Command.SLOT_B:
+			print("%.3f [warmth] keeper_b lantern %s" % [
+				Time.get_unix_time_from_system(), "LIT" if has_lantern() else "none",
+			])
 
 # --- reaching for things ---
 

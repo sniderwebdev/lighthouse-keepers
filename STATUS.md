@@ -32,7 +32,14 @@ The author set a new direction (2026-12-10) and it is now law:
 - **M14 — the two-person carry — is built**, server and client. 16/16, couch
   and online. A mechanic with a test crate in the feel room; what Act 1's
   keepers carry and why is content, and is the author's.
-- `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-10.3,
+- **M15 slice 1 is built: the island's tide matters, and there is a reason to
+  cross it together.** The author's second instruction mid-session: the lead
+  may "create and decide a true story". So the carry has a story now — Elio's
+  sea chest, left on the west sandbar because one pair of hands could not get
+  it further; inside, his second lantern, which becomes keeper B's light. It is
+  written in `CONTENT.md` under "Lead-authored content"; none of the author's
+  text was edited and the [PERSONAL] final card is still unwritten. 21/21.
+- `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-10.4,
   written by the lead in this session at the author's instruction.
 
 ## 2. Git state `[VERIFIED 2026-12-10]`
@@ -42,9 +49,9 @@ The author set a new direction (2026-12-10) and it is now law:
 
 ## 3. Milestone position
 
-Full suite re-run this session AFTER the last code change (the M14 server and
-client work): M0–M7, M9, M10, drop-in, M12, M13, then M14 — **232 checks, 0
-failures.** M8 is the exception, below.
+Full suite re-run this session AFTER the last code change (M15 slice 1): M0–M7,
+M9, M10, drop-in, M12, M13, M14, then M15 — **240 checks, 0 failures.** M8 is
+the exception, below.
 
 | Milestone | State | Provenance |
 |---|---|---|
@@ -56,13 +63,14 @@ failures.** M8 is the exception, below.
 | M5 — Restoration milestones | **DONE** — 13/13 | `[VERIFIED 2026-12-10]` |
 | M6 — Story & the crab | **DONE** — 24/24 | `[VERIFIED 2026-12-10]` |
 | M7 — The lamp | **DONE** — 18/18 | `[VERIFIED 2026-12-10]` |
-| M8 — Playtest build & feel tuning | 15/16 against binaries rebuilt this session **before M14** — AC5 gated on the author | `[VERIFIED 2026-12-10]` for that build; **UNVERIFIED** for the tree with M14 in it |
+| M8 — Playtest build & feel tuning | 15/16 against binaries rebuilt this session **before M14 and M15** — AC5 gated on the author | `[VERIFIED 2026-12-10]` for that build; **UNVERIFIED** for today's tree |
 | M9 — Slice debt | **DONE** — 19/19 | `[VERIFIED 2026-12-10]` |
 | M10 — Sound & sight | **DONE** — 14/14 after a verifier fix — see §4 | `[VERIFIED 2026-12-10]` |
 | Couch drop-in | 13/13 | `[VERIFIED 2026-12-10]` |
 | **M12 — The 3D feel room** | **15/15 machine checks; AC8 owed** | `[VERIFIED 2026-12-10]` |
 | **M13 — The island (first slice)** | **17/17**; remainder of M13 listed in PLAN.md | `[VERIFIED 2026-12-10]` |
 | **M14 — The two-person carry** | **16/16** | `[VERIFIED 2026-12-10]` |
+| **M15 — Act 1 on the island, slice 1** | **21/21**; slice 2 not started | `[VERIFIED 2026-12-10]` |
 | M11 | not started; absorbed into M15 by the V3 ladder | — |
 
 `godot --headless --check-only`: no errors. `npx tsc`: exit 0.
@@ -115,11 +123,28 @@ failures.** M8 is the exception, below.
   re-run against the fresh macOS build: 15/16. The built app also opens
   `island3d` headless and reports its lights. The build predates one two-line
   debug change (trace flush); nothing a player sees. `[VERIFIED 2026-12-10]`
-- **The binaries do not contain M14.** `build.sh` ran before the carry was
-  written, and M14 changed the server protocol (`CARRY_ASSIST` gained `hold`)
+- **The binaries contain neither M14 nor M15.** `build.sh` ran before the
+  carry was written, and M14 changed the server protocol (`CARRY_ASSIST` gained `hold`)
   and the client. The August-era and today's builds both still talk to the
   server correctly for everything except carrying. Rebuild before handing a
   binary to anyone.
+- **Story was decided by the lead** (sea chest, second lantern, the lens's
+  price as a shortcut). Every word of it is the author's to cut. The reward —
+  3 brass scrap + 2 glass shards — is exactly `restore_lens`'s cost, chosen so
+  the carry is a shortcut and Act 1 stays completable alone.
+- **Keeper B now starts with no light** and earns one. Earlier today B had a
+  lantern from the start (the lead's call, flagged then); the story replaced
+  that. In the feel room B is therefore unlit — nothing there grants the flag.
+- **A fumbled carry on the island now costs the attempt**: left on sand the
+  tide covers, or carried when it catches you, the chest returns to where it
+  lay. The feel room's crate keeps the gentle rule (that room has no shore the
+  server knows about).
+- **The server now knows one piece of geometry**: how far inland a point on
+  the island is (`ROOM_INLAND`), mirrored from the terrain script.
+  `verify_m15.sh` compares the two (worst disagreement 0.005 m).
+- **On the island the sea is the wall.** There are no barriers: a keeper who
+  walks onto covered sand is caught and set down at the cottage, again each
+  time they try. Each catch is still the server's decision.
 - **The server now trusts a relayed pose for one thing**: whether a keeper is
   near a carryable, and where the midpoint of two holders is. Poses were
   "presentation only" until now. Nothing is gained by lying about one except
@@ -139,9 +164,12 @@ failures.** M8 is the exception, below.
   eyes and ball hands, walking is swinging limbs, the tower is cropped by the
   camera when you stand near it, and nothing has an interior. No resource
   nodes, stations or NPC behaviour exist in 3D.
-- **The island has no tide zones.** The water rises and nothing catches you:
-  a keeper on the beach at high water just stands in the sea. Zones on an
-  L-shaped shore are M15 work.
+- **The island is a stage with one job on it.** Tide and the sea chest work.
+  Nothing else of Act 1 is there: no resource nodes, no stations, no milestone
+  posts, no bottles, the crab is a statue that waves, the tower has no inside
+  and no crank. That is M15 slice 2.
+- **The chest's inventory reward lands in a world with nowhere to spend it**
+  on the island yet (the milestone board is still in the 2D rooms).
 - **3D is not yet in the title flow**: `feel3d` is reachable only by
   `--scene=feel3d`.
 - Only the feel room is 3D. Beach and tower are still the 2D programmer-art
@@ -161,6 +189,6 @@ watch the water come up it.
 
 ## 7. Queue
 
-`NEXT.md` 2026-12-10.3: items 0, 1, 3, 4, 5 DONE; item 2 (the human playtest)
-and item 7 (what is carried, and what for) are the author's; item 6 (M15, the
-Act 1 port onto the island) is open and is next.
+`NEXT.md` 2026-12-10.4: items 0, 1, 3–7 DONE; item 2 (the human playtest) is
+the author's; item 8 (M15 slice 2, the rest of Act 1 on the island) is open
+and is next; item 9 (rebuild binaries) follows it.

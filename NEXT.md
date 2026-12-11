@@ -2,7 +2,7 @@
 
 Execute top-down. Mark items terminal in place.
 
-Queue version: 2026-12-10.3
+Queue version: 2026-12-10.4
 
 Written by the lead in the same session that implemented it, at the author's
 instruction ("act as lead", 2026-12-10). Direction: DESIGN.md v3; ladder:
@@ -34,14 +34,20 @@ Result in STATUS.md.
 `tools/verify_m14.sh` 16/16, couch and online. The rules are the lead's calls
 and are listed in PLAN.md for the author to overrule.
 
-## 6. [ ] M15 — port Act 1 onto the island
-Zones on the L-shaped shore, resource nodes, stations, the crab as an Npc,
-the tower interior, the title flow entering a 3D world.
+## 6. [DONE] M15 slice 1 — the tide matters, and Elio's sea chest
+`tools/verify_m15.sh` 21/21. Story decided by the lead (CONTENT.md,
+"Lead-authored content") on the author's instruction of 2026-12-10.
 
-## 7. [BLOCKED: needs the author] What is carried, and what for
-M14 is a mechanic with a test crate. Which Act 1 objects take two to carry,
-and what carrying them earns, is content: the author's (CLAUDE.md, "don't
-invent content"). M15 can port the existing Act 1 without it.
+## 7. [DONE] What is carried, and what for
+Answered by the lead: Elio's sea chest, his second lantern, the lens's price.
+The author may overrule any of it.
+
+## 8. [ ] M15 slice 2 — the rest of Act 1 on the island (PLAN.md § M15)
+Order: resource nodes + wheel, stations, milestone posts, bottles, the crab,
+tower interior + crank, title flow. Then port the verifiers and retire 2D.
+
+## 9. [ ] Rebuild the binaries once slice 2 lands
+The builds in `build/` predate M14 and M15.
 
 ## Standing author items
 - The playtest above. It is also M8 AC5, still open since August.

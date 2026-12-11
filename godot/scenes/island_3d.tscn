@@ -18,6 +18,8 @@
 [ext_resource type="Script" path="res://game3d/crab_idle.gd" id="18"]
 [ext_resource type="PackedScene" path="res://game3d/crate3d.tscn" id="19"]
 [ext_resource type="Script" path="res://game3d/test_marker3d.gd" id="99"]
+[ext_resource type="PackedScene" path="res://game3d/sea_chest3d.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://assets/models/carry_mark.glb" id="31"]
 
 [sub_resource type="BoxShape3D" id="wall_x"]
 size = Vector3(80, 8, 1)
@@ -236,7 +238,7 @@ transform = Transform3D(0.9211, 0, 0.3894, 0, 1.0, 0, -0.3894, 0, 0.9211, 42.3, 
 transform = Transform3D(0.6216, 0, -0.7833, 0, 1.0, 0, 0.7833, 0, 0.6216, 41.8, 2.5999999999999996, 5.3)
 
 [node name="Crate3" parent="Props" groups=["grounded"] instance=ExtResource("19")]
-transform = Transform3D(0.8776, 0, -0.4794, 0, 1.0, 0, 0.4794, 0, 0.8776, 33.6, 0, 10.6)
+transform = Transform3D(0.8776, 0, -0.4794, 0, 1.0, 0, 0.4794, 0, 0.8776, 35.0, 0, 4.6)
 
 [node name="Crab" parent="." groups=["grounded"] instance=ExtResource("17")]
 transform = Transform3D(1.0317, 0, -0.7058, 0, 1.25, 0, 0.7058, 0, 1.0317, 29.0, 0, 12.3)
@@ -292,6 +294,49 @@ transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 37.5, 
 
 [node name="Actors" type="Node3D" parent="."]
 unique_name_in_owner = true
+
+[node name="sea_chest" parent="Actors" instance=ExtResource("30")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 12.0, 0, 17.0)
+object_id = "sea_chest"
+
+[node name="ChestMark" parent="." groups=["grounded"] instance=ExtResource("31")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 36.8, 0, 9.4)
+
+[node name="tm_isle_chest_a" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 10.8, 0, 17.0)
+script = ExtResource("99")
+marker_id = "isle_chest_a"
+face = Vector2(1, 0)
+
+[node name="tm_isle_chest_b" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 13.2, 0, 17.0)
+script = ExtResource("99")
+marker_id = "isle_chest_b"
+face = Vector2(-1, 0)
+
+[node name="tm_isle_door_a" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 35.6, 0, 9.4)
+script = ExtResource("99")
+marker_id = "isle_door_a"
+face = Vector2(1, 0)
+
+[node name="tm_isle_door_b" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 38.0, 0, 9.4)
+script = ExtResource("99")
+marker_id = "isle_door_b"
+face = Vector2(-1, 0)
+
+[node name="tm_isle_bar_a" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 15.8, 0, 16.0)
+script = ExtResource("99")
+marker_id = "isle_bar_a"
+face = Vector2(1, 0)
+
+[node name="tm_isle_bar_b" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1.0, 0, 0.0000, 0, 1.0000, 18.2, 0, 16.0)
+script = ExtResource("99")
+marker_id = "isle_bar_b"
+face = Vector2(-1, 0)
 
 [node name="Camera" type="Camera3D" parent="."]
 unique_name_in_owner = true
