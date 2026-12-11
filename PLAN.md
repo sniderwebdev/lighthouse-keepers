@@ -482,10 +482,60 @@ marker ids are shared), make `island3d` the default scene, delete `beach`,
 `tower`, `room`, `feel` and the 2D entity scripts. Then one whole Act 1 played
 start to finish in 3D by the harness, and a binary rebuild.
 
-## M16 — Storm nights (outline)
+## M16 — The weather, then storm nights
 
-The set piece: keep the lamp lit together. Uses the reserved storm phase.
-Needs the author's design sign-off before any task is written.
+Author, 2026-12-11: "I want the environment to play a major role in this game …
+really realistic, especially the waves in the ocean smashing against the shore
+… rain, fog, all kinds of different weather types." DESIGN.md §2 and §6a.
+
+### Slice 1 — weather you see and hear (DONE)
+
+1. Server: `world.weather { kind, since }`, kinds `clear|mist|rain|gale`,
+   rolled every half cycle by the pure `nextWeather` (fair first evening, no
+   early gale, bad weather never follows bad), in the join snapshot and the
+   save. Dev RPC `debug_set_weather {world_code, kind}` pins one.
+2. Client mirror: `WorldState.weather`, `EventBus.weather_changed`.
+3. `game3d/weather_rig.gd` (`WeatherRig`): eases cloud/fog/rain/wind/swell
+   between kinds over 9 s; rain and its landings, mist sheets, spray, the wet
+   line, wet ground, lightning. Made by `TideSky`, so every world with a sea
+   has weather.
+4. `game3d/sea.gdshader` rewritten: shoaling swell, shore-following breakers,
+   swash, foam, refraction, caustics, rain rings. `TideSky` builds the mesh
+   and hands the shader the terrain.
+5. Sound: `rain` and `surf` beds layered over the existing bed by weather,
+   quieter indoors; `thunder`.
+
+**AC (machine, `tools/verify_m16.sh`):** the roll's rules; a fresh world is
+fair; an unknown kind is refused; the natural roll reaches the client; each
+kind settles to its values; a gale brings lightning then thunder; weather
+eases, it does not switch; both online clients settle to the same gale; a late
+joiner joins it; rain is heard indoors at the indoor level; a windowed gale
+compiles every shader, keeps the GPU and adds no light; nothing in the rig
+writes shared state.
+**Not provable by machine:** that it looks right. Judged from
+`.m16-evidence/*.png` by the lead; the author's eye is the real test.
+
+### Slice 2 — weather with teeth (PROPOSED — needs the author)
+
+Pillar 1 allows challenge from two-person jobs, tide pressure and storm nights
+only, so each of these is filed under one of those three:
+
+- **Mist is a two-person job.** In mist you see about ten metres. A keeper at
+  the lit lamp (or holding a lantern on the pier) is the mark the other walks
+  home by. No rule changes; the fog does it.
+- **A gale is tide pressure.** The swash already runs further up the sand in a
+  gale. Make the server's flood line follow it — the water takes a few metres
+  more beach — so a run to the sandbar is tighter in bad weather.
+- **Rain fills, a gale delivers.** Rain refills the tide pools mid-cycle; the
+  low water after a gale leaves extra flotsam on the sand. Bad weather pays.
+- **The storm night** (the old M16): a gale at high water in which the lamp
+  must be kept lit together. Still needs its own design.
+
+### Slice 3 — owed polish
+
+Wind in the grass and the keepers' coats; rain on the tower's windows from
+inside; a beam you can see in the mist; cloud shadow crossing the island at
+dusk; snow or hail if the author wants more kinds.
 
 ## Act 2 pre-decisions (locked now, implemented later)
 

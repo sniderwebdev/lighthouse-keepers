@@ -41,7 +41,21 @@ const CROSSFADE_SECONDS := 1.6
 ## that nothing can pile up into a wall.
 const SFX_VOICES := 8
 
+## Weather is laid OVER the bed, not instead of it: rain does not stop the sea.
+## layer -> how loud (dB) in each weather. -80 is silent.
+const WEATHER_LAYERS := {
+	"rain": { "clear": -80.0, "mist": -80.0, "rain": -7.0, "gale": -2.0 },
+	"surf": { "clear": -80.0, "mist": -80.0, "rain": -12.0, "gale": -3.0 },
+}
+## Behind a door you still hear it, through the roof.
+const INDOOR_DB := -11.0
+## As long as the sky takes to change (WeatherRig.BLEND_SECONDS).
+const WEATHER_FADE_SECONDS := 9.0
+const INDOOR_ROOMS: PackedStringArray = ["tower", "tower3d", "cottage3d"]
+
 var _beds: Dictionary = {}          ## bed name -> AudioStreamPlayer
+var _layers: Dictionary = {}        ## weather layer name -> AudioStreamPlayer
+var _weather := "clear"
 var _bed_wanted := ""
 var _music: AudioStreamPlayer
 var _sfx: Array[AudioStreamPlayer] = []
@@ -60,6 +74,7 @@ func _ready() -> void:
 	EventBus.tide_changed.connect(_on_tide_changed)
 	EventBus.room_changed.connect(_on_room_changed)
 	EventBus.flag_changed.connect(_on_flag_changed)
+	EventBus.weather_changed.connect(_on_weather_changed)
 	# One-shots that already have a signal of their own are taken straight off it
 	# rather than given a second announcement to keep in step.
 	EventBus.node_changed.connect(_on_node_changed)
@@ -86,6 +101,16 @@ func _build_players() -> void:
 		_beds[name] = p
 		if p.stream != null:
 			p.play()
+
+	for name in WEATHER_LAYERS:
+		var layer := AudioStreamPlayer.new()
+		layer.bus = "Ambience"
+		layer.stream = _load_looping("%s/%s.wav" % [BED_DIR, name])
+		layer.volume_db = -80.0
+		add_child(layer)
+		_layers[name] = layer
+		if layer.stream != null:
+			layer.play()
 
 	_music = AudioStreamPlayer.new()
 	_music.bus = "Music"
@@ -122,6 +147,28 @@ func _on_tide_changed(phase: String, _t: float) -> void:
 func _on_room_changed(room: String) -> void:
 	_room = room
 	_refresh_bed()
+	_refresh_weather(CROSSFADE_SECONDS)
+
+func _on_weather_changed(kind: String) -> void:
+	_weather = kind
+	_refresh_weather(WEATHER_FADE_SECONDS)
+
+func _refresh_weather(seconds: float) -> void:
+	var indoors := INDOOR_ROOMS.has(_room)
+	var said: PackedStringArray = []
+	for name in _layers:
+		var player: AudioStreamPlayer = _layers[name]
+		if player.stream == null:
+			continue
+		var table: Dictionary = WEATHER_LAYERS[name]
+		var target := float(table.get(_weather, -80.0))
+		if indoors and target > -80.0:
+			target += INDOOR_DB
+		said.append("%s=%.0fdB" % [name, target])
+		create_tween().tween_property(player, "volume_db", target, seconds)
+	print("%.3f [audio] weather -> %s (%s room=%s)" % [
+		Time.get_unix_time_from_system(), _weather, " ".join(said), _room,
+	])
 
 func _on_flag_changed(flag: String, _value: bool) -> void:
 	# The hearth bed is the fire, so it only exists once there is one.

@@ -137,6 +137,10 @@ func ground_y(x: float, z: float = 0.0) -> float:
 			return lerpf(float(a[1]), float(b[1]), t)
 	return float((_profile[-1] as Array)[1])
 
+## The bed itself, ignoring anything built over it: what the sea feels.
+func seabed_y(x: float, z: float) -> float:
+	return _grid_height(x, z) if _grid_nx > 0 else ground_y(x, z)
+
 ## How far inland a point is, in metres from the low-water line. The same
 ## numbers the server uses to decide what the tide has covered.
 func inland(x: float, z: float) -> float:

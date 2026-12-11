@@ -1,4 +1,4 @@
-# STATUS.md — handoff, 2026-12-10
+# STATUS.md — handoff, 2026-12-11
 
 Every claim below carries its provenance, per `CLAUDE.md` § "STATUS.md
 provenance":
@@ -47,6 +47,47 @@ The author set a new direction (2026-12-10) and it is now law:
   in 3D and go through the same server commands. `verify_m15_act1.sh` 26/26.
   The title screen now enters the 3D island. The 2D rooms still exist and the
   M0–M10 verifiers still run against them.
+- **M16 slice 1 is built (2026-12-11): the weather.** The author's instruction:
+  "I want the environment to play a major role in this game … really
+  realistic, especially the waves in the ocean smashing against the shore …
+  rain, fog, all kinds of different weather types." DESIGN.md is v3.1 (§2
+  weather, §6a "the environment is the realistic thing"); CLAUDE.md's rendering
+  law says the same. The server owns which weather it is (`clear`, `mist`,
+  `rain`, `gale`), rolled every half cycle; the client draws a new sea
+  (shore-following breakers, swash, foam, refraction), rain, mist, spray, a wet
+  line, lightning, and plays rain, surf and thunder. `verify_m16.sh` 28/28
+  `[VERIFIED 2026-12-11]`. **Weather changes nothing a keeper can do yet** —
+  that is M16 slice 2, four proposals in PLAN.md awaiting the author.
+- **Regression after M16 `[VERIFIED 2026-12-11]`:** M0 9, M1 10, M2 16, M3 15,
+  M4 20, M5 13, M6 24, M7 18, M9 19, drop-in 13, M12 15, M13 17, M14 16, M15 21,
+  M15-act1 26, M16 28 — all 0 failures on their last run. M10 13/14 before the
+  commit (its one failure is "ASSET_MANIFEST.md has uncommitted changes", true
+  until this commit) — see the re-run note in §5. **M8 was not run**; the
+  binaries in `build/` predate M14, M15 and M16.
+- **Three things failed once and passed on re-run, unchanged** — recorded
+  because a pass that needed a second go is not the same as a pass: M9 "the
+  world really was at high water" (the built app did not come live in 45 s);
+  M15-act1 "gathering" (the walk took over 16 s in a run that started right
+  after M9/M10; 9 s alone and on re-run); and M15-act1 "three warm lights
+  outside", which was a real race in the TEST (it read the light count before
+  the island printed it, and the heavier sea lost the race) — the test now
+  waits for the line. Its intent is unchanged.
+- **A GPU hang was found and fixed.** A full-screen transparent sheet that
+  received the sun's shadow timed the GPU out on this Mac (3 of 3 runs,
+  bisected). `shadows_disabled` on the sheet; the sun softens by blur, not by
+  angular distance. 0 losses in 4 full gales afterwards and in the verifier's.
+  It is in CLAUDE.md so it is not rediscovered.
+- **Weather judgments to check (lead's, by eye from `.m16-evidence/*.png`):**
+  the two-register look (faceted models, realistic sea and air); a gale's waves
+  wash over the pier deck (the server still treats the deck as dry); the swash
+  in a gale runs past the server's flood line by a few metres, so a keeper can
+  be ankle-deep and not "caught"; rain darkens scenery materials at run time
+  and restores them on exit; weather odds 46/20/24/10.
+- **Weather gaps:** frame rate measured once (55–60 fps, vsynced, in a gale at
+  1280x720 on this Mac) and on no other machine; no wind on grass or coats; no
+  rain on windows from inside; mist shows faint straight streaks in one
+  screenshot, cause unknown; the 2D rooms and `feel3d` have no weather art
+  pass; all three new sounds are synthesised placeholders.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 

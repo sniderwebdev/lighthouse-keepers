@@ -2,7 +2,7 @@
 
 Execute top-down. Mark items terminal in place.
 
-Queue version: 2026-12-11.1
+Queue version: 2026-12-11.2
 
 Written by the lead in the same session that implemented it, at the author's
 instruction ("act as lead", 2026-12-10). Direction: DESIGN.md v3; ladder:
@@ -56,6 +56,15 @@ The builds in `build/` predate M14 and M15.
 ## 11. [ ] Art pass on the 3D world
 Keeper faces/hands/carry pose, gatherables that read at a glance (driftwood is
 small and dark), the east beach is bare, interiors float in a void.
+
+## 12. [DONE] M16 slice 1 — weather you see and hear (PLAN.md § M16)
+Author, 2026-12-11: the environment plays a major role and looks real. Server
+weather, the new sea, rain, mist, gale, sound. `tools/verify_m16.sh`.
+
+## 13. [BLOCKED: needs the author] M16 slice 2 — weather with teeth
+Four proposals in PLAN.md § M16. Each adds challenge, so each needs a yes.
+
+## 14. [ ] M16 slice 3 — owed weather polish (PLAN.md § M16)
 
 ## Standing author items
 - The playtest above. It is also M8 AC5, still open since August.

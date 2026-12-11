@@ -122,6 +122,60 @@ def bed_hearth(seconds=12.0):
     return fade_edges(out)
 
 
+def bed_rain(seconds=12.0):
+    """Rain on sand and on a sou'wester: a steady hiss with drops you can pick out."""
+    rng = random.Random(SEED + 4)
+    n = int(RATE * seconds)
+    white = [rng.uniform(-1, 1) for _ in range(n)]
+    low = lowpass(white, 0.35)
+    hiss = [w - l * 0.82 for w, l in zip(white, low)]     # mostly the top end
+    out = []
+    for i, s in enumerate(hiss):
+        t = i / RATE
+        sheet = 0.8 + 0.2 * math.sin(2 * math.pi * t / 6.0) * math.sin(2 * math.pi * t / 3.7 + 1.0)
+        out.append(s * 0.16 * sheet)
+    for _ in range(int(seconds * 55)):                    # near drops
+        at = int(rng.uniform(0, seconds - 0.02) * RATE)
+        dur = int(rng.uniform(0.002, 0.008) * RATE)
+        amp = rng.uniform(0.04, 0.2)
+        for i in range(dur):
+            if at + i < n:
+                out[at + i] += amp * (1 - i / dur) * rng.uniform(-1, 1)
+    return fade_edges(out)
+
+
+def bed_surf(seconds=12.0):
+    """A sea with weather on it: sets that arrive, break, and drag back."""
+    rng = random.Random(SEED + 5)
+    n = int(RATE * seconds)
+    rumble = lowpass(lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.02), 0.02)
+    wash = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.18)
+    out = []
+    period = seconds / 3.0                                # three sets, so it loops
+    for i in range(n):
+        k = ((i / RATE) % period) / period
+        hit = math.exp(-((k - 0.3) / 0.09) ** 2)          # the crest landing
+        drag = max(0.0, 1.0 - abs(k - 0.62) / 0.34)       # the long hiss back
+        out.append(rumble[i] * 22.0 * (0.18 + 0.82 * hit) * 0.5 + wash[i] * 0.5 * (0.1 + 0.6 * hit + 0.5 * drag))
+    return fade_edges(out)
+
+
+def thunder(seed):
+    """Not overhead: a crack that has travelled, then the long roll after it."""
+    rng = random.Random(SEED + seed)
+    dur = 3.2
+    n = int(RATE * dur)
+    roll = lowpass(lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.012), 0.012)
+    crack = lowpass([rng.uniform(-1, 1) for _ in range(n)], 0.12)
+    out = []
+    for i in range(n):
+        t = i / RATE
+        env = min(1.0, t / 0.03) * math.exp(-t * 1.25)
+        rumble = 0.6 + 0.4 * math.sin(2 * math.pi * t * 2.3 + 1.0) * math.sin(2 * math.pi * t * 0.9)
+        out.append(roll[i] * 34.0 * env * rumble * 0.55 + crack[i] * 0.5 * math.exp(-t * 9.0))
+    return out
+
+
 # --- one-shots --------------------------------------------------------------
 
 def tone(freq, dur, amp=0.32, shape="sine", sweep=1.0, seed=0):
@@ -160,10 +214,11 @@ ONE_SHOTS = {
     "radial_tick": lambda: tone(1500, 0.045, 0.14, seed=23),
     "tandem_ready": lambda: mix(tone(587, 0.35, 0.17, seed=24), tone(880, 0.35, 0.13, sweep=1.05, seed=25)),
     "beam":       lambda: mix(tone(180, 1.1, 0.24, sweep=2.4, seed=26), tone(90, 1.2, 0.18, "noise", seed=27)),
+    "thunder":    lambda: thunder(40),
     "caught":     lambda: mix(tone(300, 0.4, 0.20, "noise", seed=28), tone(220, 0.35, 0.15, sweep=0.6, seed=29)),
 }
 
-BEDS = {"sea": bed_sea, "wind": bed_wind, "hearth": bed_hearth}
+BEDS = {"sea": bed_sea, "wind": bed_wind, "hearth": bed_hearth, "rain": bed_rain, "surf": bed_surf}
 
 
 def main():

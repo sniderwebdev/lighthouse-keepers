@@ -534,6 +534,24 @@ script = ExtResource("99")
 marker_id = "isle_yard"
 face = Vector2(1, 0)
 
+[node name="tm_pier_start" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 30.5, 0, 12.2)
+script = ExtResource("99")
+marker_id = "pier_start"
+face = Vector2(0, 1)
+
+[node name="tm_pier_end" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 30.5, 0, 33.0)
+script = ExtResource("99")
+marker_id = "pier_end"
+face = Vector2(0, 1)
+
+[node name="tm_pier_mid" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 30.5, 0, 24.0)
+script = ExtResource("99")
+marker_id = "pier_mid"
+face = Vector2(0, 1)
+
 [node name="From_tower3d" type="Marker3D" parent="."]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 46.5, 0, 8.6)
 

@@ -29,6 +29,10 @@ var caught: Dictionary = {}
 ## and who has an end of it, as the server last said.
 var carry: Dictionary = {}
 
+## What the sky is doing, as the server last said: { kind, since }. Kinds are
+## "clear", "mist", "rain", "gale" (nakama/match_handler.ts WEATHER_KINDS).
+var weather := { "kind": "clear", "since": 0 }
+
 ## Called by Net when an authoritative diff arrives. A diff may contain any
 ## subset of keys; we apply only what's present and emit granular signals.
 func apply_diff(diff: Dictionary) -> void:
@@ -42,6 +46,12 @@ func apply_diff(diff: Dictionary) -> void:
 		)
 		if tide.get("phase", "") != old_phase:
 			EventBus.tide_changed.emit(tide["phase"], tide.get("t", 0.0))
+
+	if diff.has("weather"):
+		var old_kind: String = weather.get("kind", "clear")
+		weather.merge(diff["weather"], true)
+		if weather.get("kind", "clear") != old_kind:
+			EventBus.weather_changed.emit(String(weather["kind"]))
 
 	if diff.has("inventory"):
 		# Apply the WHOLE diff before telling anyone about any of it. A craft

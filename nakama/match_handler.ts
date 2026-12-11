@@ -299,12 +299,29 @@ interface TideState {
   cycle_seconds: number;
 }
 
+// THE WEATHER (DESIGN.md §2a). The sea and the sky are the game's other
+// character, and like the tide they are the server's: two screens must never
+// disagree about whether it is raining. The server owns WHICH weather and for
+// how long; how it looks and sounds is the client's business entirely.
+interface WeatherState {
+  kind: string;     // one of WEATHER_KINDS
+  since: number;    // tide.cycle * 2 + (0 | 1): the half-cycle it blew in on
+}
+const WEATHER_KINDS = ["clear", "mist", "rain", "gale"];
+// Out of 100, rolled every half cycle (at low water and at high water). Calm is
+// the usual state so that weather is an event. Feel values: tune by playtest.
+const WEATHER_WEIGHTS: { [k: string]: number } = { clear: 46, mist: 20, rain: 24, gale: 10 };
+// A new world's first evening is always fair, and the first gale waits a while.
+const WEATHER_FAIR_HALVES = 2;
+const WEATHER_GALE_AFTER_HALVES = 4;
+
 // The PERSISTED world. Presence is deliberately not in here: it is a property of
 // who is connected right now, and a stale `presence` read back from storage
 // would make the tide advance with nobody watching.
 interface WorldState {
   version: number;
   tide: TideState;
+  weather: WeatherState;
   flags: { [k: string]: boolean };
   inventory: { [k: string]: number };
   milestones: { [k: string]: string };  // "todo" | "in_progress" | "done"
@@ -335,6 +352,8 @@ interface LogEntry {
 interface MatchState {
   world: WorldState;
   worldId: string;
+  // Dev: the weather was pinned by debug_set_weather; skip the natural roll.
+  weatherHeld: boolean;
   // slot -> is somebody driving it right now (runtime only, never persisted)
   presence: { [slot: string]: boolean };
   // CONNECTION (sessionId) -> slots it has claimed. 1 online, 2 for couch.
@@ -453,6 +472,7 @@ const matchInit: nkruntime.MatchInitFunction = (ctx, logger, nk, params) => {
     sessionEvents: [],
     sessionLogged: false,
     dirty: false,
+    weatherHeld: false,
     ticksSinceSave: 0,
     idleTicks: 0,
   };
@@ -620,6 +640,7 @@ const matchJoin: nkruntime.MatchJoinFunction = (ctx, logger, nk, dispatcher, tic
       OP.STATE_DIFF,
       JSON.stringify({
         tide: s.world.tide,
+        weather: s.world.weather,
         flags: s.world.flags,
         inventory: s.world.inventory,
         milestones: s.world.milestones,
@@ -761,6 +782,19 @@ const matchSignal: nkruntime.MatchSignalFunction = (ctx, logger, nk, d, tick, st
     broadcast(d, { tide: tideDiff(s.world.tide) });
     logger.warn("DEV: cycle length of %s set to %ds", s.worldId, secs);
     return { state: s, data: JSON.stringify({ ok: true, cycle_seconds: secs }) };
+  }
+  if (req.op === "set_weather") {
+    const kind = String(req.kind || "");
+    if (WEATHER_KINDS.indexOf(kind) < 0) {
+      return { state: s, data: JSON.stringify({ ok: false, error: "unknown weather" }) };
+    }
+    // `hold` pins it: the natural roll is skipped until a later set_weather.
+    s.world.weather = { kind: kind, since: weatherHalf(s.world.tide) };
+    s.weatherHeld = req.hold !== false;
+    s.dirty = true;
+    broadcast(d, { weather: s.world.weather });
+    logger.warn("DEV: weather of %s set to %s", s.worldId, kind);
+    return { state: s, data: JSON.stringify({ ok: true, kind: kind }) };
   }
   if (req.op !== "set_tide") {
     return { state: s, data: JSON.stringify({ ok: false, error: "unknown signal" }) };
@@ -1161,11 +1195,59 @@ function advanceTide(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logge
       rollBottles(s, dispatcher);
     }
     broadcast(dispatcher, { tide: tideDiff(t) });
+    if (newPhase === "LOW" || newPhase === "HIGH") rollWeather(s, dispatcher, logger);
     carryTide(s, dispatcher, logger);
   } else if (Math.floor(before * 20) !== Math.floor(t.t * 20)) {
     // lightweight progress ticks for smooth client interpolation
     broadcast(dispatcher, { tide: tideDiff(t) });
   }
+}
+
+/// Which half-cycle the tide is in: even at low water's half, odd at high's.
+function weatherHalf(t: TideState): number {
+  return t.cycle * 2 + (t.t >= 0.5 ? 1 : 0);
+}
+
+/// Pure: what blows in next, given what is here and a roll in [0,1).
+/// Bad weather does not follow itself — after rain, mist or a gale the next
+/// half is fair — so a session is never one long storm.
+function nextWeather(current: string, half: number, roll: number): string {
+  if (half < WEATHER_FAIR_HALVES) return "clear";
+  if (current !== "clear") return "clear";
+  let total = 0;
+  const pool: string[] = [];
+  for (let i = 0; i < WEATHER_KINDS.length; i++) {
+    const k = WEATHER_KINDS[i];
+    if (k === "gale" && half < WEATHER_GALE_AFTER_HALVES) continue;
+    pool.push(k);
+    total += WEATHER_WEIGHTS[k];
+  }
+  let at = roll * total;
+  for (let i = 0; i < pool.length; i++) {
+    at -= WEATHER_WEIGHTS[pool[i]];
+    if (at < 0) return pool[i];
+  }
+  return "clear";
+}
+
+function rollWeather(s: MatchState, dispatcher: nkruntime.MatchDispatcher, logger?: nkruntime.Logger) {
+  if (s.weatherHeld) return;
+  const half = weatherHalf(s.world.tide);
+  if (s.world.weather.since === half) return;
+  const kind = nextWeather(s.world.weather.kind, half, Math.random());
+  const changed = kind !== s.world.weather.kind;
+  s.world.weather = { kind: kind, since: half };
+  s.dirty = true;
+  if (changed) {
+    broadcast(dispatcher, { weather: s.world.weather });
+    if (logger) logger.info("weather of %s turned %s (half %d)", s.worldId, kind, half);
+  }
+}
+
+function normaliseWeather(stored: any): WeatherState {
+  const w = stored || {};
+  const kind = WEATHER_KINDS.indexOf(String(w.kind)) >= 0 ? String(w.kind) : "clear";
+  return { kind: kind, since: Math.floor(Number(w.since) || 0) };
 }
 
 function tideDiff(t: TideState) {
@@ -1315,6 +1397,7 @@ function loadWorld(nk: nkruntime.Nakama, worldId: string): WorldState {
     return {
       version: stored.version || 1,
       tide: normaliseTide(stored.tide),
+      weather: normaliseWeather(stored.weather),
       flags: stored.flags || {},
       inventory: stored.inventory || {},
       milestones: stored.milestones || {},
@@ -1343,6 +1426,7 @@ function freshWorld(): WorldState {
   return {
     version: 1,
     tide: { phase: "LOW", t: 0, cycle: 0, storm: false, cycle_seconds: SECONDS_PER_CYCLE },
+    weather: { kind: "clear", since: 0 },
     flags: {},
     inventory: {},
     milestones: {},

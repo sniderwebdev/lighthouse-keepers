@@ -81,7 +81,9 @@ download; see `CREDITS.md` for sources and licences.
 | Asset | Current path | Canvas | Frame grid | Animations / use | Palette ramps | Replace by |
 |---|---|---|---|---|---|---|
 | Ambience bed — hearth | godot/assets/audio/ambience/hearth.wav | 12s loop | mono 44.1kHz | crossfaded by tide phase / room | — | pack-recolor (swap for a CC0 field recording) |
+| Ambience bed — rain | godot/assets/audio/ambience/rain.wav | 12s loop | mono 44.1kHz | crossfaded by tide phase / room | — | pack-recolor (swap for a CC0 field recording) |
 | Ambience bed — sea | godot/assets/audio/ambience/sea.wav | 12s loop | mono 44.1kHz | crossfaded by tide phase / room | — | pack-recolor (swap for a CC0 field recording) |
+| Ambience bed — surf | godot/assets/audio/ambience/surf.wav | 12s loop | mono 44.1kHz | crossfaded by tide phase / room | — | pack-recolor (swap for a CC0 field recording) |
 | Ambience bed — wind | godot/assets/audio/ambience/wind.wav | 12s loop | mono 44.1kHz | crossfaded by tide phase / room | — | pack-recolor (swap for a CC0 field recording) |
 | One-shot SFX — beam | godot/assets/audio/sfx/beam.wav | one-shot | mono 44.1kHz | fired from EventBus | — | pack-recolor (swap for a CC0 field recording) |
 | One-shot SFX — bottle_open | godot/assets/audio/sfx/bottle_open.wav | one-shot | mono 44.1kHz | fired from EventBus | — | pack-recolor (swap for a CC0 field recording) |
@@ -93,6 +95,7 @@ download; see `CREDITS.md` for sources and licences.
 | One-shot SFX — place | godot/assets/audio/sfx/place.wav | one-shot | mono 44.1kHz | fired from EventBus | — | pack-recolor (swap for a CC0 field recording) |
 | One-shot SFX — radial_tick | godot/assets/audio/sfx/radial_tick.wav | one-shot | mono 44.1kHz | fired from EventBus | — | pack-recolor (swap for a CC0 field recording) |
 | One-shot SFX — tandem_ready | godot/assets/audio/sfx/tandem_ready.wav | one-shot | mono 44.1kHz | fired from EventBus | — | pack-recolor (swap for a CC0 field recording) |
+| One-shot SFX — thunder | godot/assets/audio/sfx/thunder.wav | one-shot | mono 44.1kHz | fired from EventBus | — | pack-recolor (swap for a CC0 field recording) |
 
 **Music** lives at `godot/assets/audio/music/dusk_theme.ogg`. Swapping it is
 copying a file over that path — three candidates are in

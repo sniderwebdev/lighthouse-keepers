@@ -50,6 +50,21 @@ tower glows — go home and make things). Players read the time of tide from the
 color of the sky at a glance, no UI needed. Mechanics and art direction are now
 the same system.
 
+**[v3.1 — author, 2026-12-11] The weather is the tide's other half.** "I want
+the environment to play a major role in this game." The tide says how much
+evening is left; the weather says what kind of evening it is. Four kinds —
+`clear`, `mist`, `rain`, `gale` — owned by the server exactly as the tide is, so
+two screens never disagree about whether it is raining. The server rolls it
+every half cycle (at low water and at high water): calm is the usual state so
+weather is an event, bad weather is always followed by fair, a new world's
+first evening is fair, and the first gale waits. How it looks and sounds is
+§6a.
+
+*What the weather does to play is not decided yet.* Today it changes what you
+can see and hear and nothing you can do. The lead's proposals for giving it
+teeth without breaking "never cruel" are in PLAN.md § M16 and need the author's
+word, because pillar 1 allows challenge from three places only.
+
 Zone gating is concentric from the tower:
 
 | Phase | Sky          | Accessible                       | You're probably...            |
@@ -158,6 +173,37 @@ ramps below. Shadows are real and soft.
 modelling, plus a dark outline (#1f1b29) so they read at gameplay size against
 any ground. Nothing else in the world is outlined. That exclusivity is the
 point: the line means "someone".
+
+### 6a. The environment is the realistic thing **[v3.1 — author, 2026-12-11]**
+
+"I want it to look really realistic, especially the waves in the ocean smashing
+against the shore … rain, fog, all kinds of different weather types. These need
+to feel extremely immersive."
+
+So the look has two registers, on purpose. **What was built is faceted and
+simple** — the tower, the cottage, the rocks, the two of you. **What was not
+built — sea, sky, air, weather — behaves like the real thing.** The contrast is
+the point: a small hand-made place with real weather happening to it.
+
+- **The sea** shoals: open swell dies over the shallows and stands up again as
+  breakers that travel inland along the shore's own shape, run up the sand as
+  swash, and drain. Foam is born on a crest and breaks into streaks behind it.
+  You see the bed through moving water; the sand it has just left is dark and
+  shines.
+- **Rain** falls, slants with the wind, lands on whatever is really there, and
+  rings the sea. It is lit like everything else, so it is silver under the
+  moon and gold inside a lantern's reach. The ground goes dark while it lasts
+  and dries slowly after.
+- **Mist** lies on the island with a top the tower stands out of, moves with
+  the wind, thins around a keeper, and is lit by the lights inside it.
+- **A gale** is all of it at once, with spray where a crest meets a rock or
+  the pier, and lightning: the sky's own light, briefly, from everywhere.
+- **Every weather is heard**, outdoors and — through the roof — indoors.
+
+The rules that do not bend for it: no photo textures (every pattern is made by
+noise, in code); the palette still supplies every colour the sea and sky start
+from; the weather adds **no light** (three warm lights, still); and it is
+presentation only — the tide's real reach is still the server's line.
 
 **Camera:** fixed top-down 3/4, orthographic, looking north. No player camera
 control. Gameplay framing puts a keeper at roughly 6–7% of screen height.

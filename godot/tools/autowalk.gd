@@ -160,6 +160,10 @@ const ROUTES: Dictionary = {
 	"isle_crab_pose": [[GO, "hermit_crab"], [TAP], [WAIT, 60.0]],
 	"isle_gather_pose": [[GO, "driftwood_02"], [WAIT, 60.0]],
 	"isle_glimmer": [[GO, "bottle_03"], [WAIT, 60.0]],
+	# Weather (M16): out along the pier, where the sea is all round you.
+	"isle_pier_pose": [[GO, "pier_start"], [GO, "pier_end"], [WAIT, 120.0]],
+	"isle_pier_mid_pose": [[GO, "pier_start"], [GO, "pier_mid"], [WAIT, 120.0]],
+	"isle_yard_pose": [[GO, "isle_yard"], [WAIT, 120.0]],
 	# Elio's sea chest (M15): up from the west bar to the cottage door.
 	"isle_chest": [[GO_BOTH, "isle_chest_a", "isle_chest_b"], [TAP_BOTH], [WAIT_LIFTED, "sea_chest", true],
 		[GO_BOTH, "isle_door_a", "isle_door_b"], [TAP], [WAIT_LIFTED, "sea_chest", false], [WAIT, 3.0]],

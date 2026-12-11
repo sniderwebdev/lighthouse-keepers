@@ -159,6 +159,9 @@ stop_all
 launch v_lit --couch-both --world=$W --scene=island3d
 wait_log "$(L v_lit)" "\[tower\] lamp LIT" 20
 check "outside, the tower is lit for the same world" $? "$(grep -oE '\[tower\] lamp [A-Za-z]+' "$(L v_lit)" | tail -1)"
+# The island counts its lights a frame after it opens; wait for the count, not
+# for the lamp (2026-12-11: the sea now takes longer to build, and lost the race).
+wait_log "$(L v_lit)" "\[island\] warm lights: [0-9]+ \(.*Tower" 20
 N=$(grep -oE "\[island\] warm lights: [0-9]+" "$(L v_lit)" | tail -1 | grep -oE "[0-9]+$")
 [ "${N:-9}" -le 3 ]
 check "still no more than three warm lights outside" $? "$(grep -oE '\[island\] warm lights: .*' "$(L v_lit)" | tail -1)"
