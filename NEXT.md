@@ -2,7 +2,7 @@
 
 Execute top-down. Mark items terminal in place.
 
-Queue version: 2026-12-10.2
+Queue version: 2026-12-10.3
 
 Written by the lead in the same session that implemented it, at the author's
 instruction ("act as lead", 2026-12-10). Direction: DESIGN.md v3; ladder:
@@ -30,13 +30,18 @@ PLAN.md § M13.
 ## 4. [DONE] Rebuild the binaries and re-run M8 against them
 Result in STATUS.md.
 
-## 5. [ ] M14 — the two-person carry (PLAN.md § M14)
-Next. Server first (`CARRY_ASSIST` is a stub), then a carryable in the feel
-room, then the island.
+## 5. [DONE] M14 — the two-person carry (PLAN.md § M14)
+`tools/verify_m14.sh` 16/16, couch and online. The rules are the lead's calls
+and are listed in PLAN.md for the author to overrule.
 
 ## 6. [ ] M15 — port Act 1 onto the island
 Zones on the L-shaped shore, resource nodes, stations, the crab as an Npc,
 the tower interior, the title flow entering a 3D world.
+
+## 7. [BLOCKED: needs the author] What is carried, and what for
+M14 is a mechanic with a test crate. Which Act 1 objects take two to carry,
+and what carrying them earns, is content: the author's (CLAUDE.md, "don't
+invent content"). M15 can port the existing Act 1 without it.
 
 ## Standing author items
 - The playtest above. It is also M8 AC5, still open since August.

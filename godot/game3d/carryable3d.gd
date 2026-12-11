@@ -1,0 +1,119 @@
+extends Interactable3D
+class_name Carryable3D
+## Something too heavy for one keeper (DESIGN §5: two-person jobs).
+##
+## Each takes an end. While both hold, it rides between them; whoever lets go
+## sets it down; pull too far apart and it is set down for you. It is never
+## lost. All of that is the SERVER's (match_handler.ts, CARRYABLES): this node
+## sends "take an end" / "let go" and draws what WorldState.carry says. While
+## lifted it is drawn between the two keepers on this screen — presentation —
+## and where it comes to rest is whatever the world answers.
+
+@export var object_id: String = ""
+
+const LIFT_HEIGHT := 0.55
+const FOLLOW := 14.0
+const SLOTS: Array[String] = [Command.SLOT_A, Command.SLOT_B]
+
+var _world: PlayableWorld3D
+var _body_shape: CollisionShape3D
+var _model: Node3D
+var _was_lifted := false
+
+func _ready() -> void:
+	super()
+	reach = 2.0
+	prompt_height = 1.5
+	var up: Node = get_parent()
+	while up != null and not (up is PlayableWorld3D):
+		up = up.get_parent()
+	_world = up as PlayableWorld3D
+	_body_shape = get_node_or_null("Body/Shape") as CollisionShape3D
+	_model = get_node_or_null("Model") as Node3D
+	EventBus.carry_changed.connect(_on_carry_changed)
+	_snap_to_rest()
+	# The join snapshot arrived before this node existed; say what it found, the
+	# same way a later change would.
+	if not _state().is_empty():
+		_on_carry_changed(object_id)
+
+func _state() -> Dictionary:
+	return WorldState.carry.get(object_id, {})
+
+func holders() -> Array:
+	return _state().get("held", [])
+
+func is_lifted() -> bool:
+	return holders().size() == 2
+
+func is_placed() -> bool:
+	return bool(_state().get("placed", false))
+
+func can_interact() -> bool:
+	return not is_placed() and not _state().is_empty()
+
+func prompt_for(keeper: Keeper3D) -> String:
+	var text := "Take an end"
+	if holders().has(keeper.slot):
+		text = "Set it down" if is_lifted() else "Let go — it takes two"
+	elif holders().size() == 1:
+		text = "Take the other end"
+	return ButtonGlyphs.prompt("interact", text)
+
+func interact(keeper: Keeper3D) -> void:
+	var hold := not holders().has(keeper.slot)
+	Net.send_command(Command.carry_assist(object_id, keeper.slot, hold))
+	print("%.3f [carry] %s %s %s" % [
+		Time.get_unix_time_from_system(), keeper.slot, "takes an end of" if hold else "lets go of", object_id,
+	])
+
+func _on_carry_changed(p_id: String) -> void:
+	if p_id != object_id:
+		return
+	var s := _state()
+	print("%.3f [carry] %s at %.2f,%.2f held=[%s] placed=%s" % [
+		Time.get_unix_time_from_system(), object_id, float(s.get("x", 0.0)), float(s.get("z", 0.0)),
+		", ".join(PackedStringArray(holders())), str(is_placed()),
+	])
+	if _world != null:
+		for slot in SLOTS:
+			var keeper := _world.keeper_for(slot)
+			if keeper != null:
+				keeper.set_carrying(object_id, is_lifted() and holders().has(slot))
+	if _body_shape != null:
+		_body_shape.set_deferred("disabled", is_lifted())
+
+func _rest_position() -> Vector3:
+	var s := _state()
+	var x := float(s.get("x", global_position.x))
+	var z := float(s.get("z", global_position.z))
+	var y := _world.ground_y(x, z) if _world != null else 0.0
+	return Vector3(x, y, z)
+
+func _snap_to_rest() -> void:
+	if not _state().is_empty():
+		global_position = _rest_position()
+
+func _process(delta: float) -> void:
+	if _state().is_empty():
+		return
+	var want := _rest_position()
+	var yaw := rotation.y
+	var tilt := 0.0
+	var held := holders()
+	if held.size() == 2 and _world != null:
+		var a := _world.keeper_for(held[0])
+		var b := _world.keeper_for(held[1])
+		if a != null and b != null:
+			want = (a.global_position + b.global_position) * 0.5 + Vector3(0, LIFT_HEIGHT, 0)
+			var across := b.global_position - a.global_position
+			if across.length() > 0.2:
+				yaw = atan2(-across.z, across.x)   # long axis runs keeper to keeper
+	elif held.size() == 1:
+		# One end up, going nowhere: it reads as "this needs somebody else".
+		tilt = 0.16 + 0.03 * sin(Time.get_ticks_msec() / 160.0)
+	var k := clampf(delta * FOLLOW, 0.0, 1.0)
+	global_position = global_position.lerp(want, k)
+	rotation.y = lerp_angle(rotation.y, yaw, k)
+	if _model != null:
+		_model.rotation.z = lerpf(_model.rotation.z, tilt, k)

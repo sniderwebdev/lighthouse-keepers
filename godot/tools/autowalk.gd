@@ -39,6 +39,8 @@ const AIM := "aim"          # [AIM, "up", seconds?]           hold interact AND 
 const DPAD := "dpad"        # [DPAD, "right"]                 the same via a real d-pad button
 const MASH := "mash"        # [MASH, seconds?]                press/release every frame
 const UI := "ui"            # [UI, "ui_down"]                 send a UI action as an event
+const TAP_B := "tap_b"      # [TAP_B]                         press the SECOND pad's interact once
+const WAIT_LIFTED := "wait_lifted"   # [WAIT_LIFTED, object_id, want]  until the world says it is (not) carried by two
 const WAIT := "wait"        # [WAIT, seconds]                 the only timed step there is
 const HOLD_DIR := "hold_dir"  # [HOLD_DIR, a_dir, b_dir, seconds]
 ## [READ] — tap until the open panel closes itself.
@@ -128,6 +130,17 @@ const ROUTES: Dictionary = {
 	"isle_beach": [[GO, "isle_pier_head"], [GO, "isle_beach"], [WAIT, 60.0]],
 	"isle_tower": [[GO, "isle_tower"], [WAIT, 60.0]],
 	"isle_tour": [[GO, "isle_tower"], [GO, "isle_home"], [GO, "isle_pier_head"], [GO, "isle_pier_end"], [WAIT, 2.0]],
+	# The two-person carry (M14).
+	"feel_carry": [[GO_BOTH, "feel_carry_a", "feel_carry_b"], [TAP_BOTH], [WAIT_LIFTED, "feel_crate", true],
+		[GO_BOTH, "feel_set_a", "feel_set_b"], [TAP], [WAIT_LIFTED, "feel_crate", false], [WAIT, 2.0]],
+	"feel_carry_alone": [[GO, "feel_carry_a"], [TAP], [WAIT, 1.5], [GO, "feel_far"], [WAIT, 2.0]],
+	"feel_carry_apart": [[GO_BOTH, "feel_carry_a", "feel_carry_b"], [TAP_BOTH], [WAIT_LIFTED, "feel_crate", true],
+		[GO_BOTH, "feel_mid_a", "feel_mid_b"], [GO, "feel_far"], [WAIT, 2.0]],
+	# Online: each instance drives its own keeper to its own end.
+	"feel_carry_end_a": [[GO, "feel_carry_a"], [TAP], [WAIT_LIFTED, "feel_crate", true], [GO, "feel_set_a"],
+		[WAIT, 1.5], [TAP], [WAIT_LIFTED, "feel_crate", false], [WAIT, 2.0]],
+	"feel_carry_end_b": [[GO, "feel_carry_b"], [TAP], [WAIT_LIFTED, "feel_crate", true], [GO, "feel_set_b"],
+		[WAIT, 6.0]],
 	"feel_walkabout": [[GO, "feel_far"], [GO, "feel_home"], [WAIT, 2.0]],
 }
 
@@ -185,6 +198,14 @@ func _run_step(step: Array, delta: float) -> bool:
 			_press("", true)
 			_press("p2_", true)
 			return _step_time >= TAP_TIME
+		TAP_B:
+			_press("p2_", true)
+			return _step_time >= TAP_TIME
+		WAIT_LIFTED:
+			# A condition, not a guess: two instances start walking on the same
+			# diff, however long each took to get to the crate.
+			var held: Array = WorldState.carry.get(String(step[1]), {}).get("held", [])
+			return (held.size() == 2) == bool(step[2])
 		AIM:
 			# Hold interact AND push a direction: the wheel gesture is one hand
 			# doing two things, so a step has to be able to say that.

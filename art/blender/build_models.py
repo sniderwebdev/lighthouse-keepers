@@ -86,6 +86,33 @@ def crate():
     lk.export("crate")
 
 
+def heavy_crate():
+    """The thing it takes two to carry: longer than a crate, roped, with a
+    handle at each end — where to stand is drawn on it."""
+    lk.reset()
+    parts = [box((1.5, 0.8, 0.7), (0, 0, 0.35), mat(DARK2)),
+             box((1.56, 0.86, 0.1), (0, 0, 0.2), mat(ROCK3)),
+             box((1.56, 0.86, 0.1), (0, 0, 0.55), mat(ROCK3)),
+             box((0.1, 0.86, 0.74), (-0.45, 0, 0.36), mat(CREAM)),
+             box((0.1, 0.86, 0.74), (0.45, 0, 0.36), mat(CREAM))]
+    for dx in (-0.8, 0.8):
+        parts.append(torus(0.16, 0.035, (dx, 0, 0.42), mat(CREAM), seg=8, rot=(0, R(90), 0)))
+    lk.join("heavy_crate", parts)
+    lk.export("heavy_crate")
+
+
+def carry_mark():
+    """Where the heavy crate is wanted: four corner stones."""
+    lk.reset()
+    parts = []
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            parts.append(box((0.4, 0.12, 0.06), (dx * 0.75, dy * 0.52, 0.03), mat(CREAM)))
+            parts.append(box((0.12, 0.4, 0.06), (dx * 0.89, dy * 0.38, 0.03), mat(CREAM)))
+    lk.join("carry_mark", parts)
+    lk.export("carry_mark")
+
+
 def crank():
     """The lamp crank. Its handle is warm: it is the one thing here that is a
     story object, and the eye should find it."""
@@ -538,6 +565,8 @@ if __name__ == "__main__":
     keeper("b")
     crate()
     crank()
+    heavy_crate()
+    carry_mark()
     feel_room()
     tower()
     cottage()

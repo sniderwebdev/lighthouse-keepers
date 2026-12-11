@@ -67,6 +67,8 @@ signal lamp_lit()                            # the climax — fire confetti, mus
 ## A co-op gate is half-submitted: these slots have not reached for it yet.
 ## Empty means everybody has, which is the moment the gate fires.
 signal tandem_waiting(gate_id: String, waiting: PackedStringArray)
+## A carryable's rest position or its holders changed (WorldState.carry[id]).
+signal carry_changed(object_id: String)
 
 # --- Net lifecycle (mirrors net.gd state for UI) ---
 signal net_status_changed(status: String)    # "connecting" | "online" | "offline" | "error"

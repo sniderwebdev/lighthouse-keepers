@@ -19,6 +19,9 @@ const ACCEL := 25.0        ## m/s², the old 600 px/s² in metres
 const DECEL := 37.5
 const SOAKED_SPEED_SCALE := 0.5
 const CATCH_DIP := 0.45
+## How much slower two keepers walk with something heavy between them. A FEEL
+## value and a first guess (M14); a playtest owns it.
+const CARRY_SPEED_SCALE := 0.6
 
 const POSE_HZ := 10.0
 const POSE_INTERVAL := 1.0 / POSE_HZ
@@ -88,6 +91,7 @@ var _walked := 0.0
 var _gather_hold := 0.0
 var _yaw := 0.0
 var _dip: Tween
+var _carrying: Dictionary = {}   ## object_id -> true while this keeper is mid-carry
 
 func _ready() -> void:
 	collision_layer = 2
@@ -183,6 +187,16 @@ func facing_vector() -> Vector2:
 	var angle := float(facing) * TAU / 8.0
 	return Vector2(cos(angle), -sin(angle))
 
+## Told by the thing being carried (Carryable3D), from what the world said.
+func set_carrying(object_id: String, carrying: bool) -> void:
+	if carrying:
+		_carrying[object_id] = true
+	else:
+		_carrying.erase(object_id)
+
+func is_carrying() -> bool:
+	return not _carrying.is_empty()
+
 ## Couch drop-in: a mirror becomes somebody's keeper. One-way, as in Keeper.
 func become_local(prefix: String) -> void:
 	if is_local:
@@ -212,6 +226,8 @@ func _drive(delta: float) -> void:
 		wish = wish.normalized()
 
 	var speed := Tuning.get_value("walk_speed") / PX_PER_M * (SOAKED_SPEED_SCALE if is_soaked else 1.0)
+	if is_carrying():
+		speed *= CARRY_SPEED_SCALE
 	var wanted := Vector3(wish.x, 0.0, wish.y) * speed
 	var rate := ACCEL if wish != Vector2.ZERO else DECEL
 	velocity = velocity.move_toward(wanted, rate * delta)
@@ -341,9 +357,15 @@ func _animate(delta: float) -> void:
 		_leg_l.rotation.x = swing * LEG_SWING
 	if _leg_r != null:
 		_leg_r.rotation.x = -swing * LEG_SWING
-	if _arm_l != null:
+	if is_carrying():
+		# Both arms out to the load; the legs still walk.
+		if _arm_l != null:
+			_arm_l.rotation.x = lerpf(_arm_l.rotation.x, -1.1, clampf(delta * 12.0, 0.0, 1.0))
+		if _arm_r != null and slot != Command.SLOT_A:
+			_arm_r.rotation.x = lerpf(_arm_r.rotation.x, -1.1, clampf(delta * 12.0, 0.0, 1.0))
+	elif _arm_l != null:
 		_arm_l.rotation.x = -swing * ARM_SWING
-	if _arm_r != null:
+	if _arm_r != null and not (is_carrying() and slot != Command.SLOT_A):
 		# Keeper A's right arm is holding a lantern out; it sways, it does not swing.
 		_arm_r.rotation.x = swing * (0.08 if slot == Command.SLOT_A else ARM_SWING)
 	if _body != null:
@@ -377,7 +399,7 @@ func _on_target_changed(target: Interactable3D) -> void:
 	if not is_local or target == null:
 		_prompt.visible = false
 		return
-	_prompt.text = target.prompt_text()
+	_prompt.text = target.prompt_for(self)
 	_prompt.visible = true
 	_place_prompt()
 
@@ -385,7 +407,7 @@ func _place_prompt() -> void:
 	var target := _interactor.target
 	if target == null or not _prompt.visible:
 		return
-	_prompt.text = target.prompt_text()
+	_prompt.text = target.prompt_for(self)
 	_prompt.global_position = target.prompt_position()
 
 func _on_node_taken(_node_id: String, ready_now: bool) -> void:

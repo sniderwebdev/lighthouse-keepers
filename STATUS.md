@@ -29,7 +29,10 @@ The author set a new direction (2026-12-10) and it is now law:
   `--scene=island3d`. The author's instruction mid-session: do not wait on the
   playtest, judge it from the running game. So the look was iterated from
   in-engine screenshots (`.m13-evidence/shot_*.png`) by the lead.
-- `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-10.2,
+- **M14 — the two-person carry — is built**, server and client. 16/16, couch
+  and online. A mechanic with a test crate in the feel room; what Act 1's
+  keepers carry and why is content, and is the author's.
+- `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-10.3,
   written by the lead in this session at the author's instruction.
 
 ## 2. Git state `[VERIFIED 2026-12-10]`
@@ -39,7 +42,9 @@ The author set a new direction (2026-12-10) and it is now law:
 
 ## 3. Milestone position
 
-Full suite re-run this session, after the harness change in `f6186bb`.
+Full suite re-run this session AFTER the last code change (the M14 server and
+client work): M0–M7, M9, M10, drop-in, M12, M13, then M14 — **232 checks, 0
+failures.** M8 is the exception, below.
 
 | Milestone | State | Provenance |
 |---|---|---|
@@ -51,12 +56,13 @@ Full suite re-run this session, after the harness change in `f6186bb`.
 | M5 — Restoration milestones | **DONE** — 13/13 | `[VERIFIED 2026-12-10]` |
 | M6 — Story & the crab | **DONE** — 24/24 | `[VERIFIED 2026-12-10]` |
 | M7 — The lamp | **DONE** — 18/18 | `[VERIFIED 2026-12-10]` |
-| M8 — Playtest build & feel tuning | 15/16 against binaries **rebuilt this session** — AC5 gated on the author | `[VERIFIED 2026-12-10]` |
+| M8 — Playtest build & feel tuning | 15/16 against binaries rebuilt this session **before M14** — AC5 gated on the author | `[VERIFIED 2026-12-10]` for that build; **UNVERIFIED** for the tree with M14 in it |
 | M9 — Slice debt | **DONE** — 19/19 | `[VERIFIED 2026-12-10]` |
 | M10 — Sound & sight | **DONE** — 14/14 after a verifier fix — see §4 | `[VERIFIED 2026-12-10]` |
 | Couch drop-in | 13/13 | `[VERIFIED 2026-12-10]` |
 | **M12 — The 3D feel room** | **15/15 machine checks; AC8 owed** | `[VERIFIED 2026-12-10]` |
 | **M13 — The island (first slice)** | **17/17**; remainder of M13 listed in PLAN.md | `[VERIFIED 2026-12-10]` |
+| **M14 — The two-person carry** | **16/16** | `[VERIFIED 2026-12-10]` |
 | M11 | not started; absorbed into M15 by the V3 ladder | — |
 
 `godot --headless --check-only`: no errors. `npx tsc`: exit 0.
@@ -109,10 +115,21 @@ Full suite re-run this session, after the harness change in `f6186bb`.
   re-run against the fresh macOS build: 15/16. The built app also opens
   `island3d` headless and reports its lights. The build predates one two-line
   debug change (trace flush); nothing a player sees. `[VERIFIED 2026-12-10]`
-- **Of the old suite, only M1, M2, M8 and M12 were re-run after the M13
-  changes** (which touched `boot.gd`'s scene table, `autowalk.gd`'s route table
-  and the 3D layer). M0, M3–M7, M9, M10 and drop-in last passed earlier this
-  session, before those edits — additions only, but not re-proven since.
+- **The binaries do not contain M14.** `build.sh` ran before the carry was
+  written, and M14 changed the server protocol (`CARRY_ASSIST` gained `hold`)
+  and the client. The August-era and today's builds both still talk to the
+  server correctly for everything except carrying. Rebuild before handing a
+  binary to anyone.
+- **The server now trusts a relayed pose for one thing**: whether a keeper is
+  near a carryable, and where the midpoint of two holders is. Poses were
+  "presentation only" until now. Nothing is gained by lying about one except
+  moving a crate, but it is a change in what the server believes and the
+  comment in `match_handler.ts` says so.
+- **Carry rules are the lead's calls** (PLAN.md § M14): set down anywhere,
+  3.4 m tether, 0.6× speed, never reset. The speed is a new feel value chosen
+  without a playtest. `DESIGN.md` §5 says a failed attempt "costs the
+  attempt"; as built, a fumbled carry costs only the walk back to it — the
+  gentlest reading. Tide taking back a thing left on the sandbar is not built.
 - **The feel-room crank cannot fire in normal play**: the server arms
   `relight_lamp` only when `lamp_ready` is set, and the room has no story. The
   verifier arms it with `debug_set_flag`. True of the 2D room too. `[VERIFIED
@@ -144,6 +161,6 @@ watch the water come up it.
 
 ## 7. Queue
 
-`NEXT.md` 2026-12-10.2: items 0, 1, 3, 4 DONE; item 2 (the human playtest)
-owed by the author and no longer blocking; items 5 (M14 two-person carry) and
-6 (M15 Act 1 port) open.
+`NEXT.md` 2026-12-10.3: items 0, 1, 3, 4, 5 DONE; item 2 (the human playtest)
+and item 7 (what is carried, and what for) are the author's; item 6 (M15, the
+Act 1 port onto the island) is open and is next.

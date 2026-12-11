@@ -25,6 +25,10 @@ var presence: Dictionary = {}     # keeper_id -> bool
 ## never remembers that somebody got wet, it only knows they are wet now.
 var caught: Dictionary = {}
 
+## carryable id -> { x, z, placed, held: [slots] }. Where each heavy thing rests
+## and who has an end of it, as the server last said.
+var carry: Dictionary = {}
+
 ## Called by Net when an authoritative diff arrives. A diff may contain any
 ## subset of keys; we apply only what's present and emit granular signals.
 func apply_diff(diff: Dictionary) -> void:
@@ -86,6 +90,11 @@ func apply_diff(diff: Dictionary) -> void:
 		for m in diff["milestones"]:
 			milestones[m] = diff["milestones"][m]
 			EventBus.milestone_changed.emit(m, milestones[m])
+
+	if diff.has("carry"):
+		for object_id in diff["carry"]:
+			carry[object_id] = diff["carry"][object_id]
+			EventBus.carry_changed.emit(object_id)
 
 	if diff.has("tandem"):
 		var t: Dictionary = diff["tandem"]

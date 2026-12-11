@@ -23,6 +23,11 @@ func can_interact() -> bool:
 func prompt_text() -> String:
 	return ButtonGlyphs.prompt("interact", verb())
 
+## The prompt as THIS keeper should read it. Most things say the same to both;
+## a thing two people hold says something different to each.
+func prompt_for(_keeper: Keeper3D) -> String:
+	return prompt_text()
+
 func verb() -> String:
 	return "Use"
 

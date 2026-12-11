@@ -20,7 +20,7 @@ const OP = {
   ADVANCE_STEP: 4,
   READ_BOTTLE: 5,
   TANDEM: 6,       // co-op gate: { gate_id } — fires when BOTH slots submit in window
-  CARRY_ASSIST: 7, // two-person carry: { object_id }
+  CARRY_ASSIST: 7, // two-person carry: { object_id, hold, slot }
   LOG_SESSION: 8,  // request session log entry assembly
   CAUGHT: 9,       // { slot, zone } — "the water reached me". Validated, not trusted.
   TALK: 10,        // { npc_id, slot } — advance an NPC's stage if its conditions hold
@@ -126,6 +126,65 @@ const GATES: { [id: string]: GateDef } = {
   relight_lamp: { requires_flag: "lamp_ready", grants_flag: "lamp_lit" },
 };
 
+// ---- THE TWO-PERSON CARRY (DESIGN §5, PLAN.md M14) ---------------------------
+//
+// Some things are too heavy for one keeper. Each takes an end; while both hold,
+// it goes where the two of them go; whoever lets go sets it down. Pull too far
+// apart and it is set down for you. It is never lost and never reset: a fumbled
+// carry costs the walk, not the thing (demanding, never cruel).
+//
+// The server owns who is holding and where the thing rests. It reads the poses
+// it already relays — the one place a pose is trusted for more than drawing —
+// and only to answer "are you near it" and "where is the middle of you two".
+interface CarryDef {
+  room: string;             // poses from any other room cannot touch it
+  home: [number, number];   // where it rests in a world that has never moved it
+  reach: number;            // how near you must stand to take an end
+  tether: number;           // further apart than this and it is set down
+  socket: [number, number]; // where it is wanted
+  socket_radius: number;
+  grants_flag: string;      // set when it is set down on the socket
+}
+const CARRYABLES: { [id: string]: CarryDef } = {
+  // A fixture for the story-free feel room: a heavy crate, and a mark to set it
+  // on. TODO_CONTENT: what Act 1's keepers actually carry, and what carrying it
+  // earns them, is the author's to decide.
+  feel_crate: {
+    room: "feel3d", home: [34.5, 12.5], reach: 2.0, tether: 3.4,
+    socket: [44.0, 16.0], socket_radius: 1.0, grants_flag: "feel_crate_placed",
+  },
+};
+
+interface CarryRest { x: number; z: number; placed: boolean; }
+
+function planeDist(ax: number, az: number, bx: number, bz: number): number {
+  const dx = ax - bx;
+  const dz = az - bz;
+  return Math.sqrt(dx * dx + dz * dz);
+}
+
+/// Pure: may a keeper standing at `pose` take an end of a thing resting at `at`?
+function carryCanReach(def: CarryDef, pose: Pose | undefined, at: CarryRest): boolean {
+  if (!pose || pose.r !== def.room) return false;
+  return planeDist(pose.x, pose.y, at.x, at.z) <= def.reach;
+}
+
+/// Pure: are two holders still close enough to be carrying one object?
+function carryTogether(def: CarryDef, a: Pose | undefined, b: Pose | undefined): boolean {
+  if (!a || !b || a.r !== def.room || b.r !== def.room) return false;
+  return planeDist(a.x, a.y, b.x, b.y) <= def.tether;
+}
+
+/// Pure: where a thing ends up when set down between two keepers.
+function carrySetDown(def: CarryDef, a: Pose, b: Pose): CarryRest {
+  const x = (a.x + b.x) / 2;
+  const z = (a.y + b.y) / 2;
+  if (planeDist(x, z, def.socket[0], def.socket[1]) <= def.socket_radius) {
+    return { x: def.socket[0], z: def.socket[1], placed: true };
+  }
+  return { x: x, z: z, placed: false };
+}
+
 // The crab in full (CONTENT.md): meet him, then two ask/deliver pairs. Each
 // pair is a small errand that ends in a recipe, so the neighbour axis and the
 // crafting axis advance together (DESIGN §4).
@@ -224,6 +283,8 @@ interface WorldState {
   bottles: { [id: string]: string };
   // npc id -> how many stages of theirs you have had.
   npcs: { [id: string]: number };
+  // carryable id -> where it rests. Absent means it has never been moved.
+  carry: { [id: string]: CarryRest };
   // The keeper's log, oldest first. A keepsake, so it is never pruned.
   log: LogEntry[];
   updated_at: number;
@@ -251,6 +312,9 @@ interface MatchState {
   pending: { [sessionId: string]: Slot[] };
   // tandem gate bookkeeping: gate_id -> slot -> timestamp of intent
   tandem: { [gateId: string]: { [slot: string]: number } };
+  // carryable id -> who has an end of it right now. Runtime only: a world that
+  // went to sleep mid-carry wakes with the thing on the ground.
+  holding: { [id: string]: Slot[] };
   // latest presentation pose per slot. Runtime only — poses are never
   // persisted and never enter the world state.
   poses: { [slot: string]: Pose };
@@ -350,6 +414,7 @@ const matchInit: nkruntime.MatchInitFunction = (ctx, logger, nk, params) => {
     claims: {},
     pending: {},
     tandem: {},
+    holding: {},
     poses: {},
     caught: {},
     sessionEvents: [],
@@ -394,6 +459,78 @@ function parseSlots(v: any): Slot[] {
   return [];
 }
 
+function carryRest(w: WorldState, id: string): CarryRest {
+  const def = CARRYABLES[id];
+  return w.carry[id] || { x: def.home[0], z: def.home[1], placed: false };
+}
+
+/// What a client needs to draw one carryable: where it rests and who holds it.
+function carryState(s: MatchState, id: string): { [k: string]: any } {
+  const rest = carryRest(s.world, id);
+  return { x: rest.x, z: rest.z, placed: rest.placed, held: (s.holding[id] || []).slice() };
+}
+
+function carryStates(s: MatchState): { [id: string]: any } {
+  const out: { [id: string]: any } = {};
+  for (const id in CARRYABLES) out[id] = carryState(s, id);
+  return out;
+}
+
+function broadcastCarry(dispatcher: nkruntime.MatchDispatcher, s: MatchState, id: string): void {
+  const out: { [id: string]: any } = {};
+  out[id] = carryState(s, id);
+  broadcast(dispatcher, { carry: out });
+}
+
+/// Everybody lets go. If two were carrying it, it comes down between them —
+/// and if that is on its socket, that is the job done.
+function carryRelease(
+  s: MatchState, id: string, dispatcher: nkruntime.MatchDispatcher, logger: nkruntime.Logger, why: string,
+): void {
+  const def = CARRYABLES[id];
+  const holders = s.holding[id] || [];
+  if (holders.length === 2) {
+    const a = s.poses[holders[0]];
+    const b = s.poses[holders[1]];
+    if (a && b) {
+      const rest = carrySetDown(def, a, b);
+      s.world.carry[id] = rest;
+      s.dirty = true;
+      logger.info("carry %s set down at %s,%s (%s) in %s", id, rest.x.toFixed(2), rest.z.toFixed(2), why, s.worldId);
+      if (rest.placed && !s.world.flags[def.grants_flag]) {
+        s.world.flags[def.grants_flag] = true;
+        note(s, "carry:" + id);
+        const fdiff: { [k: string]: boolean } = {};
+        fdiff[def.grants_flag] = true;
+        broadcast(dispatcher, { flags: fdiff });
+        logger.info("carry %s placed (%s) in %s", id, def.grants_flag, s.worldId);
+      }
+    }
+  }
+  delete s.holding[id];
+  broadcastCarry(dispatcher, s, id);
+}
+
+/// Called whenever a holder moves or leaves: is this carry still a carry?
+function carryCheck(
+  s: MatchState, slot: Slot, dispatcher: nkruntime.MatchDispatcher, logger: nkruntime.Logger,
+): void {
+  for (const id in s.holding) {
+    const holders = s.holding[id];
+    if (holders.indexOf(slot) < 0) continue;
+    const def = CARRYABLES[id];
+    if (holders.length === 2) {
+      if (!carryTogether(def, s.poses[holders[0]], s.poses[holders[1]])) {
+        carryRelease(s, id, dispatcher, logger, "pulled apart");
+      }
+    } else if (!carryCanReach(def, s.poses[slot], carryRest(s.world, id))) {
+      // One keeper with an end of it, walking off: they have let go.
+      delete s.holding[id];
+      broadcastCarry(dispatcher, s, id);
+    }
+  }
+}
+
 function slotOwner(s: MatchState, slot: Slot): string | null {
   for (const sid in s.claims) {
     if (s.claims[sid].indexOf(slot) >= 0) return sid;
@@ -430,6 +567,7 @@ const matchJoin: nkruntime.MatchJoinFunction = (ctx, logger, nk, dispatcher, tic
         nodes: nodeStates(s),
         bottles: s.world.bottles,
         npcs: s.world.npcs,
+        carry: carryStates(s),
         log: s.world.log,
         presence: s.presence,
         caught: remainingCaught(s),
@@ -449,6 +587,11 @@ const matchLeave: nkruntime.MatchLeaveFunction = (ctx, logger, nk, dispatcher, t
     const held = s.claims[p.sessionId] || [];
     for (let j = 0; j < held.length; j++) {
       s.presence[held[j]] = false;
+      // Anything they had an end of comes down where it is, before their pose
+      // (which says where that is) is forgotten.
+      for (const cid in s.holding) {
+        if (s.holding[cid].indexOf(held[j]) >= 0) carryRelease(s, cid, dispatcher, logger, held[j] + " left");
+      }
       // Drop the pose too, or the departed keeper leaves a ghost standing there.
       delete s.poses[held[j]];
       delete s.caught[held[j]];
@@ -791,17 +934,32 @@ function handleCommand(
       break;
     }
     case OP.CARRY_ASSIST: {
-      // Same both-slots pattern, scoped to a carryable object; flag toggles
-      // while both hold. v1: mark intent flag, client handles the visual.
-      const objId: string = data.object_id;
-      if (!objId) return;
+      // Take an end, or let go of it. Lifting needs BOTH slots (keeper-slot
+      // law: two connections or one couch, same path).
+      const objId: string = String(data.object_id || "");
+      const def = CARRYABLES[objId];
+      if (!def) return;
       const slot = resolveSlot(s, sessionId, data.slot);
       if (!slot) return;
-      const key = "carry_" + objId + "_" + slot;
-      w.flags[key] = true;
-      const cdiff: { [k: string]: boolean } = {};
-      cdiff[key] = true;
-      broadcast(dispatcher, { flags: cdiff });
+      const holders = s.holding[objId] || [];
+      const has = holders.indexOf(slot) >= 0;
+      if (data.hold === true) {
+        const rest = carryRest(w, objId);
+        if (rest.placed || has) return;                         // done, or already holding
+        if (!carryCanReach(def, s.poses[slot], rest)) return;   // not standing at it
+        holders.push(slot);
+        s.holding[objId] = holders;
+        broadcastCarry(dispatcher, s, objId);
+        if (holders.length === 2) logger.info("carry %s lifted in %s", objId, s.worldId);
+      } else {
+        if (!has) return;
+        if (holders.length === 2) {
+          carryRelease(s, objId, dispatcher, logger, slot + " let go");
+        } else {
+          delete s.holding[objId];
+          broadcastCarry(dispatcher, s, objId);
+        }
+      }
       break;
     }
     case OP.POSE: {
@@ -828,6 +986,7 @@ function handleCommand(
       const out: { [slot: string]: Pose } = {};
       out[slot] = pose;
       dispatcher.broadcastMessage(OP.POSE_ECHO, JSON.stringify({ poses: out }));
+      carryCheck(s, slot, dispatcher, logger);
       break;
     }
     case OP.CAUGHT: {
@@ -1096,6 +1255,7 @@ function loadWorld(nk: nkruntime.Nakama, worldId: string): WorldState {
       nodes: stored.nodes || {},
       bottles: stored.bottles || {},
       npcs: stored.npcs || {},
+      carry: stored.carry || {},
       log: stored.log || [],
       updated_at: stored.updated_at || 0,
     };
@@ -1130,6 +1290,7 @@ function freshWorld(): WorldState {
     // instead of eight minutes later.
     bottles: { bottle_01: "washed_up" },
     npcs: {},
+    carry: {},
     log: [],
     updated_at: Date.now(),
   };

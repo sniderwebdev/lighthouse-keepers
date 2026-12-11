@@ -384,12 +384,37 @@ resource nodes, stations, the hearth and tower INTERIOR, a walk cycle better
 than swinging limbs. `ASSET_MANIFEST.md` still lists sprites and needs
 rewriting as a model list.
 
-## M14 — The two-person carry (outline)
+## M14 — The two-person carry
 
-The first new challenge mechanic. `CARRY_ASSIST` (opcode 7) is already stubbed
-on the server. A heavy object moves only while both slots hold it; letting go
-costs the attempt, never the object. Built and tuned in the feel room first.
-Per DESIGN §5 it guards better hauls and shortcuts, never the only road.
+The first sanctioned source of challenge (DESIGN §5), as a mechanic with no
+content attached: a heavy crate in the feel room and a mark to set it on.
+
+Rules — the lead's calls, all revisable by the author:
+- Each keeper takes an end with `interact`. One keeper alone tilts it and goes
+  nowhere. With both holding it lifts and rides between them.
+- Either keeper pressing `interact` again sets it down where it is. Walking
+  more than the tether (3.4 m) apart sets it down for you.
+- Carrying is slower (`Keeper3D.CARRY_SPEED_SCALE` 0.6 — a feel value, a guess).
+- Set down on its mark, it is placed: a flag is granted and it stays.
+- It is never lost, never reset, and the world remembers where it was left.
+
+The server owns all of it (`CARRYABLES`, `world.carry`, `CARRY_ASSIST
+{object_id, slot, hold}`). It reads the relayed poses only to answer "are you
+near it" and "where is the middle of you two".
+
+Acceptance criteria (`tools/verify_m14.sh`):
+- [x] AC1 One keeper cannot lift it; walking off lets go; it has not moved.
+- [x] AC2 Couch: two keepers carry it to the mark; the server grants the flag
+      once; the carry leg is measurably slower than a walk.
+- [x] AC3 Pulling apart sets it down between them — not home, not gone.
+- [x] AC4 A client joining later finds it where it was left.
+- [x] AC5 Online: an end each from two connections; both instances agree.
+- [x] AC6 Payload shape in sync; no client writes `WorldState.carry`; `tsc`
+      clean; no script errors.
+
+Not in M14: what Act 1's keepers actually carry and what it earns them
+(TODO_CONTENT — the author's), the tide taking back a thing left on the
+sandbar, and any carry on the island.
 
 ## M15 — Act 1 in the 3D world (outline; absorbs M11)
 

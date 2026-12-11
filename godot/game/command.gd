@@ -73,8 +73,10 @@ static func claim(slot: String) -> Dictionary:
 static func tandem(gate_id: String, slot: String) -> Dictionary:
 	return make(Op.TANDEM, { "gate_id": gate_id, "slot": slot })
 
-static func carry_assist(object_id: String, slot: String) -> Dictionary:
-	return make(Op.CARRY_ASSIST, { "object_id": object_id, "slot": slot })
+## Take an end of something heavy (`hold` true) or let go of it (false). It
+## lifts only while BOTH slots hold; the world decides where it comes down.
+static func carry_assist(object_id: String, slot: String, hold: bool) -> Dictionary:
+	return make(Op.CARRY_ASSIST, { "object_id": object_id, "slot": slot, "hold": hold })
 
 static func talk(npc_id: String, slot: String) -> Dictionary:
 	return make(Op.TALK, { "npc_id": npc_id, "slot": slot })
