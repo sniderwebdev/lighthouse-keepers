@@ -131,7 +131,7 @@ func _on_flag_changed(flag: String, _value: bool) -> void:
 ## Which bed the world is asking for. Inside the tower with the fire lit you hear
 ## the fire; outside, the tide decides. STORM counts as wind, loudly.
 func _wanted_bed() -> String:
-	if _room == "tower":
+	if _room == "tower" or _room == "tower3d":
 		return "hearth" if WorldState.has_flag("hearth_lit") else "wind"
 	return "sea" if _phase == "LOW" else "wind"
 

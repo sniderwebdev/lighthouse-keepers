@@ -1,0 +1,293 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game3d/interior3d.gd" id="1"]
+[ext_resource type="Script" path="res://game3d/keeper_camera3d.gd" id="2"]
+[ext_resource type="Script" path="res://game/tide_clock.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/tower_interior.glb" id="7"]
+[ext_resource type="Script" path="res://game3d/doorway3d.gd" id="43"]
+[ext_resource type="Script" path="res://game3d/visual_state3d.gd" id="45"]
+[ext_resource type="Script" path="res://game3d/milestone_post3d.gd" id="46"]
+[ext_resource type="Script" path="res://game3d/bed3d.gd" id="47"]
+[ext_resource type="Script" path="res://game3d/station3d.gd" id="48"]
+[ext_resource type="PackedScene" path="res://game3d/crank3d.tscn" id="49"]
+[ext_resource type="Script" path="res://game3d/test_marker3d.gd" id="99"]
+
+[sub_resource type="BoxShape3D" id="ring"]
+size = Vector3(2.4, 3, 0.9)
+
+[sub_resource type="BoxShape3D" id="hearth"]
+size = Vector3(2.2, 3, 1.0)
+
+[sub_resource type="CylinderShape3D" id="plinth"]
+radius = 0.9
+height = 3.0
+
+[sub_resource type="BoxShape3D" id="bed"]
+size = Vector3(1.3, 3, 2.2)
+
+[sub_resource type="BoxShape3D" id="board"]
+size = Vector3(1.6, 3, 0.3)
+
+[sub_resource type="CylinderShape3D" id="tread"]
+radius = 0.62
+height = 3.0
+
+[node name="Tower3D" type="Node3D"]
+script = ExtResource("1")
+room_id = "tower3d"
+room_size = Vector2(14, 12)
+frame_size = 12.0
+
+[node name="TideClock" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+
+[node name="Model" parent="." instance=ExtResource("7")]
+
+[node name="Actors" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="Ring0" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.1951, 0, -0.9808, 0, 1, 0, 0.9808, 0, -0.1951, 12.345, 1.5, 4.937)
+shape = SubResource("ring")
+
+[node name="Ring1" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.5556, 0, -0.8315, 0, 1, 0, 0.8315, 0, -0.5556, 11.532, 1.5, 2.972)
+shape = SubResource("ring")
+
+[node name="Ring2" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.8315, 0, -0.5556, 0, 1, 0, 0.5556, 0, -0.8315, 10.028, 1.5, 1.468)
+shape = SubResource("ring")
+
+[node name="Ring3" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.9808, 0, -0.1951, 0, 1, 0, 0.1951, 0, -0.9808, 8.063, 1.5, 0.655)
+shape = SubResource("ring")
+
+[node name="Ring4" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.9808, 0, 0.1951, 0, 1, 0, -0.1951, 0, -0.9808, 5.937, 1.5, 0.655)
+shape = SubResource("ring")
+
+[node name="Ring5" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.8315, 0, 0.5556, 0, 1, 0, -0.5556, 0, -0.8315, 3.972, 1.5, 1.468)
+shape = SubResource("ring")
+
+[node name="Ring6" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.5556, 0, 0.8315, 0, 1, 0, -0.8315, 0, -0.5556, 2.468, 1.5, 2.972)
+shape = SubResource("ring")
+
+[node name="Ring7" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(-0.1951, 0, 0.9808, 0, 1, 0, -0.9808, 0, -0.1951, 1.655, 1.5, 4.937)
+shape = SubResource("ring")
+
+[node name="Ring8" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.1951, 0, 0.9808, 0, 1, 0, -0.9808, 0, 0.1951, 1.655, 1.5, 7.063)
+shape = SubResource("ring")
+
+[node name="Ring9" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.5556, 0, 0.8315, 0, 1, 0, -0.8315, 0, 0.5556, 2.468, 1.5, 9.028)
+shape = SubResource("ring")
+
+[node name="Ring10" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.8315, 0, 0.5556, 0, 1, 0, -0.5556, 0, 0.8315, 3.972, 1.5, 10.532)
+shape = SubResource("ring")
+
+[node name="Ring11" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.9808, 0, 0.1951, 0, 1, 0, -0.1951, 0, 0.9808, 5.937, 1.5, 11.345)
+shape = SubResource("ring")
+
+[node name="Ring12" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.9808, 0, -0.1951, 0, 1, 0, 0.1951, 0, 0.9808, 8.063, 1.5, 11.345)
+shape = SubResource("ring")
+
+[node name="Ring13" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.8315, 0, -0.5556, 0, 1, 0, 0.5556, 0, 0.8315, 10.028, 1.5, 10.532)
+shape = SubResource("ring")
+
+[node name="Ring14" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.5556, 0, -0.8315, 0, 1, 0, 0.8315, 0, 0.5556, 11.532, 1.5, 9.028)
+shape = SubResource("ring")
+
+[node name="Ring15" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(0.1951, 0, -0.9808, 0, 1, 0, 0.9808, 0, 0.1951, 12.345, 1.5, 7.063)
+shape = SubResource("ring")
+
+[node name="Hearth" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5.0, 1.5, 1.9)
+shape = SubResource("hearth")
+
+[node name="Plinth" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 1.5, 5.2)
+shape = SubResource("plinth")
+
+[node name="Bed" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.2, 1.5, 8.2)
+shape = SubResource("bed")
+
+[node name="Board" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 3.3, 1.5, 4.3)
+shape = SubResource("board")
+
+[node name="Tread0" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.27, 1.5, 8.555)
+shape = SubResource("tread")
+
+[node name="Tread1" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.82, 1.5, 7.622)
+shape = SubResource("tread")
+
+[node name="Tread2" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 11.11, 1.5, 6.578)
+shape = SubResource("tread")
+
+[node name="Tread3" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 11.119, 1.5, 5.494)
+shape = SubResource("tread")
+
+[node name="Tread4" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.848, 1.5, 4.445)
+shape = SubResource("tread")
+
+[node name="Tread5" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.314, 1.5, 3.502)
+shape = SubResource("tread")
+
+[node name="Tread6" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 9.555, 1.5, 2.73)
+shape = SubResource("tread")
+
+[node name="HearthLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5.0, 1.0, 2.6)
+visible = false
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 3.2
+omni_range = 9.0
+omni_attenuation = 1.2
+shadow_enabled = true
+
+[node name="LampLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 2.7, 5.2)
+visible = false
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 3.6
+omni_range = 11.0
+omni_attenuation = 1.2
+shadow_enabled = false
+
+[node name="State_hearth_lit" type="Node" parent="."]
+script = ExtResource("45")
+flag = "hearth_lit"
+before = "hearth_cold"
+after = "hearth_lit"
+light = NodePath("../HearthLight")
+
+[node name="State_stairs_fixed" type="Node" parent="."]
+script = ExtResource("45")
+flag = "stairs_fixed"
+before = "stairs_broken"
+after = "stairs_fixed"
+
+[node name="State_glass_repaired" type="Node" parent="."]
+script = ExtResource("45")
+flag = "glass_repaired"
+before = "glass_boarded"
+after = "glass_glazed"
+
+[node name="State_lens_restored" type="Node" parent="."]
+script = ExtResource("45")
+flag = "lens_restored"
+before = "lens_bare"
+after = "lens_restored"
+
+[node name="State_lamp_ready" type="Node" parent="."]
+script = ExtResource("45")
+flag = "lamp_ready"
+before = "lamp_dark"
+after = "lamp_ready"
+
+[node name="State_lamp_lit" type="Node" parent="."]
+script = ExtResource("45")
+flag = "lamp_lit"
+before = ""
+after = "lamp_flame"
+light = NodePath("../LampLight")
+
+[node name="MilestoneBoard" type="Area3D" parent="Actors"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 3.3, 0, 4.6)
+script = ExtResource("46")
+
+[node name="tm_milestone_board" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 3.5, 0, 5.5)
+script = ExtResource("99")
+marker_id = "milestone_board"
+face = Vector2(0, -1)
+
+[node name="bed" type="Area3D" parent="Actors"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.2, 0, 8.2)
+script = ExtResource("47")
+reach = 1.7
+
+[node name="tm_bed" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 9.0, 0, 8.4)
+script = ExtResource("99")
+marker_id = "bed"
+face = Vector2(1, 0)
+
+[node name="crank" parent="Actors" instance=ExtResource("49")]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 8.7, 0, 5.2)
+
+[node name="tm_crank" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 9.65, 0, 5.45)
+script = ExtResource("99")
+marker_id = "crank"
+face = Vector2(-1, 0)
+
+[node name="tm_crank_b" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 8.7, 0, 6.15)
+script = ExtResource("99")
+marker_id = "crank_b"
+face = Vector2(0, -1)
+
+[node name="tm_hearth" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5.0, 0, 3.3)
+script = ExtResource("99")
+marker_id = "hearth"
+face = Vector2(0, -1)
+
+[node name="tm_tower_mid" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 0, 7.6)
+script = ExtResource("99")
+marker_id = "tower_mid"
+face = Vector2(0, -1)
+
+[node name="DoorOut" type="Area3D" parent="Actors"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 0, 10.6)
+script = ExtResource("43")
+to_scene = "island3d"
+to_name = "the yard"
+
+[node name="tm_tower_exit" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 0, 9.9)
+script = ExtResource("99")
+marker_id = "tower_exit"
+face = Vector2(0, 1)
+
+[node name="From_island3d" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 6.4, 0, 8.7)
+
+[node name="SpawnA" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 6.3, 0, 8.6)
+
+[node name="SpawnB" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.7, 0, 8.6)
+
+[node name="SafeReturn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 0, 8.6)
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")

@@ -14,6 +14,9 @@ const DISTANCE := 60.0
 ## Vertical extent of the view in metres: closest and widest.
 const NEAR_SIZE := 14.0
 const FAR_SIZE := 21.0
+## A room may ask to be framed closer: an interior is a few metres across.
+var near_size := NEAR_SIZE
+var far_size := FAR_SIZE
 ## Keep keepers off the very edge of the frame when fitting them (metres).
 const FIT_MARGIN := Vector2(9.0, 6.0)
 const ZOOM_SMOOTH := 3.0
@@ -74,7 +77,7 @@ func _midpoint(live: Array[Node3D]) -> Vector3:
 ## One keeper: the closest framing. Two: back off only as far as needed.
 func _fit_size(live: Array[Node3D]) -> float:
 	if live.size() < 2:
-		return NEAR_SIZE
+		return near_size
 	var lo := live[0].global_position
 	var hi := lo
 	for i in range(1, live.size()):
@@ -84,7 +87,7 @@ func _fit_size(live: Array[Node3D]) -> float:
 	# Depth on the ground is foreshortened by the tilt.
 	var tall := (hi.z - lo.z) * sin(deg_to_rad(PITCH)) + FIT_MARGIN.y
 	var wide := ((hi.x - lo.x) + FIT_MARGIN.x) / aspect
-	return clampf(maxf(tall, wide), NEAR_SIZE, FAR_SIZE)
+	return clampf(maxf(tall, wide), near_size, far_size)
 
 func _aspect() -> float:
 	var view := get_viewport().get_visible_rect().size

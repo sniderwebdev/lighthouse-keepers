@@ -14,6 +14,13 @@ class_name PlayableWorld3D
 @export var room_id := "feel3d"
 ## The terrain's data, written by art/blender/build_models.py beside its .glb.
 @export_file("*.json") var terrain_data := ""
+## For a room with no terrain file (an interior, whose floor is flat).
+@export var room_size := Vector2.ZERO
+
+## The scene the keepers just walked out of, set by the session when a swap
+## came through a door. A world with a marker named `From_<that scene>` puts
+## them there — just outside the door they used — and not back at its spawn.
+static var came_from := ""
 
 @onready var _actors: Node3D = %Actors
 @onready var _camera: KeeperCamera3D = %Camera
@@ -72,6 +79,11 @@ func _ready() -> void:
 	_open_trace()
 
 func _exit_tree() -> void:
+	# Walking through a door, the next room is already up before this one is
+	# gone, and it has taken the window. Leave it be.
+	for sibling in get_parent().get_children():
+		if sibling != self and sibling is PlayableWorld3D:
+			return
 	get_window().content_scale_mode = _scale_mode_before
 	_set_backdrop(true)
 
@@ -81,6 +93,8 @@ func _set_backdrop(shown: bool) -> void:
 		backdrop.visible = shown
 
 func _load_terrain() -> void:
+	if room_size != Vector2.ZERO:
+		room = Rect2(Vector2.ZERO, room_size)
 	if terrain_data == "":
 		return
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(terrain_data))
@@ -204,6 +218,9 @@ func _on_slots_claimed(_slots: PackedStringArray) -> void:
 
 func _spawn_for(slot: String) -> Vector3:
 	var at := _spawn_a.position if slot == Command.SLOT_A else _spawn_b.position
+	var door := get_node_or_null("From_" + came_from) as Node3D if came_from != "" else null
+	if door != null:
+		at = door.position + (Vector3.ZERO if slot == Command.SLOT_A else Vector3(1.0, 0, 0.25))
 	at.y = ground_y(at.x, at.z)
 	return at
 

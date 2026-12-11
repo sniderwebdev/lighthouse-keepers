@@ -2,7 +2,7 @@
 
 Execute top-down. Mark items terminal in place.
 
-Queue version: 2026-12-10.4
+Queue version: 2026-12-11.1
 
 Written by the lead in the same session that implemented it, at the author's
 instruction ("act as lead", 2026-12-10). Direction: DESIGN.md v3; ladder:
@@ -42,12 +42,20 @@ and are listed in PLAN.md for the author to overrule.
 Answered by the lead: Elio's sea chest, his second lantern, the lens's price.
 The author may overrule any of it.
 
-## 8. [ ] M15 slice 2 — the rest of Act 1 on the island (PLAN.md § M15)
-Order: resource nodes + wheel, stations, milestone posts, bottles, the crab,
-tower interior + crank, title flow. Then port the verifiers and retire 2D.
+## 8. [DONE] M15 slice 2 — everything the 2D rooms had, in 3D
+`tools/verify_m15_act1.sh`. Tower and cottage have insides; all Act 1 objects
+are on the island; title enters 3D.
 
-## 9. [ ] Rebuild the binaries once slice 2 lands
+## 9. [ ] M15 slice 3 — retire the 2D rooms (PLAN.md § M15)
+Port M0–M10 verifiers to the 3D rooms, make island3d the default, delete the
+2D rooms, run one whole Act 1 in 3D by harness.
+
+## 10. [ ] Rebuild the binaries after slice 3
 The builds in `build/` predate M14 and M15.
+
+## 11. [ ] Art pass on the 3D world
+Keeper faces/hands/carry pose, gatherables that read at a glance (driftwood is
+small and dark), the east beach is bare, interiors float in a void.
 
 ## Standing author items
 - The playtest above. It is also M8 AC5, still open since August.

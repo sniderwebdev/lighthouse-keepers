@@ -168,13 +168,18 @@ stop_all
 
 echo
 echo "=============================================================="
-echo "AC6 — the island holds no story"
+echo "AC6 — the island holds no story of its own"
 echo "=============================================================="
-STORY=$(grep -nE "BottleDef|MilestoneDef|NpcDef|BottlePickup|MilestonePost|bottle_id|milestone_id|npc_id|hermit" \
+# REINTERPRETED 2026-12-11 (CLAUDE.md Testing law). As written this forbade any
+# story id on the island, because M13 was a stage with nothing on it. M15 put
+# Act 1 there on purpose. What the check was defending still holds and is still
+# checked: the scene carries no story CONTENT (definitions and text stay in
+# content/ and on the server), and walking about starts no story by itself.
+STORY=$(grep -nE "BottleDef|MilestoneDef|NpcDef|pages *=|lines *=" \
   "$REPO/godot/scenes/island_3d.tscn" "$REPO/godot/scenes/island_3d.gd" || true)
-NOSTORY=$(cat "$OUT"/v_*.log | grep -cE "\[bottle\]|\[board\]|\[dialogue\]" || true)
+NOSTORY=$(cat "$OUT"/v_*.log | grep -cE "\[reader\]|\[board\]|\[dialogue\]" || true)
 [ -z "$STORY" ] && [ "$NOSTORY" = "0" ]
-check "no story class, scene or id, and none woke up" $? "${STORY:-none}; $NOSTORY story events"
+check "no story definitions or text in the scene, and none woke up" $? "${STORY:-none}; $NOSTORY story events"
 
 echo
 echo "=============================================================="

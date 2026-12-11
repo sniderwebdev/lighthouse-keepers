@@ -446,14 +446,41 @@ Acceptance criteria (`tools/verify_m15.sh`), all passing:
 - [x] AC7 Log sentence exists; CONTENT.md records it as lead-authored; the
       [PERSONAL] card is untouched; server and terrain agree on the shore.
 
-### Slice 2 — the rest of Act 1 on the island (NOT STARTED)
+### Slice 2 — everything the 2D rooms had, in 3D (DONE)
 
-Resource nodes and the radial wheel in 3D; stations (stove, workbench); the
-milestone posts and the five restorations with visible states; the bottles on
-the sand; the crab as an `Npc` with his stages and the new chest line; the
-tower interior and the crank at the top; the shoal glimmer; the title flow
-entering a 3D world. Then every M0–M10 verifier reinterpreted onto the 3D
-rooms and the 2D rooms retired.
+Author's instruction, 2026-12-11: "recreate everything from 2d into 3d".
+
+- **Three rooms**: `island3d` (outside), `tower3d` and `cottage3d` (inside).
+  Interiors are cutaways lit by their own fires. A `Doorway3D` asks the session
+  to swap rooms, exactly as the 2D door did; you come out at the door you used.
+- **On the island**: all 13 gathering spots, the three bottles, the crab as an
+  NPC, the shoal glimmer, both doors.
+- **In the tower**: the milestone board, the bed, the crank, and the five
+  restorations as before/after model parts driven by flags.
+- **In the cottage**: the stove and the workbench (they stood in the yard in
+  2D; a stove belongs indoors — lead's call).
+- The UI (wheel, board, reader, dialogue, log) is the 2D UI, unchanged.
+- Starting from the title screen enters the 3D island. Sessions started by
+  flags still default to the 2D beach, which M0–M10's verifiers are written
+  against.
+
+Acceptance criteria (`tools/verify_m15_act1.sh`), all passing:
+- [x] AC1 13 gathering spots and 3 bottles are on the island; gathering fills the basket.
+- [x] AC2 The crab talks; a bottle is read to its end and leaves the sand.
+- [x] AC3 Through the cottage door; kelp becomes tea at the stove.
+- [x] AC4 Into the tower; sealing a step lights the hearth; the bed opens the log.
+- [x] AC5 Both keepers on the crank relight the lamp; the tower is lit outside.
+- [x] AC6 In by a door, out by the same door, for both buildings.
+- [x] AC7 The shoal glimmer is dark until bottle 2 is read, then flashes at low water.
+- [x] AC8 Online: one keeper goes in, the other's screen stops drawing them.
+- [x] AC9 Title enters 3D; no shared-state writes; no errors.
+
+### Slice 3 — retire the 2D rooms (NOT STARTED)
+
+Port the M0–M10 verifiers to the 3D rooms (most routes already run there: the
+marker ids are shared), make `island3d` the default scene, delete `beach`,
+`tower`, `room`, `feel` and the 2D entity scripts. Then one whole Act 1 played
+start to finish in 3D by the harness, and a binary rebuild.
 
 ## M16 — Storm nights (outline)
 

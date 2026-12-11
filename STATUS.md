@@ -39,7 +39,15 @@ The author set a new direction (2026-12-10) and it is now law:
   it further; inside, his second lantern, which becomes keeper B's light. It is
   written in `CONTENT.md` under "Lead-authored content"; none of the author's
   text was edited and the [PERSONAL] final card is still unwritten. 21/21.
-- `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-10.4,
+- **M15 slice 2 is built (2026-12-11): everything the 2D rooms had is in 3D.**
+  The author's instruction: "recreate everything from 2d into 3d and show me".
+  Three rooms now — the island, and an inside for the tower and the cottage —
+  joined by doors. All 13 gathering spots, the three bottles, the crab, the
+  glimmer, the board, bed, crank, stove, bench and the five restorations exist
+  in 3D and go through the same server commands. `verify_m15_act1.sh` 26/26.
+  The title screen now enters the 3D island. The 2D rooms still exist and the
+  M0–M10 verifiers still run against them.
+- `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 
 ## 2. Git state `[VERIFIED 2026-12-10]`
@@ -49,8 +57,12 @@ The author set a new direction (2026-12-10) and it is now law:
 
 ## 3. Milestone position
 
-Full suite re-run this session AFTER the last code change (M15 slice 1): M0–M7,
-M9, M10, drop-in, M12, M13, M14, then M15 — **240 checks, 0 failures.** M8 is
+Full suite re-run 2026-12-11 after M15 slice 2: M0–M7, M9, M10, drop-in, M12,
+M14, M15 (slice 1) all pass. M13 failed one check ("the island holds no story")
+that the port contradicts on purpose; it was reinterpreted (see judgments) and
+M13 then re-ran 17/17. After that, one model (the lit lamp) and one harness
+route changed; M13 and `verify_m15_act1.sh` (26/26) were re-run after those
+changes, the rest were not. **282 checks, 0 failures**, with that caveat. M8 is
 the exception, below.
 
 | Milestone | State | Provenance |
@@ -70,7 +82,8 @@ the exception, below.
 | **M12 — The 3D feel room** | **15/15 machine checks; AC8 owed** | `[VERIFIED 2026-12-10]` |
 | **M13 — The island (first slice)** | **17/17**; remainder of M13 listed in PLAN.md | `[VERIFIED 2026-12-10]` |
 | **M14 — The two-person carry** | **16/16** | `[VERIFIED 2026-12-10]` |
-| **M15 — Act 1 on the island, slice 1** | **21/21**; slice 2 not started | `[VERIFIED 2026-12-10]` |
+| **M15 — Act 1 on the island, slice 1** | **21/21** | `[VERIFIED 2026-12-11]` |
+| **M15 slice 2 — everything in 3D, interiors** | **26/26**; slice 3 (retire 2D) not started | `[VERIFIED 2026-12-11]` |
 | M11 | not started; absorbed into M15 by the V3 ladder | — |
 
 `godot --headless --check-only`: no errors. `npx tsc`: exit 0.
@@ -128,6 +141,21 @@ the exception, below.
   and the client. The August-era and today's builds both still talk to the
   server correctly for everything except carrying. Rebuild before handing a
   binary to anyone.
+- **M13's "no story on the island" check was reinterpreted** (Testing law). It
+  forbade any story id in the island scene; M15 put Act 1 there deliberately.
+  It now checks what it was defending: no story definitions or text in the
+  scene, and no dialogue/board/reader event from merely walking about.
+- **The stove and workbench moved indoors**, into the cottage. In 2D they stood
+  in the yard. The bed stayed in the tower, as in 2D.
+- **The lamp works, the lens and the crank are on the tower's ground floor**,
+  as the 2D room had them, not in a lamp room at the top.
+- **Indoors, a keeper's lantern goes out when the room's own fires would make
+  a fourth warm light.** With hearth and lamp both lit, only one lantern shows.
+- **Decorative driftwood, kelp and one crate were removed from the island** so
+  that what lies on the sand is what can be gathered. One rock was moved off
+  the walking line to the west bar.
+- **The title screen enters the 3D island; flag-started sessions still default
+  to the 2D beach**, because the M0–M10 verifiers depend on that default.
 - **Story was decided by the lead** (sea chest, second lantern, the lens's
   price as a shortcut). Every word of it is the author's to cut. The reward —
   3 brass scrap + 2 glass shards — is exactly `restore_lens`'s cost, chosen so
@@ -164,12 +192,13 @@ the exception, below.
   eyes and ball hands, walking is swinging limbs, the tower is cropped by the
   camera when you stand near it, and nothing has an interior. No resource
   nodes, stations or NPC behaviour exist in 3D.
-- **The island is a stage with one job on it.** Tide and the sea chest work.
-  Nothing else of Act 1 is there: no resource nodes, no stations, no milestone
-  posts, no bottles, the crab is a statue that waves, the tower has no inside
-  and no crank. That is M15 slice 2.
-- **The chest's inventory reward lands in a world with nowhere to spend it**
-  on the island yet (the milestone board is still in the 2D rooms).
+- **Nobody and nothing has played Act 1 start to finish in 3D.** Each piece is
+  proven separately; the whole chain in one 3D session is slice 3.
+- **Two versions of the game exist side by side.** The 2D rooms and their
+  scripts are still in the repo and still what M0–M10 verify.
+- **The 3D look is uneven.** Gatherables are small and dark against the sand,
+  the east beach is bare, interiors float in a dark void, the cottage's side
+  walls are plain slabs, the broken stairs read as floating planks.
 - **3D is not yet in the title flow**: `feel3d` is reachable only by
   `--scene=feel3d`.
 - Only the feel room is 3D. Beach and tower are still the 2D programmer-art
@@ -189,6 +218,6 @@ watch the water come up it.
 
 ## 7. Queue
 
-`NEXT.md` 2026-12-10.4: items 0, 1, 3–7 DONE; item 2 (the human playtest) is
-the author's; item 8 (M15 slice 2, the rest of Act 1 on the island) is open
-and is next; item 9 (rebuild binaries) follows it.
+`NEXT.md` 2026-12-11.1: items 0, 1, 3–8 DONE; item 2 (the human playtest) is
+the author's; item 9 (slice 3: retire the 2D rooms, whole Act 1 in 3D) is next;
+then 10 (rebuild binaries) and 11 (art pass).

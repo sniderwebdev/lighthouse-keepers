@@ -57,7 +57,8 @@ signal closed()
 @onready var _shortfall: Label = %Shortfall
 @onready var _hint: Label = %Hint
 
-var _station: Station = null
+## A Station or a Station3D: anything with a station_id and a display_name.
+var _station: Node = null
 var _slot: String = ""
 var _prefix: String = ""
 var _recipes: Array = []          ## slot index -> RecipeDef or null
@@ -72,7 +73,7 @@ func _ready() -> void:
 func is_open() -> bool:
 	return _open
 
-func open(station: Station, slot: String, input_prefix: String) -> void:
+func open(station: Node, slot: String, input_prefix: String) -> void:
 	_station = station
 	_slot = slot
 	_prefix = input_prefix

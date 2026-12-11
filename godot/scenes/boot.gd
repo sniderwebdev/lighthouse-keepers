@@ -43,7 +43,13 @@ const SCENES := {
 	# The 3D world (DESIGN v3). Ported room by room; this is the first.
 	"feel3d": "res://scenes/feel_test_3d.tscn",
 	"island3d": "res://scenes/island_3d.tscn",
+	"tower3d": "res://scenes/tower_3d.tscn",
+	"cottage3d": "res://scenes/cottage_3d.tscn",
 }
+## Where somebody who starts from the title screen begins: the 3D island.
+## Sessions started by flags keep DEFAULT_SCENE, which the M0-M10 verifiers are
+## written against, until those are ported and the 2D rooms retired.
+const TITLE_SCENE := "island3d"
 const DEFAULT_SCENE := "beach"
 
 @onready var _status_label: Label = %StatusLabel
@@ -143,6 +149,7 @@ func _show_title() -> void:
 
 func _on_title_start(world_code: String, slots: String) -> void:
 	_world_code = world_code
+	_scene = TITLE_SCENE
 	# Picking couch on the title screen means "two of us here", not "both of us
 	# are already holding something" — so it takes keeper A and leaves B to be
 	# dropped into, same as the --couch flag.
@@ -456,6 +463,7 @@ func _on_room_change_requested(scene_key: String) -> void:
 	if not SCENES.has(scene_key) or _world == null:
 		return
 	PlayableWorld.entered_by_door = true
+	PlayableWorld3D.came_from = _scene
 	_world.queue_free()
 	_world = null
 	_scene = scene_key

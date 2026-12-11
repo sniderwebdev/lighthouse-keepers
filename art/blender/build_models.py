@@ -13,6 +13,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lk  # noqa: E402
+from lk import CORAL3, INK, RED2, SEA2, SEA4, WARM1  # noqa: E402,F401
 from lk import (CORAL2, SEA3, CORAL1, CORE, CREAM, DARK, DARK2, GRASS1, GRASS2, RED, ROCK1, ROCK2, ROCK3, SAND,  # noqa: E402
                 SEA1, SEA4, SKIN, WARM, YEL, ball, box, cone, cyl, mat, rock, torus)
 
@@ -591,6 +592,279 @@ def island():
     print("LK_EXPORTED %s" % path)
 
 
+
+# ---- what the sea leaves, and what Elio sent -----------------------------------
+def brass_scrap():
+    lk.reset(seed=3)
+    parts = [torus(0.2, 0.05, (0, 0, 0.07), mat(YEL, rough=0.4), seg=8, rot=(0.25, 0.1, 0)),
+             cyl(0.06, 0.5, (0.22, 0.12, 0.08), mat(WARM1, rough=0.4), verts=6, rot=(R(90), 0, 0.9)),
+             cyl(0.13, 0.05, (-0.2, -0.16, 0.05), mat(YEL, rough=0.4), verts=8, rot=(0.2, 0, 0)),
+             box((0.2, 0.12, 0.05), (0.05, -0.28, 0.04), mat(WARM1, rough=0.4), rot=(0, 0.1, 0.5))]
+    lk.join("brass_scrap", parts)
+    lk.export("brass_scrap")
+
+
+def glass_shard():
+    lk.reset(seed=4)
+    parts = []
+    for k, (x, y, h, r) in enumerate([(0, 0, 0.42, 0.13), (0.2, 0.1, 0.28, 0.1), (-0.16, 0.14, 0.22, 0.09), (0.05, -0.2, 0.18, 0.08)]):
+        parts.append(cone(r, 0.0, h, (x, y, h / 2 - 0.03), mat(SEA4 if k % 2 == 0 else "#d8ecdf", rough=0.15), verts=4,
+                          rot=(0.25 * (k - 1.5), 0.2 * k, k * 0.9)))
+    lk.join("glass_shard", parts)
+    lk.export("glass_shard")
+
+
+def tide_pool():
+    """Where the fish are at low water (CONTENT.md canon). Fish are a separate
+    object so the pool stays when they have been taken."""
+    lk.reset(seed=5)
+    parts = [cyl(0.62, 0.05, (0, 0, 0.02), mat(SEA2, rough=0.15), verts=9)]
+    for k in range(9):
+        a = k * 6.283 / 9
+        parts.append(rock(0.2 + 0.05 * (k % 3), (0.66 * math.cos(a), 0.66 * math.sin(a), 0.05), mat(ROCK3 if k % 2 else ROCK2), sub=1))
+    lk.join("pool", parts)
+    fish = []
+    for k, (x, y, r) in enumerate([(0.15, 0.1, 0.5), (-0.2, -0.12, 2.4), (0.02, -0.3, 4.0)]):
+        f = ball(0.11, (x, y, 0.07), mat(CORAL2 if k != 1 else "#d8ecdf"), sub=1)
+        f.scale = (1.7, 0.6, 0.45)
+        f.rotation_euler = (0, 0, r)
+        fish.append(f)
+    lk.join("fish", fish)
+    lk.export("tide_pool")
+
+
+def smooth_stone():
+    lk.reset(seed=6)
+    st = ball(0.17, (0, 0, 0.08), mat("#d8ecdf", rough=0.35), sub=2)
+    st.scale = (1.25, 1.0, 0.5)
+    parts = [st]
+    for k in range(4):
+        a = k * 1.7
+        parts.append(rock(0.07, (0.3 * math.cos(a), 0.3 * math.sin(a), 0.02), mat(ROCK3), sub=1))
+    lk.join("smooth_stone", parts)
+    lk.export("smooth_stone")
+
+
+def bottle():
+    """One of Elio's. A story object, so the letter inside is allowed to glow."""
+    lk.reset()
+    parts = [cyl(0.1, 0.34, (0, 0, 0.11), mat(SEA4, rough=0.1), verts=8, rot=(R(78), 0, 0.6)),
+             cyl(0.045, 0.16, (0.135, -0.185, 0.16), mat(SEA4, rough=0.1), verts=6, rot=(R(78), 0, 0.6)),
+             cyl(0.04, 0.06, (0.195, -0.27, 0.18), mat(SAND), verts=6, rot=(R(78), 0, 0.6))]
+    lk.join("glass", parts)
+    note = [cyl(0.055, 0.24, (0, 0, 0.11), mat(CORE, emit=3.0), verts=6, rot=(R(78), 0, 0.6))]
+    lk.join("letter", note)
+    lk.export("bottle")
+
+
+# ---- inside ---------------------------------------------------------------------
+# Interiors are cutaways: the wall nearest the camera is a kerb, so two keepers
+# and everything they can touch are never behind masonry. Coordinates are the
+# room's own, in metres, x east and z south, exactly as the scene uses them.
+TOWER_IN = {"room": [14.0, 12.0], "centre": [7.0, 6.0], "radius": 5.0,
+            "hearth": [5.0, 1.75], "glass": [9.0, 1.75], "board": [3.3, 4.3], "bed": [10.2, 8.2],
+            "lamp": [7.0, 5.2], "crank": [8.7, 5.2], "stairs": [11.0, 5.0], "door": [7.0, 10.9]}
+COTTAGE_IN = {"room": [10.0, 8.0], "stove": [3.0, 1.5], "workbench": [7.0, 1.55], "door": [5.0, 7.7]}
+
+
+def _p(x, z, h=0.0):
+    return (x, -z, h)
+
+
+def tower_interior():
+    lk.reset(seed=11)
+    T = TOWER_IN
+    cx, cz, rad = T["centre"][0], T["centre"][1], T["radius"]
+    root = lk.empty("tower_interior")
+    shell = [cyl(rad + 0.35, 0.2, _p(cx, cz, -0.1), mat(ROCK2), verts=28),
+             cyl(rad, 0.04, _p(cx, cz, 0.02), mat(DARK2), verts=28),
+             cyl(2.2, 0.03, _p(cx, T["lamp"][1], 0.045), mat(ROCK3), verts=16)]
+    # floorboards read as a few darker runs, not as a texture
+    for k in range(-4, 5):
+        w = 2 * math.sqrt(max(0.0, (rad - 0.15) ** 2 - (k * 1.05) ** 2))
+        if w > 0.5:
+            shell.append(box((w, 0.05, 0.02), _p(cx, cz + k * 1.05, 0.045), mat(DARK)))
+    # the wall: full height round the back, falling to a kerb at the front
+    n = 36
+    for k in range(n):
+        a = (k + 0.5) * 2 * math.pi / n
+        ca, sa = math.cos(a), math.sin(a)          # sa > 0 is north (away from the camera)
+        if sa < -0.93:
+            continue                                # the doorway
+        t = min(1.0, max(0.0, (sa + 0.35) / 0.5))
+        h = 0.45 + (3.3 - 0.45) * t * t * (3 - 2 * t)
+        seg = box((2 * math.pi * (rad + 0.2) / n + 0.04, 0.4, h), _p(cx + (rad + 0.2) * ca, cz - (rad + 0.2) * sa, h / 2),
+                  mat(CREAM if h > 1.2 else ROCK3), rot=(0, 0, a + math.pi / 2))
+        shell.append(seg)
+        if h > 1.2:
+            shell.append(box((2 * math.pi * (rad + 0.2) / n + 0.06, 0.46, 0.3), _p(cx + (rad + 0.2) * ca, cz - (rad + 0.2) * sa, 0.15),
+                             mat(ROCK3), rot=(0, 0, a + math.pi / 2)))
+            if 1.3 < h and k % 2 == 0:
+                shell.append(box((2 * math.pi * (rad + 0.2) / n + 0.06, 0.46, 0.5), _p(cx + (rad + 0.2) * ca, cz - (rad + 0.2) * sa, 1.9),
+                                 mat(RED2), rot=(0, 0, a + math.pi / 2))) if False else None
+    shell = [o for o in shell if o is not None]
+    # door: two posts and a worn step
+    dx, dz = T["door"]
+    for sx in (-0.75, 0.75):
+        shell.append(box((0.22, 0.4, 1.5), _p(dx + sx, dz - 0.1, 0.75), mat(DARK)))
+    shell.append(box((1.3, 0.7, 0.1), _p(dx, dz + 0.1, 0.03), mat(ROCK3)))
+    # hearth surround (the stones are always there; what is in it changes)
+    hx, hz = T["hearth"]
+    shell += [box((2.0, 0.7, 0.25), _p(hx, hz + 0.25, 0.125), mat(ROCK3)),
+              box((0.4, 0.7, 1.5), _p(hx - 0.8, hz, 0.75), mat(ROCK3)),
+              box((0.4, 0.7, 1.5), _p(hx + 0.8, hz, 0.75), mat(ROCK3)),
+              box((2.2, 0.8, 0.3), _p(hx, hz, 1.65), mat(ROCK2)),
+              box((1.2, 0.5, 1.3), _p(hx, hz - 0.1, 0.9), mat(INK)),
+              box((1.0, 0.7, 1.6), _p(hx, hz - 0.1, 2.6), mat(ROCK3))]
+    # window frame, high on the back wall
+    gx, gz = T["glass"]
+    shell += [box((1.7, 0.3, 0.12), _p(gx, gz, 2.45), mat(DARK)), box((1.7, 0.3, 0.12), _p(gx, gz, 1.15), mat(DARK)),
+              box((0.12, 0.3, 1.4), _p(gx - 0.8, gz, 1.8), mat(DARK)), box((0.12, 0.3, 1.4), _p(gx + 0.8, gz, 1.8), mat(DARK))]
+    # the lamp works: a stone plinth, an iron housing, a shaft going up out of sight
+    lx, lz = T["lamp"]
+    shell += [cyl(0.85, 0.5, _p(lx, lz, 0.25), mat(ROCK2), verts=10),
+              cyl(0.6, 0.12, _p(lx, lz, 0.56), mat(DARK), verts=10)]
+    for k in range(4):
+        a = k * math.pi / 2 + 0.78
+        shell.append(cyl(0.035, 1.5, _p(lx + 0.5 * math.cos(a), lz + 0.5 * math.sin(a), 1.35), mat(DARK), verts=5))
+    shell.append(torus(0.5, 0.04, _p(lx, lz, 2.1), mat(DARK), seg=10))
+    # shelf, a stool, a rope coil: somebody worked here
+    shell += [box((1.5, 0.3, 0.06), _p(2.45, 6.6, 1.3), mat(ROCK3), rot=(0, 0, R(78))),
+              cyl(0.22, 0.36, _p(8.9, 7.1, 0.18), mat(ROCK3), verts=7),
+              torus(0.28, 0.07, _p(4.2, 8.4, 0.07), mat(SAND), seg=9)]
+    lk.join("shell", shell, (0, 0, 0), root)
+
+    # --- the five restorations: a before and an after each (flags decide) ---
+    lk.join("hearth_cold", [rock(0.3, _p(hx, hz + 0.15, 0.3), mat(ROCK2), sub=1),
+                            box((0.9, 0.4, 0.06), _p(hx, hz + 0.2, 0.28), mat(SAND))], (0, 0, 0), root)
+    lit = [cyl(0.09, 0.9, _p(hx, hz + 0.15, 0.34), mat(ROCK3), verts=6, rot=(0, R(90), 0.2)),
+           cyl(0.08, 0.8, _p(hx, hz + 0.3, 0.33), mat(DARK2), verts=6, rot=(0, R(90), -0.3)),
+           cone(0.3, 0.0, 0.7, _p(hx, hz + 0.2, 0.7), mat(YEL, emit=5.0), verts=5),
+           cone(0.17, 0.0, 0.45, _p(hx + 0.18, hz + 0.25, 0.56), mat(WARM, emit=6.0), verts=5),
+           cone(0.13, 0.0, 0.4, _p(hx - 0.12, hz + 0.28, 0.55), mat(CORE, emit=7.0), verts=5)]
+    lk.join("hearth_lit", lit, (0, 0, 0), root)
+
+    def tread(k):
+        a = R(-38 + 15 * k)
+        return box((1.25, 0.62, 0.14), _p(cx + 4.15 * math.cos(a), cz - 4.15 * math.sin(a), 0.2 + 0.3 * k),
+                   mat(ROCK3 if k % 2 else SAND), rot=(0, 0, a))
+    broken = [tread(0), tread(1), tread(5), tread(6)]
+    broken.append(box((1.1, 0.18, 0.08), _p(cx + 3.3, cz + 0.4, 0.06), mat(ROCK3), rot=(0, 0.2, 0.7)))
+    broken.append(box((0.9, 0.18, 0.08), _p(cx + 3.6, cz + 1.0, 0.06), mat(SAND), rot=(0, 0, 2.1)))
+    lk.join("stairs_broken", broken, (0, 0, 0), root)
+    fixed = [tread(k) for k in range(7)]
+    for k in range(7):
+        a = R(-38 + 15 * k)
+        fixed.append(cyl(0.035, 0.9, _p(cx + 3.6 * math.cos(a), cz - 3.6 * math.sin(a), 0.7 + 0.3 * k), mat(DARK), verts=5))
+    lk.join("stairs_fixed", fixed, (0, 0, 0), root)
+
+    boarded = [box((1.5, 0.12, 1.2), _p(gx, gz + 0.05, 1.8), mat(INK))]
+    for k in range(3):
+        boarded.append(box((1.75, 0.08, 0.24), _p(gx, gz + 0.16, 1.4 + 0.4 * k), mat(ROCK3 if k % 2 else SAND), rot=(0, 0.12 * (k - 1), 0)))
+    lk.join("glass_boarded", boarded, (0, 0, 0), root)
+    glazed = []
+    for i in (-1, 1):
+        for j in (-1, 1):
+            glazed.append(box((0.7, 0.06, 0.55), _p(gx + 0.38 * i, gz + 0.08, 1.8 + 0.31 * j), mat(SEA3 if i * j > 0 else SEA4, rough=0.1, emit=0.6)))
+    glazed += [box((0.06, 0.12, 1.2), _p(gx, gz + 0.1, 1.8), mat(DARK)), box((1.5, 0.12, 0.06), _p(gx, gz + 0.1, 1.8), mat(DARK))]
+    lk.join("glass_glazed", glazed, (0, 0, 0), root)
+
+    lk.join("lens_bare", [cyl(0.2, 0.06, _p(lx, lz, 0.65), mat(ROCK3), verts=8)], (0, 0, 0), root)
+    lens = [cyl(0.42, 0.1, _p(lx, lz, 0.9), mat(YEL, rough=0.35), verts=10), cyl(0.42, 0.1, _p(lx, lz, 1.9), mat(YEL, rough=0.35), verts=10)]
+    for k in range(8):
+        a = k * math.pi / 4
+        lens.append(box((0.3, 0.05, 0.9), _p(lx + 0.36 * math.cos(a), lz + 0.36 * math.sin(a), 1.4), mat(SEA4 if k % 2 else "#d8ecdf", rough=0.08),
+                        rot=(0, 0, -a + math.pi / 2)))
+    lk.join("lens_restored", lens, (0, 0, 0), root)
+    lk.join("lamp_dark", [cyl(0.07, 0.3, _p(lx, lz, 1.1), mat(DARK2), verts=6)], (0, 0, 0), root)
+    lk.join("lamp_ready", [cyl(0.07, 0.3, _p(lx, lz, 1.1), mat(DARK2), verts=6),
+                           cyl(0.2, 0.2, _p(lx, lz, 0.75), mat(WARM1, rough=0.4), verts=8)], (0, 0, 0), root)
+    # Lit, the lens is not something you look through: it is the brightest thing
+    # in the room. A glowing body round the prisms, and the flame's tip above.
+    lk.join("lamp_flame", [cyl(0.43, 0.88, _p(lx, lz, 1.4), mat(WARM, emit=5.0), verts=8),
+                           cone(0.2, 0.0, 0.5, _p(lx, lz, 2.3), mat(CORE, emit=9.0), verts=6)], (0, 0, 0), root)
+
+    # --- things you walk up to ---
+    bx, bz = T["board"]
+    board = [box((1.5, 0.08, 1.0), _p(bx, bz, 1.25), mat(ROCK3)), box((1.6, 0.1, 0.08), _p(bx, bz, 1.78), mat(DARK)),
+             box((0.08, 0.1, 1.8), _p(bx - 0.7, bz, 0.9), mat(DARK)), box((0.08, 0.1, 1.8), _p(bx + 0.7, bz, 0.9), mat(DARK))]
+    for k in range(5):
+        board.append(box((0.2, 0.03, 0.26), _p(bx - 0.5 + 0.25 * k, bz + 0.05, 1.3 + 0.08 * (k % 2)), mat(CREAM)))
+    lk.join("board", board, (0, 0, 0), root)
+    ex, ez = T["bed"]
+    bed = [box((1.2, 2.1, 0.3), _p(ex, ez, 0.25), mat(DARK2)), box((1.1, 2.0, 0.16), _p(ex, ez, 0.46), mat(CREAM)),
+           box((1.14, 1.25, 0.1), _p(ex, ez + 0.36, 0.56), mat(RED)), box((0.8, 0.4, 0.12), _p(ex, ez - 0.72, 0.58), mat(CREAM)),
+           box((1.3, 0.1, 0.9), _p(ex, ez - 1.08, 0.45), mat(DARK))]
+    lk.join("bed", bed, (0, 0, 0), root)
+    with open(os.path.join(lk.OUT_DIR, "tower_interior.json"), "w") as f:
+        json.dump(T, f)
+    lk.export("tower_interior")
+
+
+def cottage_interior():
+    lk.reset(seed=12)
+    C = COTTAGE_IN
+    w, d = C["room"]
+    root = lk.empty("cottage_interior")
+    shell = [box((w - 1.0, d - 1.0, 0.2), _p(w / 2, d / 2, -0.1), mat(ROCK3))]
+    for k in range(8):
+        shell.append(box((1.02, d - 1.1, 0.03), _p(1.06 + k * 1.125, d / 2, 0.012), mat(SAND if k % 2 else ROCK3)))
+    shell += [box((w - 0.6, 0.3, 2.7), _p(w / 2, 0.45, 1.35), mat(CREAM)),
+              box((w - 0.6, 0.34, 0.3), _p(w / 2, 0.45, 0.15), mat(DARK2))]
+    for sx in (0.45, w - 0.45):                    # side walls step down toward the camera
+        for k in range(5):
+            h = 2.7 - 0.5 * k
+            shell.append(box((0.3, 1.35, h), _p(sx, 1.2 + k * 1.35, h / 2), mat(CREAM)))
+            shell.append(box((0.34, 1.35, 0.3), _p(sx, 1.2 + k * 1.35, 0.15), mat(DARK2)))
+    dx, dz = C["door"]
+    for x0, x1 in ((0.6, dx - 0.8), (dx + 0.8, w - 0.6)):       # the front wall is a kerb, with a gap for the door
+        shell.append(box((x1 - x0, 0.3, 0.4), _p((x0 + x1) / 2, d - 0.45, 0.2), mat(DARK2)))
+    dx, dz = C["door"]
+    for sx in (-0.7, 0.7):
+        shell.append(box((0.2, 0.3, 1.4), _p(dx + sx, dz - 0.25, 0.7), mat(DARK)))
+    shell.append(box((3.4, 2.0, 0.03), _p(w / 2, 4.6, 0.04), mat(RED2)))            # the rug
+    shell.append(box((3.0, 1.6, 0.03), _p(w / 2, 4.6, 0.05), mat(CORAL3)))
+    # the window: night outside, cool
+    shell += [box((1.5, 0.1, 1.0), _p(5.0, 0.62, 1.9), mat(SEA2, emit=0.5, rough=0.1)),
+              box((1.7, 0.14, 0.1), _p(5.0, 0.64, 2.45), mat(DARK)), box((1.7, 0.14, 0.1), _p(5.0, 0.64, 1.35), mat(DARK)),
+              box((0.08, 0.14, 1.0), _p(5.0, 0.64, 1.9), mat(DARK))]
+    # table and two chairs: always two
+    shell += [box((1.5, 1.0, 0.08), _p(2.3, 5.5, 0.78), mat(ROCK3))]
+    for (ox, oz) in ((-0.6, -0.4), (0.6, -0.4), (-0.6, 0.4), (0.6, 0.4)):
+        shell.append(box((0.08, 0.08, 0.76), _p(2.3 + ox, 5.5 + oz, 0.38), mat(DARK2)))
+    for ox in (-1.15, 1.15):
+        shell.append(box((0.45, 0.45, 0.08), _p(2.3 + ox, 5.5, 0.45), mat(SAND)))
+        shell.append(box((0.08, 0.45, 0.6), _p(2.3 + ox * 1.17, 5.5, 0.75), mat(DARK2)))
+    for ox in (-0.25, 0.25):
+        shell.append(cyl(0.07, 0.1, _p(2.3 + ox, 5.5, 0.87), mat(CREAM), verts=7))    # two cups
+    lk.join("shell", shell, (0, 0, 0), root)
+
+    sx, sz = C["stove"]
+    stove = [box((1.3, 0.9, 0.85), _p(sx, sz, 0.5), mat(DARK)), box((1.4, 1.0, 0.08), _p(sx, sz, 0.96), mat(DARK2)),
+             cyl(0.13, 2.2, _p(sx + 0.4, sz - 0.2, 2.0), mat(DARK2), verts=7),
+             cyl(0.2, 0.22, _p(sx - 0.3, sz + 0.05, 1.1), mat(RED), verts=8), cone(0.07, 0.03, 0.16, _p(sx - 0.08, sz + 0.05, 1.14), mat(RED), verts=5, rot=(0, R(60), 0)),
+             cyl(0.24, 0.14, _p(sx + 0.3, sz + 0.2, 1.06), mat(ROCK3), verts=8)]
+    for lx_ in (-0.5, 0.5):
+        stove.append(box((0.12, 0.12, 0.1), _p(sx + lx_, sz + 0.3, 0.05), mat(DARK2)))
+    lk.join("stove", stove, (0, 0, 0), root)
+    lk.join("stove_fire", [box((0.6, 0.06, 0.3), _p(sx - 0.1, sz + 0.46, 0.45), mat(WARM, emit=6.0))], (0, 0, 0), root)
+    wx, wz = C["workbench"]
+    bench = [box((2.2, 0.9, 0.12), _p(wx, wz, 0.9), mat(ROCK3)), box((2.0, 0.7, 0.06), _p(wx, wz, 0.3), mat(DARK2))]
+    for (ox, oz) in ((-1.0, -0.35), (1.0, -0.35), (-1.0, 0.35), (1.0, 0.35)):
+        bench.append(box((0.12, 0.12, 0.9), _p(wx + ox, wz + oz, 0.45), mat(DARK2)))
+    bench += [box((0.3, 0.2, 0.22), _p(wx + 0.8, wz + 0.25, 1.07), mat(DARK)), cyl(0.03, 0.4, _p(wx + 0.8, wz + 0.42, 1.1), mat(CREAM), verts=5, rot=(0, R(90), 0)),
+              box((0.5, 0.08, 0.04), _p(wx - 0.5, wz + 0.1, 0.98), mat(CREAM), rot=(0, 0, 0.4)),
+              box((0.16, 0.1, 0.1), _p(wx - 0.72, wz + 0.01, 1.0), mat(DARK), rot=(0, 0, 0.4)),
+              torus(0.12, 0.03, _p(wx, wz - 0.1, 0.99), mat(YEL, rough=0.4), seg=8),
+              box((2.0, 0.06, 0.9), _p(wx, wz - 0.5, 1.9), mat(ROCK3))]
+    for k in range(4):
+        bench.append(box((0.07, 0.04, 0.5 - 0.06 * k), _p(wx - 0.7 + 0.45 * k, wz - 0.45, 1.9), mat(CREAM if k % 2 else DARK)))
+    lk.join("workbench", bench, (0, 0, 0), root)
+    with open(os.path.join(lk.OUT_DIR, "cottage_interior.json"), "w") as f:
+        json.dump(C, f)
+    lk.export("cottage_interior")
+
+
 if __name__ == "__main__":
     keeper("a")
     keeper("b")
@@ -608,4 +882,11 @@ if __name__ == "__main__":
     rocks()
     crab()
     island()
+    brass_scrap()
+    glass_shard()
+    tide_pool()
+    smooth_stone()
+    bottle()
+    tower_interior()
+    cottage_interior()
     print("LK_BUILD_OK")

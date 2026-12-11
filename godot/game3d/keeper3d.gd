@@ -298,10 +298,12 @@ func _on_pose_received(
 	if p_room != room:
 		if not _elsewhere:
 			_elsewhere = true
+			print("%.3f [presence] %s is elsewhere (%s)" % [Time.get_unix_time_from_system(), slot, p_room])
 			_update_visibility()
 		return
 	if _elsewhere:
 		_elsewhere = false
+		print("%.3f [presence] %s is here again (%s)" % [Time.get_unix_time_from_system(), slot, p_room])
 		_update_visibility()
 	if not _buffer.is_empty() and sent_at <= float(_buffer[-1]["st"]):
 		return
@@ -393,10 +395,21 @@ func _on_ambient_changed(ambient: Color) -> void:
 func has_lantern() -> bool:
 	return slot == Command.SLOT_A or WorldState.has_flag(SECOND_LANTERN_FLAG)
 
+## A room with its own fires may ask a keeper to carry theirs unlit (the law is
+## three warm lights). The lantern is still in their hand; it just is not lit.
+## Indoors it is always night enough for a lantern to matter.
+var indoors := false
+
+var lantern_allowed := true:
+	set(value):
+		lantern_allowed = value
+		if _lantern != null:
+			_apply_lantern()
+
 func _apply_lantern() -> void:
 	var lit := has_lantern()
-	_lantern.visible = lit
-	_lantern.light_energy = lerpf(LANTERN_DAY, LANTERN_NIGHT, _darkness)
+	_lantern.visible = lit and lantern_allowed
+	_lantern.light_energy = lerpf(LANTERN_DAY, LANTERN_NIGHT, 1.0 if indoors else _darkness)
 	if _second_lantern != null:
 		_second_lantern.visible = lit
 

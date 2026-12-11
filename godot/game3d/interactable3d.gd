@@ -16,6 +16,38 @@ func _ready() -> void:
 	collision_mask = 0
 	monitoring = false
 	monitorable = true
+	# A scene may give this its own shape; one that does not still has to be
+	# findable, so it gets a plain one.
+	if find_children("*", "CollisionShape3D", false, false).is_empty():
+		var shape := CollisionShape3D.new()
+		var ball := SphereShape3D.new()
+		ball.radius = 0.6
+		shape.shape = ball
+		shape.position.y = 0.6
+		add_child(shape)
+
+## Scenery this thing is made of, hung under it. Models come from scripts
+## (CLAUDE.md), so a thing names its model and never builds one.
+func add_model(model: String) -> Node3D:
+	var packed := load("res://assets/models/%s.glb" % model) as PackedScene
+	if packed == null:
+		push_warning("no model %s" % model)
+		return null
+	var node := packed.instantiate() as Node3D
+	add_child(node)
+	return node
+
+## Something solid to walk round rather than through.
+func add_body(radius: float) -> void:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var cyl := CylinderShape3D.new()
+	cyl.radius = radius
+	cyl.height = 3.0
+	shape.shape = cyl
+	shape.position.y = 1.0
+	body.add_child(shape)
+	add_child(body)
 
 func can_interact() -> bool:
 	return true

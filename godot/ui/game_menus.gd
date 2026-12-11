@@ -53,7 +53,7 @@ func any_open() -> bool:
 		or _log.is_open() or _tuning.is_open() or _audio.is_open()
 
 ## The wheel announces its own modality when it opens, so this only forwards.
-func _on_station_wheel_requested(station: Station, slot: String, input_prefix: String) -> void:
+func _on_station_wheel_requested(station: Node, slot: String, input_prefix: String) -> void:
 	if any_open():
 		return
 	_radial.open(station, slot, input_prefix)

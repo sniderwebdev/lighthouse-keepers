@@ -1,0 +1,136 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game3d/interior3d.gd" id="1"]
+[ext_resource type="Script" path="res://game3d/keeper_camera3d.gd" id="2"]
+[ext_resource type="Script" path="res://game/tide_clock.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/cottage_interior.glb" id="7"]
+[ext_resource type="Script" path="res://game3d/doorway3d.gd" id="43"]
+[ext_resource type="Script" path="res://game3d/visual_state3d.gd" id="45"]
+[ext_resource type="Script" path="res://game3d/milestone_post3d.gd" id="46"]
+[ext_resource type="Script" path="res://game3d/bed3d.gd" id="47"]
+[ext_resource type="Script" path="res://game3d/station3d.gd" id="48"]
+[ext_resource type="PackedScene" path="res://game3d/crank3d.tscn" id="49"]
+[ext_resource type="Script" path="res://game3d/test_marker3d.gd" id="99"]
+
+[sub_resource type="BoxShape3D" id="wall_x"]
+size = Vector3(10, 3, 0.6)
+
+[sub_resource type="BoxShape3D" id="wall_z"]
+size = Vector3(0.6, 3, 8)
+
+[sub_resource type="BoxShape3D" id="stove"]
+size = Vector3(1.5, 3, 1.1)
+
+[sub_resource type="BoxShape3D" id="bench"]
+size = Vector3(2.3, 3, 1.0)
+
+[sub_resource type="BoxShape3D" id="table"]
+size = Vector3(3.0, 3, 1.1)
+
+[node name="Cottage3D" type="Node3D"]
+script = ExtResource("1")
+room_id = "cottage3d"
+room_size = Vector2(10, 8)
+frame_size = 10.0
+
+[node name="TideClock" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+
+[node name="Model" parent="." instance=ExtResource("7")]
+
+[node name="Actors" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="North" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5, 1.5, 0.5)
+shape = SubResource("wall_x")
+
+[node name="South" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5, 1.5, 7.85)
+shape = SubResource("wall_x")
+
+[node name="West" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 0.5, 1.5, 4)
+shape = SubResource("wall_z")
+
+[node name="East" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 9.5, 1.5, 4)
+shape = SubResource("wall_z")
+
+[node name="Stove" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 3.0, 1.5, 1.5)
+shape = SubResource("stove")
+
+[node name="Bench" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 1.5, 1.55)
+shape = SubResource("bench")
+
+[node name="Table" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 2.3, 1.5, 5.5)
+shape = SubResource("table")
+
+[node name="StoveLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 3.0, 1.1, 2.5)
+light_color = Color(1, 0.78, 0.42, 1)
+light_energy = 2.6
+omni_range = 8.0
+omni_attenuation = 1.2
+shadow_enabled = true
+
+[node name="stove" type="Area3D" parent="Actors"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 3.0, 0, 1.9)
+script = ExtResource("48")
+station_id = "stove"
+display_name = "the stove"
+
+[node name="tm_stove" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 3.0, 0, 2.7)
+script = ExtResource("99")
+marker_id = "stove"
+face = Vector2(0, -1)
+
+[node name="workbench" type="Area3D" parent="Actors"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 0, 1.9)
+script = ExtResource("48")
+station_id = "workbench"
+display_name = "the bench"
+
+[node name="tm_workbench" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 7.0, 0, 2.7)
+script = ExtResource("99")
+marker_id = "workbench"
+face = Vector2(0, -1)
+
+[node name="DoorOut" type="Area3D" parent="Actors"]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5.0, 0, 7.4)
+script = ExtResource("43")
+to_scene = "island3d"
+to_name = "the yard"
+
+[node name="tm_cottage_exit" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5.0, 0, 6.8)
+script = ExtResource("99")
+marker_id = "cottage_exit"
+face = Vector2(0, 1)
+
+[node name="From_island3d" type="Marker3D" parent="."]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 4.6, 0, 6.2)
+
+[node name="SpawnA" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 4.6, 0, 5.4)
+
+[node name="SpawnB" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5.9, 0, 5.4)
+
+[node name="SafeReturn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 5.2, 0, 5.4)
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")

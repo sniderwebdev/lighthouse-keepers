@@ -57,7 +57,7 @@ signal milestone_board_requested(slot: String, input_prefix: String)
 
 ## A keeper held interact at a bench. Carries the pad prefix, because the wheel
 ## is aimed with the same stick that opened it.
-signal station_wheel_requested(station: Station, slot: String, input_prefix: String)
+signal station_wheel_requested(station: Node, slot: String, input_prefix: String)
 
 ## A menu took the screen. Keepers stop reading their pads while this is true, so
 ## choosing something never also walks you into the sea.
