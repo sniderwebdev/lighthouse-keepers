@@ -60,9 +60,9 @@ The author set a new direction (2026-12-10) and it is now law:
   that is M16 slice 2, four proposals in PLAN.md awaiting the author.
 - **Regression after M16 `[VERIFIED 2026-12-11]`:** M0 9, M1 10, M2 16, M3 15,
   M4 20, M5 13, M6 24, M7 18, M9 19, drop-in 13, M12 15, M13 17, M14 16, M15 21,
-  M15-act1 26, M16 28 — all 0 failures on their last run. M10 13/14 before the
-  commit (its one failure is "ASSET_MANIFEST.md has uncommitted changes", true
-  until this commit) — see the re-run note in §5. **M8 was not run**; the
+  M10 14, M15-act1 26, M16 28 — all 0 failures on their last run (M10's
+  manifest check can only pass once the manifest is committed; it was re-run
+  after the commit). **M8 was not run**; the
   binaries in `build/` predate M14, M15 and M16.
 - **Three things failed once and passed on re-run, unchanged** — recorded
   because a pass that needed a second go is not the same as a pass: M9 "the
