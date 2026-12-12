@@ -46,11 +46,11 @@ The author may overrule any of it.
 `tools/verify_m15_act1.sh`. Tower and cottage have insides; all Act 1 objects
 are on the island; title enters 3D.
 
-## 9. [ ] M15 slice 3 — retire the 2D rooms (PLAN.md § M15)
+## 9. [DONE] M15 slice 3 — retire the 2D rooms (PLAN.md § M15)
 Port M0–M10 verifiers to the 3D rooms, make island3d the default, delete the
 2D rooms, run one whole Act 1 in 3D by harness.
 
-## 10. [ ] Rebuild the binaries after slice 3
+## 10. [DONE] Rebuild the binaries after slice 3
 The builds in `build/` predate M14 and M15.
 
 ## 11. [ ] Art pass on the 3D world

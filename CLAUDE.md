@@ -111,7 +111,7 @@ The move to 3D changes none of this: no camera stick, no aiming, no cursor.
 
 ## Testing law
 
-- Harness navigation targets named `TestMarker` nodes; timed movement legs are
+- Harness navigation targets named `TestMarker3D` nodes; timed movement legs are
   forbidden (they break when a prop moves).
 - Synthesized-input checks prove systems, not feel. Feel parameters (speeds,
   timings, deadzones) are tuned only via logged human playtests

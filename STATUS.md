@@ -197,43 +197,76 @@ The author set a new direction (2026-12-10) and it is now law:
   rain on windows from inside; mist shows faint straight streaks in one
   screenshot, cause unknown; the 2D rooms and `feel3d` have no weather art
   pass; all three new sounds are synthesised placeholders.
+- **M15 slice 3 — the 2D rooms are retired. The game is 3D only.**
+  `[VERIFIED 2026-12-11]` Deleted: the 2D beach, tower, test room and feel
+  room, and the 2D keeper, camera, halo, station, pickup, bottle, bed, crank,
+  doorway, crab, shore-zone and marker scripts (55 files). `--scene=beach` and
+  `--scene=tower` are kept as aliases for the 3D island and tower so the older
+  verifiers' launch lines still mean something; `feel` is the 3D feel room;
+  `room` is gone. The 2D sprite generators and placeholder sprites were left in
+  place (the UI still uses item icons). Binaries rebuilt after the deletion.
+  **Full run after the deletion: art check 6/6 and all twenty suites — 356
+  checks passed and 4 failed.** One is M8's human-playtest gate, which is meant
+  to fail. M9 (2 checks, they measured the deleted 2D halo) and M10 (1 check,
+  the asset manifest was uncommitted) were fixed and re-run alone: M9 19/19,
+  M10 14/14. Counting those re-runs: 359 pass, 1 fails.
+- **Checks reinterpreted for the port — each is an edited test, and each was
+  re-run after the edit** (the author should read these; revert-clean):
+  - *M1*: movement measured in metres from the 3D trace; the camera leg runs
+    on the island, because the feel room is too small to make the camera back
+    off; "zoom range" is now "frames close together and backs off".
+  - *M2*: "the sky moves in distinct steps" became "the sky changes with the
+    tide: at least five distinct skies from LOW to HIGH". DESIGN v3 made the
+    sky continuous. Sandbar/yard positions are in metres.
+  - *M5 AC3*: "warm colours only on lit things", once read from the 2D scene
+    file, now reads which warm lights the running tower reports before and
+    after the hearth is lit.
+  - *M8 AC4*: "move a prop and the harness still finds it" moves the driftwood
+    on the island and the workbench in the cottage (scene files are copied
+    aside and restored afterwards; both were confirmed restored).
+  - *M9 AC3*: "keepers are lifted out of the ambient tint" and "the halo is
+    lit" measured a 2D sprite trick. In 3D a keeper is lit, not tinted, so the
+    checks now read the lantern: it must be lit at high water and at least 0.5
+    brighter than its dimmest value that run (measured 1.72 against 0.25).
+  - *M4, M10*: fixed sleeps replaced by waiting for the harness to finish its
+    route. *M5, drop-in*: log names. No guard was deleted.
+- **A harness bug found by the port:** after walking through a door it kept
+  interact held and arrived at stations already pressing it. Fixed.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 
-## 2. Git state `[VERIFIED 2026-12-10]`
+## 2. Git state `[VERIFIED 2026-12-11]`
 
 - **Branch:** `direction/3d-and-challenge`, pushed to `origin`.
 - **`main` is unchanged at `5db62d2`.** Merging is the author's call.
 
 ## 3. Milestone position
 
-Full suite re-run 2026-12-11 after M15 slice 2: M0–M7, M9, M10, drop-in, M12,
-M14, M15 (slice 1) all pass. M13 failed one check ("the island holds no story")
-that the port contradicts on purpose; it was reinterpreted (see judgments) and
-M13 then re-ran 17/17. After that, one model (the lit lamp) and one harness
-route changed; M13 and `verify_m15_act1.sh` (26/26) were re-run after those
-changes, the rest were not. **282 checks, 0 failures**, with that caveat. M8 is
-the exception, below.
+Every row below was re-run 2026-12-11 against the 3D-only game (see §1, M15
+slice 3). The M9 and M10 rows are from their re-run after a test fix.
 
 | Milestone | State | Provenance |
 |---|---|---|
-| M0 — Boot & backbone | **DONE** — 9/9 | `[VERIFIED 2026-12-10]` |
-| M1 — Keepers exist and move | **DONE** — 10/10 | `[VERIFIED 2026-12-10]` |
-| M2 — The tide is real | **DONE** — 16/16 | `[VERIFIED 2026-12-10]` |
-| M3 — Gather → shared inventory | **DONE** — 15/15 | `[VERIFIED 2026-12-10]` |
-| M4 — Craft & cook | **DONE** — 20/20 | `[VERIFIED 2026-12-10]` |
-| M5 — Restoration milestones | **DONE** — 13/13 | `[VERIFIED 2026-12-10]` |
-| M6 — Story & the crab | **DONE** — 24/24 | `[VERIFIED 2026-12-10]` |
-| M7 — The lamp | **DONE** — 18/18 | `[VERIFIED 2026-12-10]` |
-| M8 — Playtest build & feel tuning | 15/16 against binaries rebuilt this session **before M14 and M15** — AC5 gated on the author | `[VERIFIED 2026-12-10]` for that build; **UNVERIFIED** for today's tree |
-| M9 — Slice debt | **DONE** — 19/19 | `[VERIFIED 2026-12-10]` |
-| M10 — Sound & sight | **DONE** — 14/14 after a verifier fix — see §4 | `[VERIFIED 2026-12-10]` |
-| Couch drop-in | 13/13 | `[VERIFIED 2026-12-10]` |
-| **M12 — The 3D feel room** | **15/15 machine checks; AC8 owed** | `[VERIFIED 2026-12-10]` |
-| **M13 — The island (first slice)** | **17/17**; remainder of M13 listed in PLAN.md | `[VERIFIED 2026-12-10]` |
-| **M14 — The two-person carry** | **16/16** | `[VERIFIED 2026-12-10]` |
+| M0 — Boot & backbone | **DONE** — 9/9 | `[VERIFIED 2026-12-11]` |
+| M1 — Keepers exist and move | **DONE** — 10/10 | `[VERIFIED 2026-12-11]` |
+| M2 — The tide is real | **DONE** — 16/16 | `[VERIFIED 2026-12-11]` |
+| M3 — Gather → shared inventory | **DONE** — 15/15 | `[VERIFIED 2026-12-11]` |
+| M4 — Craft & cook | **DONE** — 20/20 | `[VERIFIED 2026-12-11]` |
+| M5 — Restoration milestones | **DONE** — 13/13 | `[VERIFIED 2026-12-11]` |
+| M6 — Story & the crab | **DONE** — 24/24 | `[VERIFIED 2026-12-11]` |
+| M7 — The lamp | **DONE** — 18/18 | `[VERIFIED 2026-12-11]` |
+| M8 — Playtest build & feel tuning | 15/16 against binaries rebuilt 2026-12-11 after the 2D rooms were deleted — AC5 gated on the author | `[VERIFIED 2026-12-11]` |
+| M9 — Slice debt | **DONE** — 19/19 | `[VERIFIED 2026-12-11]` |
+| M10 — Sound & sight | **DONE** — 14/14 after a verifier fix — see §4 | `[VERIFIED 2026-12-11]` |
+| Couch drop-in | 13/13 | `[VERIFIED 2026-12-11]` |
+| **M12 — The 3D feel room** | **15/15 machine checks; AC8 owed** | `[VERIFIED 2026-12-11]` |
+| **M13 — The island (first slice)** | **17/17**; remainder of M13 listed in PLAN.md | `[VERIFIED 2026-12-11]` |
+| **M14 — The two-person carry** | **16/16** | `[VERIFIED 2026-12-11]` |
 | **M15 — Act 1 on the island, slice 1** | **21/21** | `[VERIFIED 2026-12-11]` |
-| **M15 slice 2 — everything in 3D, interiors** | **26/26**; slice 3 (retire 2D) not started | `[VERIFIED 2026-12-11]` |
+| **M15 slice 2 — everything in 3D, interiors** | **26/26** | `[VERIFIED 2026-12-11]` |
+| **M15 slice 3 — 2D retired; Act 1 start to finish in 3D** | **15/15** (`verify_act1_3d.sh`) | `[VERIFIED 2026-12-11]` |
+| **M16 — weather (slices 1–2)** | **38/38** | `[VERIFIED 2026-12-11]` |
+| **M16 slice 4 — storm night** | **25/25** | `[VERIFIED 2026-12-11]` |
 | M11 | not started; absorbed into M15 by the V3 ladder | — |
 
 `godot --headless --check-only`: no errors. `npx tsc`: exit 0.
@@ -359,7 +392,7 @@ the exception, below.
 
 ```
 docker compose up -d
-/Applications/Godot.app/Contents/MacOS/Godot --path godot -- --couch --scene=feel3d --world=PLAY01
+/Applications/Godot.app/Contents/MacOS/Godot --path godot -- --couch --world=PLAY01
 ```
 
 Pad 1 / WASD is keeper A; pressing anything on pad 2 / the arrow keys drops in
@@ -368,6 +401,9 @@ watch the water come up it.
 
 ## 7. Queue
 
-`NEXT.md` 2026-12-11.1: items 0, 1, 3–8 DONE; item 2 (the human playtest) is
-the author's; item 9 (slice 3: retire the 2D rooms, whole Act 1 in 3D) is next;
-then 10 (rebuild binaries) and 11 (art pass).
+`NEXT.md` 2026-12-11.1: items 9 (retire 2D) and 10 (rebuild binaries) are
+DONE. Item 2 (the human playtest) is the author's. Item 11 (art pass) is part
+done — keeper faces and mittens, larger pickups, interior surrounds, the
+author's sand — and still owes a carry pose, a walk that is more than swinging
+limbs, and the bare east beach. Then M16 slice 3 (wind, rain on windows, the
+beam in mist).

@@ -312,7 +312,8 @@ DESIGN v3 changed two things: the world is 3D, and the game asks something of
 two people. The server, the wire, the UI and the content are untouched by the
 first; this ladder rebuilds the client's world layer room by room and then adds
 the three sanctioned sources of challenge. The 2D rooms and their verifiers
-stay working until M15 replaces them — nothing is deleted on the way.
+stayed working until M15 replaced them; they were deleted in M15 slice 3
+(2026-12-11) and the M0–M10 verifiers now run against the 3D world.
 
 The 3D layer lives beside the 2D one (`godot/game3d/`, scenes suffixed `_3d`)
 and reuses everything that is not presentation: `Net`, `WorldState`,
@@ -475,7 +476,7 @@ Acceptance criteria (`tools/verify_m15_act1.sh`), all passing:
 - [x] AC8 Online: one keeper goes in, the other's screen stops drawing them.
 - [x] AC9 Title enters 3D; no shared-state writes; no errors.
 
-### Slice 3 — retire the 2D rooms (NOT STARTED)
+### Slice 3 — retire the 2D rooms (DONE 2026-12-11)
 
 Port the M0–M10 verifiers to the 3D rooms (most routes already run there: the
 marker ids are shared), make `island3d` the default scene, delete `beach`,
