@@ -261,9 +261,9 @@ echo "=============================================================="
 echo "AC3 — the feel-test room contains zero story content"
 echo "=============================================================="
 STORY=$(grep -nE "BottleDef|MilestoneDef|NpcDef|BottlePickup|MilestonePost|bottle_id|milestone_id|npc_id|hermit" \
-  "$REPO/godot/scenes/feel_test.tscn" || true)
+  "$REPO/godot/scenes/feel_test_3d.tscn" || true)
 [ -z "$STORY" ]
-check "no story class, scene or id appears in feel_test.tscn" $? "${STORY:-none}"
+check "no story class, scene or id appears in feel_test_3d.tscn" $? "${STORY:-none}"
 
 launch_built m8_feel --couch-both --world=FEL$TAG --scene=feel3d >/dev/null
 sleep 8
@@ -276,7 +276,7 @@ check "the room runs and nothing story-shaped wakes up in it" $? \
 
 echo
 echo "=============================================================="
-echo "AC4 — moving a test prop 40px breaks no harness test"
+echo "AC4 — moving a test prop breaks no harness test"
 echo "=============================================================="
 # Move the driftwood and the workbench (and their markers, which live beside
 # them) and re-run the routes that visit them. A route that encoded distance
@@ -284,48 +284,49 @@ echo "=============================================================="
 python3 - "$REPO" <<'PY'
 import sys, shutil
 repo = sys.argv[1]
-p = f"{repo}/godot/scenes/beach.tscn"
-shutil.copy(p, p + ".bak")
-
-# Shift the position line that follows each named node header. Line-wise rather
-# than by regex: a .tscn is a flat list of stanzas, and treating it as one is far
-# harder to get quietly wrong than a pattern that can silently match nothing.
-TARGETS = ['[node name="driftwood_01" ', '[node name="tm_driftwood_01" ',
-           '[node name="workbench" ', '[node name="tm_workbench" ']
-lines = open(p).read().split("\n")
-armed = False
+# Metres now, and two scenes: the driftwood is on the island, the workbench is
+# in the cottage. Shift each thing and its marker together.
+JOBS = [(f"{repo}/godot/scenes/island_3d.tscn", ['[node name="driftwood_01" ', '[node name="tm_driftwood_01" '], (1.5, 1.5)),
+        (f"{repo}/godot/scenes/cottage_3d.tscn", ['[node name="workbench" ', '[node name="tm_workbench" '], (-0.5, 0.0))]
 moved = []
-for i, line in enumerate(lines):
-    if any(line.startswith(t) for t in TARGETS):
-        armed = True
-    elif armed and line.startswith("position = Vector2("):
-        x, y = [int(float(v)) for v in line[len("position = Vector2("):-1].split(",")]
-        lines[i] = f"position = Vector2({x + 40}, {y + 40})"
-        moved.append((x, y))
-        armed = False
-    elif armed and line.startswith("["):
-        armed = False
-open(p, "w").write("\n".join(lines))
+for p, targets, (dx, dz) in JOBS:
+    shutil.copy(p, p + ".bak")
+    lines = open(p).read().split("\n")
+    armed = False
+    for i, line in enumerate(lines):
+        if any(line.startswith(t) for t in targets):
+            armed = True
+        elif armed and line.startswith("transform = Transform3D("):
+            v = [x.strip() for x in line[len("transform = Transform3D("):-1].split(",")]
+            x, z = float(v[9]), float(v[11])
+            v[9], v[11] = repr(round(x + dx, 3)), repr(round(z + dz, 3))
+            lines[i] = "transform = Transform3D(" + ", ".join(v) + ")"
+            moved.append((x, z))
+            armed = False
+        elif armed and line.startswith("["):
+            armed = False
+    open(p, "w").write("\n".join(lines))
 if len(moved) != 4:
     print(f"MOVE FAILED: shifted {len(moved)} of 4")
     sys.exit(1)
-print(f"moved driftwood_01 and workbench, and their markers, by 40px from {moved}")
+print(f"moved driftwood_01 (1.5 m) and workbench (0.5 m), and their markers, from {moved}")
 PY
 MOVE_OK=$?
 "$GODOT" --headless --path "$REPO/godot" --import >/dev/null 2>&1
 
 launch_editor m8_moved_gather --slot=keeper_a --world=MOV$TAG --autowalk=gather_once >/dev/null
-sleep 20
+sleep 30
 kill_all
 MOVED_GATHER=$(grep -oE "inventory driftwood=[0-9]+" "$OUT/m8_moved_gather.log" | tail -1)
 
 launch_editor m8_moved_craft --slot=keeper_a --world=MOV$TAG \
   --debug-gather=driftwood_02,driftwood_03,kelp_01 --autowalk=craft_at_bench >/dev/null
-sleep 22
+sleep 35
 kill_all
 MOVED_CRAFT=$(grep -oE "\[radial\] opened at workbench .*" "$OUT/m8_moved_craft.log" | tail -1)
 
-mv "$REPO/godot/scenes/beach.tscn.bak" "$REPO/godot/scenes/beach.tscn"
+mv "$REPO/godot/scenes/island_3d.tscn.bak" "$REPO/godot/scenes/island_3d.tscn"
+mv "$REPO/godot/scenes/cottage_3d.tscn.bak" "$REPO/godot/scenes/cottage_3d.tscn"
 "$GODOT" --headless --path "$REPO/godot" --import >/dev/null 2>&1
 
 [ "$MOVE_OK" = "0" ] && [ -n "$MOVED_GATHER" ]

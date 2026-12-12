@@ -249,18 +249,22 @@ PHASE=$(grep -oE "\[beach\] phase=[A-Z]+" "$OUT/m9_warm_world.log" | tail -1)
 [ "$PHASE" = "[beach] phase=HIGH" ]
 check "the world really was at high water" $? "${PHASE:-no phase was reported}"
 
-# The half that already existed (AMBIENT_RESISTANCE) was never verified — STATUS
-# called it UNVERIFIED. These are its numbers, out of the running game.
-LIFT=$(grep -oE "\[warmth\] keeper_a ambient_v=[0-9.]+ lift=[0-9.,]+ halo_darkness=[0-9.]+" \
+# In 2D this read the sprite's "lift" out of the canvas tint and the halo's
+# darkness. In 3D a keeper is not tinted at all: they are lit, and what keeps
+# them warm at high water is the lantern in their hand (keeper3d.gd). Same
+# guard, read from what the 3D keeper reports — reinterpreted 2026-12-11 when
+# the 2D rooms were retired.
+LIFT=$(grep -oE "\[warmth\] keeper_a ambient_v=[0-9.]+ lantern=[0-9.]+" \
   "$OUT/m9_warm_world.log" | tail -1)
-LIFT_R=$(echo "$LIFT" | sed -nE 's/.*lift=([0-9.]+),.*/\1/p')
-awk "BEGIN{exit !(${LIFT_R:-0} > 1.0)}"
-check "keepers are lifted OUT of the ambient tint, not multiplied by it" $? \
-  "${LIFT:-no warmth line was printed}"
+HALO=$(echo "$LIFT" | sed -nE 's/.*lantern=([0-9.]+).*/\1/p')
+DAYL=$(grep -oE "\[warmth\] keeper_a ambient_v=[0-9.]+ lantern=[0-9.]+" "$OUT/m9_warm_world.log" \
+  | sed -nE 's/.*lantern=([0-9.]+).*/\1/p' | sort -n | head -1)
+awk "BEGIN{exit !(${HALO:-0} > ${DAYL:-99} + 0.5)}"
+check "keepers are lifted OUT of the dark: the lantern burns brighter as the sky goes" $? \
+  "${LIFT:-no warmth line was printed} (dimmest this run: ${DAYL:-none})"
 
-HALO=$(echo "$LIFT" | sed -nE 's/.*halo_darkness=([0-9.]+).*/\1/p')
-awk "BEGIN{exit !(${HALO:-0} > 0.0)}"
-check "the lantern halo is lit at high water" $? "halo darkness ${HALO:-none} of 1.0"
+awk "BEGIN{exit !(${HALO:-0} > 1.0)}"
+check "the lantern is lit at high water" $? "lantern energy ${HALO:-none}"
 
 # And the photograph — the same instance, the same high water.
 [ -f "$OUT/high_tide.png" ]

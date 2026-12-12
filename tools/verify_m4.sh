@@ -260,7 +260,7 @@ echo "=============================================================="
 echo "AC5 (standing) — no mouse in the wheel; tsc and GDScript clean"
 echo "=============================================================="
 HITS=$(grep -nE "InputEventMouse|get_global_mouse_position|MOUSE_BUTTON|MOUSE_FILTER_STOP" \
-  "$REPO/godot/ui/radial_menu.gd" "$REPO/godot/game/station.gd" || true)
+  "$REPO/godot/ui/radial_menu.gd" "$REPO/godot/game3d/station3d.gd" || true)
 [ -z "$HITS" ]
 check "no mouse API in the wheel or the stations" $? "${HITS:-none}"
 

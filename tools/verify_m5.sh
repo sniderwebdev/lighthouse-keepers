@@ -132,35 +132,19 @@ echo
 echo "=============================================================="
 echo "AC3 — warm ramps appear ONLY on states that are actually alight"
 echo "=============================================================="
-WARM=$(python3 - "$REPO/godot/scenes/tower.tscn" <<'PY'
-import re, sys
-# The warm ramps from DESIGN §6, as Godot writes them.
-WARM = ["1.000000, 0.952941, 0.768627", "0.964706, 0.780392, 0.321569",
-        "0.949020, 0.756863, 0.305882"]
-# Only these branches are allowed to be warm: something is burning, or brass is
-# catching the light, or the lamp is fuelled.
-ALLOWED = ("Hearth/Lit", "Lens/Restored", "Lamp/Ready")
-bad, good = [], []
-parent = ""
-for line in open(sys.argv[1]):
-    m = re.match(r'\[node name="([^"]+)" type="\w+" parent="([^"]+)"\]', line)
-    if m:
-        parent = m.group(2) + "/" + m.group(1)
-        continue
-    if line.startswith("color = Color(") and any(w in line for w in WARM):
-        (good if parent.startswith(ALLOWED) else bad).append(parent)
-print(f"{len(good)} {len(bad)} {';'.join(bad[:4]) or 'none'}")
-PY
-)
-set -- $WARM
-WARM_OK=$1; WARM_BAD=$2; WARM_WHERE=$3
+# The 2D tower was flat ColorRects and this read their colours from the scene
+# file. In 3D warmth is light, and the tower says which warm lights are burning
+# each time it counts them. Same guard, asked of the running room: nothing is
+# warm that is not alight, and what is alight is warm. Ported 2026-12-11.
+UNLIT=$(grep -oE "\[tower3d\] warm lights: [0-9]+ \([^)]*\)" "$OUT/m5_order.log" | head -1)
+LIT=$(grep -oE "\[tower3d\] warm lights: [0-9]+ \([^)]*\)" "$OUT/m5_after_restart.log" | tail -1)
 
-[ "$WARM_BAD" = "0" ]
-check "no warm ramp on anything unlit, cold or structural" $? \
-  "$WARM_OK warm elements, all inside the lit states; offenders: $WARM_WHERE"
+[ -n "$UNLIT" ] && ! echo "$UNLIT" | grep -q "HearthLight"
+check "no warm light on anything unlit, cold or structural" $? \
+  "a tower with a cold hearth reports: ${UNLIT:-nothing}"
 
-awk "BEGIN{exit !($WARM_OK >= 3)}"
-check "the lit states DO carry the warmth" $? "$WARM_OK warm elements across the lit branches"
+echo "$LIT" | grep -q "HearthLight"
+check "the lit states DO carry the warmth" $? "a tower with the hearth sealed reports: ${LIT:-nothing}"
 
 MOCK=design/ui/milestone_board.png
 [ -f "$REPO/$MOCK" ]

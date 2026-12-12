@@ -419,7 +419,7 @@ func _world() -> Node:
 	if host == null:
 		return null
 	for child in host.get_children():
-		if child is PlayableWorld or child is PlayableWorld3D:
+		if child is PlayableWorld3D:
 			return child
 	return null
 
@@ -469,7 +469,7 @@ func _marker(marker_id: String) -> Node:
 	if world == null:
 		return null
 	for node in world.find_children("*", "", true, false):
-		if (node is TestMarker or node is TestMarker3D) and node.marker_id == marker_id:
+		if node is TestMarker3D and node.marker_id == marker_id:
 			return node
 	return null
 

@@ -38,9 +38,8 @@ const SCENES := {
 	# The old names, kept as aliases: the M0-M10 verifiers ask for them.
 	"beach": "res://scenes/island_3d.tscn",
 	"tower": "res://scenes/tower_3d.tscn",
-	"room": "res://scenes/world.tscn",
 	# Story-free, for tuning how it feels without spending Session 1 on it.
-	"feel": "res://scenes/feel_test.tscn",
+	"feel": "res://scenes/feel_test_3d.tscn",
 	# The 3D world (DESIGN v3). Ported room by room; this is the first.
 	"feel3d": "res://scenes/feel_test_3d.tscn",
 	"island3d": "res://scenes/island_3d.tscn",
@@ -463,7 +462,6 @@ func _send_action(action: String) -> void:
 func _on_room_change_requested(scene_key: String) -> void:
 	if not SCENES.has(scene_key) or _world == null:
 		return
-	PlayableWorld.entered_by_door = true
 	PlayableWorld3D.came_from = _scene
 	_world.queue_free()
 	_world = null

@@ -29,8 +29,8 @@ flare, B is a bare head and a scarf tail, and that is genuinely all they are.
 
 **The grid is the contract.** Columns are `idle | walk×4 | gather×2 | spare`,
 rows are `down | side | up`, and left is the side row flipped — never a drawn
-frame, never a rotation (CLAUDE.md). `godot/game/keeper.gd` reads
-`row * 8 + column` and nothing else; match the grid and it just works.
+frame, never a rotation (CLAUDE.md). The 2D keeper that read
+this grid was retired with the 2D rooms (2026-12-11); the 3D keepers are models.
 
 ---
 
@@ -41,11 +41,11 @@ new work, and each will need scene changes as well as art.
 
 | Asset | Current path | Canvas | Frame grid | Animations / use | Palette ramps | Replace by |
 |---|---|---|---|---|---|---|
-| Tower interior tileset | godot/scenes/tower.tscn draws it as ColorRects | — | — | walls/floor/stair/hearth states | structure neutrals + rock/ground | hand-pixel |
-| Beach tileset | godot/scenes/beach.tscn draws it as ColorRects | — | — | sand/mid/yard/sea bands + dither seams | sea + rock/ground + life greens | hand-pixel |
+| Tower interior tileset | retired: the tower is a 3D room (art/blender) | — | — | walls/floor/stair/hearth states | structure neutrals + rock/ground | hand-pixel |
+| Beach tileset | retired: the island is a 3D model (art/blender) | — | — | sand/mid/yard/sea bands + dither seams | sea + rock/ground + life greens | hand-pixel |
 | Lighthouse vista (key art) | not present | — | — | title screen backdrop | dusk sky ramp | AI-gen + cleanup |
-| Props / resource nodes | godot/game/resource_node.tscn uses item icons | — | — | driftwood/kelp/shards/crates, taken + untaken | rock/ground + life greens | pack-recolor |
-| Hermit crab | godot/game/npc.tscn placeholder | — | — | idle + talk, 1 direction | creature corals | hand-pixel |
+| Props / resource nodes | retired: pickups are 3D models (art/blender) | — | — | driftwood/kelp/shards/crates, taken + untaken | rock/ground + life greens | pack-recolor |
+| Hermit crab | retired: the crab is a 3D model (art/blender) | — | — | idle + talk, 1 direction | creature corals | hand-pixel |
 | UI icons | ui/*.tscn use text labels | — | — | wheel slots, board ticks, glyph set | structure neutrals + warm accents | pack-recolor |
 
 ---

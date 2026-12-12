@@ -215,7 +215,7 @@ echo "AC5 (standing) — no mouse in the player or menu path;"
 echo "                 tsc clean; GDScript compiles clean"
 echo "=============================================================="
 UI_PATH="$REPO/godot/ui/inventory_panel.gd $REPO/godot/ui/pause_menu.gd $REPO/godot/ui/game_menus.gd"
-PLAYER_PATH="$REPO/godot/game/keeper.gd $REPO/godot/game/interactor.gd $REPO/godot/game/interactable.gd $REPO/godot/game/resource_node.gd"
+PLAYER_PATH="$REPO/godot/game3d/keeper3d.gd $REPO/godot/game3d/interactor3d.gd $REPO/godot/game3d/interactable3d.gd $REPO/godot/game3d/resource_node3d.gd"
 HITS=$(grep -nE "InputEventMouse|get_global_mouse_position|MOUSE_BUTTON|MOUSE_FILTER_STOP" $UI_PATH $PLAYER_PATH || true)
 [ -z "$HITS" ]
 check "no mouse API in the inventory, menu or gathering path" $? "${HITS:-none}"
