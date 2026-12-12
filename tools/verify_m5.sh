@@ -96,7 +96,7 @@ RESTORED=$(grep -oE "\[visual\] hearth_lit -> (after|before)" "$OUT/m5_after_res
 check "the fire is still lit after a full server restart" $? \
   "on rejoin the tower drew: ${RESTORED:-nothing}"
 
-STILL=$(grep -oE "\[tower\] entered; [0-9]+/[0-9]+ sealed" "$OUT/m5_after_restart.log" | tail -1)
+STILL=$(grep -oE "\[tower(3d)?\] entered; [0-9]+/[0-9]+ sealed" "$OUT/m5_after_restart.log" | tail -1)
 echo "$STILL" | grep -q "1/5 sealed"
 check "the chain remembers which step is sealed" $? "${STILL:-no tower line}"
 

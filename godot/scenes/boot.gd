@@ -35,8 +35,9 @@ const HEARTBEAT_SECONDS := 2.0
 ## The beach is where the game is; the plain room is kept because M1's movement
 ## and camera evidence is measured against its geometry.
 const SCENES := {
-	"beach": "res://scenes/beach.tscn",
-	"tower": "res://scenes/tower.tscn",
+	# The old names, kept as aliases: the M0-M10 verifiers ask for them.
+	"beach": "res://scenes/island_3d.tscn",
+	"tower": "res://scenes/tower_3d.tscn",
 	"room": "res://scenes/world.tscn",
 	# Story-free, for tuning how it feels without spending Session 1 on it.
 	"feel": "res://scenes/feel_test.tscn",
@@ -50,7 +51,7 @@ const SCENES := {
 ## Sessions started by flags keep DEFAULT_SCENE, which the M0-M10 verifiers are
 ## written against, until those are ported and the 2D rooms retired.
 const TITLE_SCENE := "island3d"
-const DEFAULT_SCENE := "beach"
+const DEFAULT_SCENE := "island3d"
 
 @onready var _status_label: Label = %StatusLabel
 @onready var _slots_label: Label = %SlotsLabel

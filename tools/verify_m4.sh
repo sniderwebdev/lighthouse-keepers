@@ -36,6 +36,16 @@ launch() {
   echo $!
 }
 kill_all() { pkill -f "Godot --headless --path $REPO/godot" 2>/dev/null; sleep 2; }
+
+# Wait for the harness to say its route is over, not for a guessed number of
+# seconds (Testing law): the 3D stations are a door and a longer walk away.
+await_route() { # await_route <log name> [seconds]
+  for _ in $(seq 1 "${2:-70}"); do
+    grep -q "\[autowalk\] route .* complete" "$OUT/$1.log" 2>/dev/null && break
+    sleep 1
+  done
+  sleep 1
+}
 trap kill_all EXIT
 kill_all
 
@@ -109,7 +119,7 @@ launch m4_craft_b --slot=keeper_b --world=CFA$TAG >/dev/null
 await_world_live "$OUT/m4_craft_b.log"
 teach CFA$TAG
 launch m4_craft_a --slot=keeper_a --world=CFA$TAG $SEED --autowalk=craft_at_bench >/dev/null
-sleep 24
+await_route m4_craft_a
 kill_all
 
 CRAFTED=$(grep -oE "\[radial\] crafting [a-z_]+ at [a-z_]+" "$OUT/m4_craft_a.log" | tail -1)
@@ -151,7 +161,7 @@ await_world_live "$OUT/m4_short_primer.log"
 teach CFB$TAG
 launch m4_short --slot=keeper_a --world=CFB$TAG --debug-gather=driftwood_01,kelp_01 \
   --autowalk=craft_unaffordable >/dev/null
-sleep 24
+await_route m4_short
 kill_all
 
 REFUSED=$(grep -oE "\[radial\] released on unaffordable [a-z_]+; sending nothing" "$OUT/m4_short.log" | tail -1)
@@ -184,7 +194,7 @@ launch m4_stick_primer --slot=keeper_b --world=CFC$TAG >/dev/null
 await_world_live "$OUT/m4_stick_primer.log"
 teach CFC$TAG
 launch m4_stick --slot=keeper_a --world=CFC$TAG $SEED --autowalk=craft_at_bench >/dev/null
-sleep 24
+await_route m4_stick
 kill_all
 STICK=$(grep -oE "\[radial\] crafting patch_kit at workbench" "$OUT/m4_stick.log" | tail -1)
 
@@ -192,7 +202,7 @@ launch m4_dpad_primer --slot=keeper_b --world=CFD$TAG >/dev/null
 await_world_live "$OUT/m4_dpad_primer.log"
 teach CFD$TAG
 launch m4_dpad --slot=keeper_a --world=CFD$TAG $SEED --autowalk=craft_dpad >/dev/null
-sleep 24
+await_route m4_dpad
 kill_all
 DPAD=$(grep -oE "\[radial\] crafting patch_kit at workbench" "$OUT/m4_dpad.log" | tail -1)
 
@@ -227,7 +237,7 @@ check "the gated mock is present and was built from" $? "$MOCK"
 # beach: the kelp is at the water and the stove is up by the tower.
 KT=KTEA$TAG
 launch m4_kelp_tea --slot=keeper_a --world=$KT --autowalk=craft_kelp_tea >/dev/null
-sleep 30
+await_route m4_kelp_tea 90
 kill_all
 
 KT_WHEEL=$(grep -oE "\[radial\] opened at stove .* with \[[^]]*\]" "$OUT/m4_kelp_tea.log" | tail -1)

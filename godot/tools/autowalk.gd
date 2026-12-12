@@ -67,14 +67,14 @@ const ROUTES: Dictionary = {
 		[WAIT, 1.4],
 		[HOLD_DIR, "move_left", "move_right", 3.6],
 	],
-	"to_sandbar": [[GO, "sandbar_stand"], [WAIT, 8.0]],
+	"to_sandbar": [[GO, "isle_pier_head"], [GO, "isle_west"], [WAIT, 8.0]],
 	"gather_once": [[GO, "driftwood_01"], [TAP], [WAIT, 3.0]],
 	# The arrival (M9): the crates are the first thing in reach, so this route is
 	# the shortest one in the game on purpose.
 	"gather_crate": [[GO, "arrival_crate_01"], [TAP], [WAIT, 3.0]],
 	"gather_spam": [[GO, "driftwood_01"], [MASH, 2.5], [WAIT, 3.0]],
-	"craft_at_bench": [[GO, "workbench"], [AIM, "right"], [WAIT, 3.0]],
-	"craft_unaffordable": [[GO, "workbench"], [AIM, "up"], [WAIT, 3.0]],
+	"craft_at_bench": [[GO, "workbench"], [AIM, "right", 6.0, 1.5], [WAIT, 3.0]],
+	"craft_unaffordable": [[GO, "workbench"], [AIM, "up", 6.0, 1.5], [WAIT, 3.0]],
 	"craft_dpad": [[GO, "workbench"], [DPAD, "right"], [WAIT, 3.0]],
 	"wheel_pose": [[GO, "workbench"], [AIM, "right", 12.0]],
 	"wheel_pose_short": [[GO, "workbench"], [AIM, "up", 12.0]],
@@ -286,9 +286,12 @@ func _run_step(step: Array, delta: float) -> bool:
 				_hold_dir("", "move_" + String(step[1]))
 			return _step_time >= (float(step[2]) if step.size() > 2 else HOLD_TIME + 1.2)
 		DPAD:
+			# Hold still until the wheel is up, as AIM does: until then the
+			# d-pad is a direction to walk in, and it walks away from the bench.
 			_press("", true)
-			_send_dpad("move_" + String(step[1]))
-			return _step_time >= HOLD_TIME + 1.2
+			if _step_time >= 1.5:
+				_send_dpad("move_" + String(step[1]))
+			return _step_time >= HOLD_TIME + 2.7
 		MASH:
 			_press("", not Input.is_action_pressed("interact"))
 			return _step_time >= (float(step[1]) if step.size() > 1 else 2.5)
@@ -341,6 +344,21 @@ func _run_step(step: Array, delta: float) -> bool:
 func _walk_to(prefix: String, marker_id: String, patient: bool = false) -> bool:
 	var keeper := _keeper_for(prefix)
 	var marker := _marker(marker_id)
+	if keeper != null and marker == null and _world() is PlayableWorld3D:
+		# The 3D world keeps its stations behind doors. A route written as "go
+		# to the workbench" means it wherever the keeper is standing: find the
+		# door between here and there and go through it.
+		var door := _door_toward(marker_id)
+		if door != "":
+			_through_door(prefix, keeper, door)
+			_step_time = 0.0   # the walk's own clock starts on the far side
+			return false
+	if _door_clock.has(prefix):
+		# Through. Let go of the button the door was opened with, or the keeper
+		# arrives at the station already holding it.
+		_door_clock.erase(prefix)
+		_press(prefix, false)
+		return false
 	if keeper == null or marker == null:
 		if _step_time > 1.5:
 			push_warning("autowalk: no local keeper, or no marker '%s'" % marker_id)
@@ -404,6 +422,47 @@ func _world() -> Node:
 		if child is PlayableWorld or child is PlayableWorld3D:
 			return child
 	return null
+
+## Which room a marker that is not on the island lives in.
+const INDOORS := {
+	"milestone_board": "tower3d", "bed": "tower3d", "crank": "tower3d", "crank_b": "tower3d",
+	"hearth": "tower3d", "tower_mid": "tower3d", "tower_exit": "tower3d",
+	"stove": "cottage3d", "workbench": "cottage3d", "cottage_exit": "cottage3d",
+}
+const DOOR_IN := {"tower3d": "tower_door", "cottage3d": "cottage_door"}
+const DOOR_OUT := {"tower3d": "tower_exit", "cottage3d": "cottage_exit"}
+var _door_clock := {}
+
+## The marker of the door to use next, or "" when the marker should be here.
+func _door_toward(marker_id: String) -> String:
+	var want := String(INDOORS.get(marker_id, "island3d"))
+	var here := "island3d"
+	for room: String in DOOR_OUT:
+		if _marker(String(DOOR_OUT[room])) != null:
+			here = room
+	if here == want:
+		return ""
+	return String(DOOR_OUT[here]) if here != "island3d" else String(DOOR_IN[want])
+
+## Walk to a door and press interact at it: a short press, then a pause for
+## the room to change before pressing again.
+func _through_door(prefix: String, keeper: Node, door_id: String) -> void:
+	var door := _marker(door_id)
+	if door == null:
+		return
+	var to: Vector2 = door.plane_position() - keeper.plane_position()
+	if to.length() > float(door.arrive_radius()):
+		_door_clock[prefix] = 0.0
+		_press(prefix, false)
+		_steer(prefix, to)
+		return
+	if door.face != Vector2.ZERO and keeper.facing != _dir_index(door.face):
+		_hold_dir(prefix, _dir_action(door.face))
+		return
+	_release_dirs(prefix)
+	var t: float = float(_door_clock.get(prefix, 0.0)) + get_process_delta_time()
+	_door_clock[prefix] = t if t < 2.0 else 0.0
+	_press(prefix, t < TAP_TIME)
 
 func _marker(marker_id: String) -> Node:
 	var world := _world()

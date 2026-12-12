@@ -34,6 +34,16 @@ launch() {
   echo $!
 }
 kill_all() { pkill -f "Godot --headless --path $REPO/godot" 2>/dev/null; sleep 2; }
+
+# Wait for the harness to say its route is over, not for a guessed number of
+# seconds (Testing law): the 3D stations are a door and a longer walk away.
+await_route() { # await_route <log name> [seconds]
+  for _ in $(seq 1 "${2:-70}"); do
+    grep -q "\[autowalk\] route .* complete" "$OUT/$1.log" 2>/dev/null && break
+    sleep 1
+  done
+  sleep 1
+}
 trap kill_all EXIT
 kill_all
 
@@ -109,7 +119,7 @@ check "gather sounds when a node is actually taken (online)" $? \
 # wheel tick, a sound with no signal of its own.
 CCH=CCH$TAG
 launch m10_sfx_couch --slot=keeper_a --world=$CCH --couch-both --autowalk=craft_kelp_tea >/dev/null
-sleep 30
+await_route m10_sfx_couch 90
 kill_all
 CRAFT=$(grep -oE "\[audio\] sfx craft" "$OUT/m10_sfx_couch.log" | head -1)
 [ -n "$CRAFT" ]

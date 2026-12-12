@@ -163,9 +163,9 @@ SKY=$(python3 - "$OUT/m2_sky.log" <<'PY'
 import re, sys
 steps = []
 for line in open(sys.argv[1]):
-    m = re.search(r"\[beach\] ambient t=([0-9.]+) step=(\d+) rgb=([0-9.]+),([0-9.]+),([0-9.]+) v=([0-9.]+)", line)
+    m = re.search(r"\[sky\] ambient t=([0-9.]+) dusk=([0-9.]+) rgb=([0-9.]+),([0-9.]+),([0-9.]+) v=([0-9.]+)", line)
     if m:
-        steps.append((float(m.group(1)), int(m.group(2)), float(m.group(6))))
+        steps.append((float(m.group(1)), float(m.group(2)), float(m.group(6))))
 if not steps:
     print("0 0 0 0"); sys.exit()
 # Keep the last reading at each distinct tide we set, in the order we set them.
@@ -184,8 +184,11 @@ set -- $SKY
 STEPS=$1; LO_V=$2; HI_V=$3; MONO=$4
 
 awk "BEGIN{exit !($STEPS >= 5)}"
-check "the sky moves through distinct ramp steps, not a smooth blur" $? \
-  "$STEPS distinct dusk-ramp steps observed across LOW->HIGH"
+# v3 retired the stepped sky (a real sunset does not step). What this guarded
+# is that the sky MOVES with the tide: at least five different skies on the
+# way from LOW to HIGH. Reinterpreted 2026-12-11; flagged in STATUS.
+check "the sky moves with the tide: many distinct skies from LOW to HIGH" $? \
+  "$STEPS distinct skies observed across LOW->HIGH"
 
 awk "BEGIN{exit !($LO_V > $HI_V + 0.2)}"
 check "LOW is visibly brighter than HIGH" $? \
@@ -210,7 +213,7 @@ set_tide CATCH1 0.02 >/dev/null   # LOW: the sandbar is walkable
 # boot, the tide flipped before A was standing on the sandbar and the catch
 # never happened. Wait for the route to say it arrived.
 for _ in $(seq 1 40); do
-  grep -q "\[autowalk\] step 0 go done" "$OUT/m2_catch_a.log" 2>/dev/null && break
+  grep -q "\[autowalk\] step 1 go done" "$OUT/m2_catch_a.log" 2>/dev/null && break
   sleep 1
 done
 sleep 2                           # let the arrival settle into a pose
@@ -255,9 +258,9 @@ rem = [r for r in rows if r['slot'] == 'keeper_a' and r['is_local'] == '0']
 if not rem:
     print("0 0 0"); sys.exit()
 xs = [float(r['x']) for r in rem]
-# The sandbar spans x 200..470 and SafeReturn sits at x=940 in the yard.
-went_out = min(xs) < 470
-came_back = float(rem[-1]['x']) > 760
+# Metres now: the sandbar is west of x=16 and SafeReturn sits at x=37.5.
+went_out = min(xs) < 16
+came_back = 30 < float(rem[-1]['x']) < 45
 print(f"{1 if went_out else 0} {1 if came_back else 0} {min(xs):.0f} {float(rem[-1]['x']):.0f}")
 PY
 )
@@ -265,10 +268,10 @@ set -- $YARD
 WENT_OUT=$1; CAME_BACK=$2; MIN_X=$3; END_X=$4
 
 [ "$WENT_OUT" = "1" ]
-check "the observer saw keeper_a out on the sandbar" $? "mirrored x reached $MIN_X (sandbar is 200-470)"
+check "the observer saw keeper_a out on the sandbar" $? "mirrored x reached $MIN_X (sandbar is west of 16 m)"
 
 [ "$CAME_BACK" = "1" ]
-check "the observer saw keeper_a reappear in the yard" $? "mirrored x ended at $END_X (yard is 760-1120)"
+check "the observer saw keeper_a reappear in the yard" $? "mirrored x ended at $END_X (yard is 30-45 m)"
 
 [ "$RELEASED" = "caught={}" ]
 check "the slow walk is released by the server after 20s" $? "final caught state: $RELEASED"

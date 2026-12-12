@@ -209,6 +209,8 @@ func _process(_delta: float) -> void:
 	_apply()
 
 ## 1 at lowest water (golden dusk), 0 at highest (deep night).
+var _said_t := -1.0
+
 func _dusk() -> float:
 	var t := _clock.t if _clock != null else 0.0
 	return 2.0 * absf(fposmod(t, 1.0) - 0.5)
@@ -243,6 +245,15 @@ func _apply() -> void:
 	_env.ambient_light_color = sky.lerp(C_FLASH, clampf(flash * 0.5, 0.0, 1.0))
 	_env.ambient_light_energy = lerpf(AMBIENT_NIGHT, AMBIENT_DUSK, dusk) * lerpf(1.0, 1.12, cloud) + flash * 1.4
 	_env.background_color = C_SEA_DEEP.darkened(lerpf(0.55, 0.1, dusk))
+	# The sky is the only tide readout there is, so say it out loud in a
+	# headless run — each time the tide has moved enough to see.
+	var t_now := _clock.t if _clock != null else 0.0
+	if absf(t_now - _said_t) >= 0.01:
+		_said_t = t_now
+		print("%.3f [sky] ambient t=%.4f dusk=%.3f rgb=%.3f,%.3f,%.3f v=%.3f" % [
+			Time.get_unix_time_from_system(), t_now, dusk, sky.r, sky.g, sky.b,
+			_sun.light_energy + _env.ambient_light_energy,
+		])
 
 	var y := water_y()
 	_water.position.y = y

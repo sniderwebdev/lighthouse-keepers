@@ -113,7 +113,7 @@ grep -q "claimed slots keeper_a, keeper_b (couch (both pads))" "$OUT/both_now.lo
 check "--couch-both claims both slots at boot, no input needed" $? \
   "$(grep -m1 'claimed slots' "$OUT/both_now.log" || echo 'no claim line')"
 
-grep -q "world entered: beach (couch)" "$OUT/both_now.log"
+grep -q "world entered: island3d (couch)" "$OUT/both_now.log"
 check "--couch-both reports a full couch session" $? \
   "$(grep -m1 'world entered' "$OUT/both_now.log" || echo 'no world-entered line')"
 
