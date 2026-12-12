@@ -85,6 +85,13 @@ The author set a new direction (2026-12-10) and it is now law:
   no human playtest is logged. These binaries include M14–M16, the storm
   night and art pass 1. Pickups are now drawn at 1.4x (`PICKUP_SCALE`, a
   look value); M3 15/15 after it.
+- **Graphics audit, pass 3 — the keepers (2026-12-11, lead).** Larger
+  eyes, cheeks, a nose, coat buttons (a separate un-inked `face` mesh under
+  `body`, so the ink stays on the silhouette), mittens with thumb and cuff,
+  keeper A's red scarf. Judged from one in-engine close crop. After it:
+  check_art 6/6, M12 15, M14 16, M15-act1 26, storm 25 — 0 failures
+  `[VERIFIED 2026-12-11]`; nothing else re-run. Not done: walk is still
+  swinging limbs; A's hat brim shades the face from this camera.
 - **Gameplay audit, the beach (2026-12-11, lead).** Three fixes from
   walking the gathering loop by harness: (1) `KeeperCamera3D.FAR_SIZE`
   21 -> 27 so a sandbar run keeps both keepers in frame — **a feel value
