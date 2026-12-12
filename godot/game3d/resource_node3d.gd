@@ -22,11 +22,17 @@ const LOOKS := {
 ## fish were in). Everything else goes.
 const STAYS := "pool"
 
+const PICKUP_SCALE := 1.4
+
 var _art: Node3D
 
 func _ready() -> void:
 	super()
 	_art = add_model(look if look != "" else String(LOOKS.get(item_id, "crate")))
+	# Things to pick up are drawn a little over life size: at the camera's
+	# distance a true-scale shard of glass is three pixels of nothing.
+	if _art != null and look == "":
+		_art.scale = Vector3.ONE * PICKUP_SCALE
 	EventBus.node_changed.connect(_on_node_changed)
 	_refresh()
 

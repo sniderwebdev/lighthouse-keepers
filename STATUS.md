@@ -80,6 +80,11 @@ The author set a new direction (2026-12-10) and it is now law:
   screen announces the storm except the lamp guttering and the prompts (a
   banner would be new UI and needs a mock); the bell rope does nothing yet.
   M8 NOT run; binaries predate M14–M16.
+- **Binaries rebuilt (2026-12-11) and M8 re-run against them: 15/16**
+  `[VERIFIED 2026-12-11]`. The one failure is the gate that is meant to fail:
+  no human playtest is logged. These binaries include M14–M16, the storm
+  night and art pass 1. Pickups are now drawn at 1.4x (`PICKUP_SCALE`, a
+  look value); M3 15/15 after it.
 - **Graphics audit, pass 1 (2026-12-11, lead).** Six locations captured in
   engine and ranked by eye: the beach was worst, then the pickups, then the
   interiors' empty surround; the keepers read at play distance. Done: the
