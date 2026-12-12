@@ -231,6 +231,7 @@ control. Gameplay framing puts a keeper at roughly 6–7% of screen height.
 | Keeper reds | #c0473b, #c14a3d (scarf, stripes, mittens) |
 | Structure neutrals | #ece2d0 (tower white), #3a3340, #453c4a |
 | Rock/ground | #1f1b29, #322c3d, #3a3347, highlights #4d4560, #565070 |
+| Dry sand | #857a7c (shade), #ad9f97 — sand above the tide line only (author, 2026-12-11) |
 | Life greens | #2f4a38, #3d5f4c |
 | Creature corals | #d2603f, #cf6f57, #e88a6a |
 

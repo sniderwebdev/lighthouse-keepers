@@ -518,7 +518,7 @@ def island():
             # stretch of sand is one colour. All from the ground ramp.
             ripple = math.sin(true_u * (2.6 if band == ROCK2 else 1.7) + 0.9 * math.sin(cx * 0.31) + 0.7 * math.sin(cz * 0.27))
             if band == dry_pale:
-                if ripple > 0.62 or random.random() < 0.10:
+                if ripple > 0.80 or random.random() < 0.04:
                     band = dry_shade
             elif band == ROCK2:
                 if ripple > 0.55:

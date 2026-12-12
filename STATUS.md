@@ -85,6 +85,14 @@ The author set a new direction (2026-12-10) and it is now law:
   no human playtest is logged. These binaries include M14–M16, the storm
   night and art pass 1. Pickups are now drawn at 1.4x (`PICKUP_SCALE`, a
   look value); M3 15/15 after it.
+- **Sand colour decided by the author (2026-12-11): warm taupe**, #857a7c
+  shade / #ad9f97 pale, over the lead's pick (cool mauve). Added to the
+  locked palette as a "dry sand" ramp (DESIGN §6, `lk.SAND_DRY`,
+  `check_art.py`), sand above the tide line only; mottle thinned. Island
+  rebuilt. After it: check_art 6/6, M13 17, M14 16, M15 21, M15-act1 26,
+  M16 38, storm 25, Act 1 playthrough 15 — 0 failures `[VERIFIED 2026-12-11]`.
+  2D suites, M12 and M8 not re-run; **binaries predate the new sand.** The
+  "sand colour is with the author" note below is superseded.
 - **Graphics audit, pass 2 (2026-12-11, lead).** Interiors no longer sit on
   a flat card: unlit dark ground under each room fades from #33265a to the
   background within a few metres (`Interior3D._build_surround`; not a light).

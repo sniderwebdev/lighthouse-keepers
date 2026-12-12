@@ -28,11 +28,14 @@ RED, RED2 = "#c0473b", "#c14a3d"
 CREAM, DARK, DARK2 = "#ece2d0", "#3a3340", "#453c4a"
 INK, ROCK1, ROCK2, ROCK3, SAND = "#1f1b29", "#322c3d", "#3a3347", "#4d4560", "#565070"
 GRASS1, GRASS2 = "#2f4a38", "#3d5f4c"
+#: Dry sand, shade then pale. The author's choice, 2026-12-11: the one
+#: warm-leaning ground colour, for sand above the tide line and nothing else.
+SAND_DRY = ("#857a7c", "#ad9f97")
 CORAL1, CORAL3, CORAL2 = "#d2603f", "#cf6f57", "#e88a6a"
 SKIN = SKY[8]
 
 RAMP = set(SKY + [SEA1, SEA2, SEA3, SEA4, WARM1, YEL, WARM, CORE, RED, RED2, CREAM, DARK, DARK2,
-                  INK, ROCK1, ROCK2, ROCK3, SAND, GRASS1, GRASS2, CORAL1, CORAL3, CORAL2,
+                  INK, ROCK1, ROCK2, ROCK3, SAND, SAND_DRY[0], SAND_DRY[1], GRASS1, GRASS2, CORAL1, CORAL3, CORAL2,
                   "#f2b285", "#d8ecdf"])
 
 #: How far the ink hull stands off a character, in metres.

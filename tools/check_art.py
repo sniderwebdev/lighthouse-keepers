@@ -30,6 +30,7 @@ RAMPS = {
     "keeper reds": ["#c0473b", "#c14a3d"],
     "structure neutrals": ["#ece2d0", "#3a3340", "#453c4a"],
     "rock/ground": ["#1f1b29", "#322c3d", "#3a3347", "#4d4560", "#565070"],
+    "dry sand": ["#857a7c", "#ad9f97"],
     "life greens": ["#2f4a38", "#3d5f4c"],
     "creature corals": ["#d2603f", "#cf6f57", "#e88a6a"],
 }
