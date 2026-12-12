@@ -73,8 +73,13 @@ var _wet_applied := -1.0
 var _next_strike := 0.0
 var _strike_age := -1.0
 var _rng := RandomNumberGenerator.new()
+var _grass: Array = []             ## [shader material, base albedo]
+var _grass_clock := 0.0
 
 func _ready() -> void:
+	# Things the wind moves (a keeper's scarf, the lamp's beam in the mist) find
+	# the weather here. They only read it.
+	add_to_group("weather_rig")
 	_rng.seed = 20261211
 	kind = String(WorldState.weather.get("kind", "clear"))
 	_snap()
@@ -97,6 +102,7 @@ func bind(world: PlayableWorld3D, sky: TideSky) -> void:
 	if _world != null:
 		_find_rocks()
 		_find_wettable()
+		_find_grass()
 	_bound = true
 
 func _on_weather_changed(next: String) -> void:
@@ -141,6 +147,7 @@ func _process(delta: float) -> void:
 	_drive_spray()
 	_drive_fog(focus)
 	_drive_wet_line(focus)
+	_drive_grass(delta)
 	if absf(wet - _wet_applied) > 0.02:
 		_apply_wet(wet)
 
@@ -509,8 +516,37 @@ func _find_wettable() -> void:
 			if not known:
 				_wet_mats.append([mat, mat.albedo_color, mat.roughness, mat.metallic_specular])
 
+## The island's grass gets the wind shader, one material per palette colour it
+## was modelled in.
+func _find_grass() -> void:
+	var mi := _world.find_child("grass", true, false) as MeshInstance3D
+	if mi == null or mi.mesh == null:
+		return
+	for s in mi.mesh.get_surface_count():
+		var base := mi.mesh.surface_get_material(s) as StandardMaterial3D
+		if base == null:
+			continue
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://game3d/grass.gdshader")
+		mat.set_shader_parameter("albedo", base.albedo_color)
+		mi.set_surface_override_material(s, mat)
+		_grass.append([mat, base.albedo_color])
+	print("%.3f [weather] grass: %d materials take the wind" % [Time.get_unix_time_from_system(), _grass.size()])
+
+func _drive_grass(delta: float) -> void:
+	# The clock runs faster in a wind, so a rising gale quickens the grass
+	# without it jumping.
+	_grass_clock += delta * lerpf(1.4, 5.0, wind)
+	for entry: Array in _grass:
+		var mat: ShaderMaterial = entry[0]
+		mat.set_shader_parameter("wind", wind)
+		mat.set_shader_parameter("wind_dir", wind_dir)
+		mat.set_shader_parameter("clock", _grass_clock)
+
 func _apply_wet(amount: float) -> void:
 	_wet_applied = amount
+	for entry: Array in _grass:
+		(entry[0] as ShaderMaterial).set_shader_parameter("albedo", (entry[1] as Color).darkened(0.3 * amount))
 	for entry: Array in _wet_mats:
 		var mat: StandardMaterial3D = entry[0]
 		var base: Color = entry[1]

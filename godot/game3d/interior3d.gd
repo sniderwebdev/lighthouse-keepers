@@ -17,12 +17,16 @@ const C_FILL := Color("#82558a")
 ## How much of the room the camera shows, top to bottom, in metres.
 @export var frame_size := 10.5
 
+var _rain_panes: Array[ShaderMaterial] = []
+var _pane_rain := 0.0
+
 func _ready() -> void:
 	super()
 	_camera.near_size = frame_size
 	_camera.far_size = frame_size
 	_build_light()
 	_build_surround()
+	_build_rain_panes()
 	EventBus.flag_changed.connect(func(_f: String, _v: bool) -> void: _budget_lights.call_deferred())
 	EventBus.ambient_changed.emit(DuskRamp.ambient_for(_clock.t))
 	_budget_lights.call_deferred()
@@ -88,6 +92,41 @@ func _build_surround() -> void:
 	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	ground.position = Vector3(room_size.x * 0.5, -0.08, room_size.y * 0.5)
 	add_child(ground)
+
+## Rain on the glass. A `RainPane*` marker in the room's scene says where a
+## window is and (by its scale) how big; the weather is the server's and this
+## only draws it. Not a light.
+func _build_rain_panes() -> void:
+	for node in find_children("RainPane*", "Marker3D", true, false):
+		var quad := MeshInstance3D.new()
+		quad.name = "Rain"
+		quad.mesh = QuadMesh.new()
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://game3d/rain_pane.gdshader")
+		quad.material_override = mat
+		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(quad)
+		_rain_panes.append(mat)
+	if _rain_panes.is_empty():
+		return
+	EventBus.weather_changed.connect(_on_weather_for_panes)
+	_set_pane_rain(_pane_rain_for(String(WorldState.weather.get("kind", "clear"))))
+
+func _pane_rain_for(kind: String) -> float:
+	return float({"rain": 0.75, "gale": 1.0}.get(kind, 0.0))
+
+func _on_weather_for_panes(kind: String) -> void:
+	var tween := create_tween()
+	tween.tween_method(_set_pane_rain, _pane_rain, _pane_rain_for(kind), 6.0)
+
+func _set_pane_rain(amount: float) -> void:
+	_pane_rain = amount
+	for mat in _rain_panes:
+		mat.set_shader_parameter("amount", amount)
+	if is_equal_approx(amount, _pane_rain_for(String(WorldState.weather.get("kind", "clear")))):
+		print("%.3f [%s] rain on the glass: %.2f on %d panes" % [
+			Time.get_unix_time_from_system(), room_id, amount, _rain_panes.size(),
+		])
 
 ## The room's own fires first; then keeper A's lantern, then keeper B's, while
 ## there is room among the three.

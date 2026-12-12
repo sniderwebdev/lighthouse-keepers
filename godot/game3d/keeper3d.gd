@@ -73,6 +73,11 @@ var _leg_r: Node3D
 var _arm_l: Node3D
 var _arm_r: Node3D
 var _body_rest := Vector3.ZERO
+## The scarf's tail, hinged at the neck. The wind takes it; nothing else does.
+var _scarf: MeshInstance3D
+var _scarf_rest := Basis.IDENTITY
+var _scarf_dir := Vector3.DOWN
+var _gust := 0.0
 var _lantern: OmniLight3D
 var _second_lantern: Node3D
 var _darkness := 0.0
@@ -137,6 +142,11 @@ func _build() -> void:
 	_arm_r = _model.find_child("arm_r", true, false)
 	if _body != null:
 		_body_rest = _body.position
+	_scarf = _model.find_child("scarf", true, false) as MeshInstance3D
+	if _scarf != null:
+		_scarf_rest = _scarf.basis.orthonormalized()
+		var hang := _scarf.get_aabb().get_center()
+		_scarf_dir = hang.normalized() if hang.length() > 0.01 else Vector3.DOWN
 	# The ink hull is a line, not a thing: it must not cast a second, fatter
 	# shadow under the keeper.
 	for node in _model.find_children("*_ink", "MeshInstance3D", true, false):
@@ -354,7 +364,28 @@ func _set_pose(pos: Vector2, p_facing: int) -> void:
 
 # --- how it moves ---
 
+## The scarf swings from where it hangs toward where the wind is going, and
+## flutters. Indoors there is no weather and it hangs still. Presentation only.
+func _blow(delta: float) -> void:
+	if _scarf == null:
+		return
+	var rig := get_tree().get_first_node_in_group("weather_rig") as WeatherRig
+	var want := _scarf_rest
+	if rig != null:
+		var w := rig.wind
+		_gust += delta * lerpf(5.0, 14.0, w)
+		var parent := _scarf.get_parent() as Node3D
+		var to := (parent.global_transform.basis.orthonormalized().inverse() * Vector3(rig.wind_dir.x, 0.0, rig.wind_dir.y)).normalized()
+		var axis := _scarf_dir.cross(to)
+		var cross := axis.length()
+		var swing := w * 0.95 * cross + w * 0.32 * sin(_gust) * sin(_gust * 0.37 + 1.3)
+		if cross < 0.05:
+			axis = Vector3.RIGHT
+		want = Basis(axis.normalized(), swing) * _scarf_rest
+	_scarf.basis = _scarf.basis.orthonormalized().slerp(want, clampf(delta * 8.0, 0.0, 1.0))
+
 func _animate(delta: float) -> void:
+	_blow(delta)
 	# Turn toward the facing rather than snapping to it. Facing itself stays
 	# eight-way — that is what the interactor and the wire use.
 	var dir := facing_vector()

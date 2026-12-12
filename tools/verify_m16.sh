@@ -219,6 +219,24 @@ LIGHTS=$(grep -oE "\[island\] warm lights: [0-9]+ \([^)]*\)" "$(L v_draw)" | tai
 N=$(echo "$LIGHTS" | grep -oE "lights: [0-9]+" | grep -oE "[0-9]+")
 [ -n "$N" ] && [ "$N" -le 3 ]
 check "the weather added no light: still three warm lights at most" $? "${LIGHTS:-no light report}"
+grep -qE "\[weather\] grass: [1-9][0-9]* materials take the wind" "$(L v_draw)"
+check "the island's grass takes the wind" $? "$(grep -oE '\[weather\] grass:.*' "$(L v_draw)" | tail -1)"
+stop_all
+
+echo
+echo "=============================================================="
+echo "AC8 — polish: rain runs down the cottage window, and only when it rains"
+echo "=============================================================="
+W=$(world WP)
+launch v_pane --couch-both --world=$W --scene=island3d "--autowalk=steps:go:cottage_door;tap;wait:40"
+wait_log "$(L v_pane)" "\[cottage3d\] rain on the glass: 0\.00 on 1 panes" 60
+check "in fair weather the glass is dry" $? "$(grep -oE '\[cottage3d\] rain on the glass.*' "$(L v_pane)" | tail -1)"
+set_weather $W gale
+wait_log "$(L v_pane)" "\[cottage3d\] rain on the glass: 1\.00 on 1 panes" 40
+check "a gale puts rain on it, eased in" $? "$(grep -oE '\[cottage3d\] rain on the glass.*' "$(L v_pane)" | tail -1)"
+PL=$(grep -oE "\[cottage3d\] warm lights: [0-9]+" "$(L v_pane)" | tail -1 | grep -oE "[0-9]+$")
+[ -n "$PL" ] && [ "$PL" -le 3 ]
+check "the rain on the glass is not a light" $? "cottage warm lights: ${PL:-none reported}"
 stop_all
 
 echo

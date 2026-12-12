@@ -232,6 +232,17 @@ The author set a new direction (2026-12-10) and it is now law:
     route. *M5, drop-in*: log names. No guard was deleted.
 - **A harness bug found by the port:** after walking through a door it kept
   interact held and arrived at stations already pressing it. Fixed.
+- **M16 slice 3 — weather polish, part done (2026-12-12).** Grass bends with
+  the wind; scarf tails stream downwind; rain runs down the cottage window
+  from indoors; the lit lamp's beam shows in mist and rain. All four read the
+  weather and write nothing; none is a light. `[VERIFIED 2026-12-12]`: art
+  check 6/6; M16 42/42 (4 new checks: grass takes the wind; the glass is dry
+  when fair, wet in a gale, and is not a light); M9 19, M12 15, M13 17, M14 16,
+  M15-act1 26, storm 25. The other suites and M8 were NOT re-run, and the
+  binaries in `build/` predate this. Judged by the lead from
+  `.m16-evidence/q_*.png`: grass and keeper B's scarf visibly differ between
+  calm and gale; keeper A's scarf tail hangs in front and could not be judged
+  at gameplay distance. Owed: tower window pane, coats, cloud shadow.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 

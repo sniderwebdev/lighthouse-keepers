@@ -584,11 +584,16 @@ both screens see one storm; no client writes, opcode in sync, no new lights.
 **Not proven:** that it is fun, or the right difficulty. A harness that never
 fumbles keeps the flame above 0.8; what two people do is a playtest.
 
-### Slice 3 — owed polish
+### Slice 3 — polish (PART DONE 2026-12-12)
 
-Wind in the grass and the keepers' coats; rain on the tower's windows from
-inside; a beam you can see in the mist; cloud shadow crossing the island at
-dusk; snow or hail if the author wants more kinds.
+Done: wind in the grass (`grass` is its own mesh, bent by `grass.gdshader`);
+the keepers' scarf tails hinge and stream downwind; rain runs down the cottage
+window from inside (`RainPane` marker + `rain_pane.gdshader`); the lamp's beam
+shows in mist and rain as a cone riding the spot light (a mesh, not a light).
+`verify_m16.sh` AC5 (grass) and AC8 (window).
+Owed: the tower's window has a frame and no pane, so no rain on it; coats do
+not move, only scarves; cloud shadow crossing the island at dusk; snow or hail
+if the author wants more kinds.
 
 ## Act 2 pre-decisions (locked now, implemented later)
 

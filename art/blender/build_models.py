@@ -55,12 +55,12 @@ def keeper(kind):
         body.append(ball(0.265, (0, 0.06, 1.18), mat(YEL), sub=2, scale=(1, 1, 0.78)))
         # The red scarf (DESIGN section 6: keeper reds), with a tail to the wind.
         body.append(torus(0.2, 0.07, (0, 0, 0.84), mat(RED)))
-        body.append(box((0.12, 0.05, 0.36), (-0.17, -0.2, 0.7), mat(RED), rot=(R(12), 0, R(10))))
+        scarf = (box((0.12, 0.05, 0.36), (-0.17, -0.2, 0.7), mat(RED), rot=(R(12), 0, R(10))), (-0.17, -0.2, 0.86))
     else:
         body.append(ball(0.265, (0, 0.045, 1.07), mat(DARK), sub=2))
         body.append(ball(0.13, (0, 0.2, 1.27), mat(DARK), sub=2))
         body.append(torus(0.2, 0.075, (0, 0, 0.84), mat(CREAM)))
-        body.append(box((0.13, 0.42, 0.05), (0.2, 0.26, 0.82), mat(CREAM), rot=(R(-12), 0, R(-25))))
+        scarf = (box((0.13, 0.42, 0.05), (0.2, 0.26, 0.82), mat(CREAM), rot=(R(-12), 0, R(-25))), (0.12, 0.07, 0.85))
     groups = [lk.join("body", body, (0, 0, HIP_Z), root)]
 
     for name, dx in (("leg_l", -0.11), ("leg_r", 0.11)):
@@ -93,6 +93,10 @@ def keeper(kind):
         lk.ink(g)
     lk.bpy.context.view_layer.update()
     lk.join("face", face, (0, 0, HIP_Z), groups[0])
+    # The scarf's tail is its own part, hinged at the neck, so the wind can
+    # take it (keeper3d.gd). It rides the body.
+    tail = lk.join("scarf", [scarf[0]], scarf[1], groups[0])
+    lk.ink(tail)
     if kind == "b":
         # Elio's second lantern, at her belt. Its own object: the game shows it
         # only once the sea chest has been carried home (CONTENT.md).
@@ -621,16 +625,30 @@ def island():
     scatter(230, 21.5, 22.7, wrack)
     scatter(110, 10.6, 11.5, wrack)
 
-    # marram grass where the sand gives way to turf
+    # marram grass where the sand gives way to turf. Grass is its own object
+    # (`grass`) and every blade carries where along itself each vertex is, so
+    # the game can bend it in the wind without a rig (weather_rig.gd).
+    grass = []
+
+    def sway(o):
+        me = o.data
+        zs = [v.co.z for v in me.vertices]
+        lo, hi = min(zs), max(zs)
+        uv = me.uv_layers.active or me.uv_layers.new(name="UVMap")
+        phase = random.random()
+        for loop in me.loops:
+            uv.data[loop.index].uv = (phase, (me.vertices[loop.vertex_index].co.z - lo) / max(hi - lo, 1e-6))
+        return o
+
     def marram(x, z):
         for k in range(random.randint(3, 5)):
-            decor.append(cone(0.06, 0.0, random.uniform(0.45, 0.85),
+            grass.append(sway(cone(0.06, 0.0, random.uniform(0.45, 0.85),
                               at(x + random.uniform(-0.2, 0.2), z + random.uniform(-0.2, 0.2), 0.3),
                               mat(random.choice([GRASS1, GRASS2])), verts=4,
-                              rot=(random.uniform(-0.25, 0.25), random.uniform(-0.25, 0.25), 0)))
+                              rot=(random.uniform(-0.25, 0.25), random.uniform(-0.25, 0.25), 0))))
     scatter(120, 20.6, 24.0, marram)
-    scatter(420, 23.3, 60.0, lambda x, z: decor.append(
-        cone(0.09, 0.0, random.uniform(0.25, 0.55), at(x, z, 0.16), mat(GRASS2), verts=5)))
+    scatter(420, 23.3, 60.0, lambda x, z: grass.append(sway(
+        cone(0.09, 0.0, random.uniform(0.25, 0.55), at(x, z, 0.16), mat(GRASS2), verts=5))))
 
     def pool(x, z):
         r = random.uniform(0.6, 1.1)
@@ -669,6 +687,7 @@ def island():
     for x, z, r in [(2.0, 8.0, 1.3), (1.0, 22.0, 0.9), (12.0, 39.5, 1.1), (50.0, 40.5, 1.5), (58.0, 38.5, 0.8), (3.5, 33.0, 1.6)]:
         decor.append(rock(r, (x, -z, -0.1), mat(ROCK1)))
     lk.join("decor", decor)
+    lk.join("grass", grass)
     lk.export("island")
 
     step = 0.5
