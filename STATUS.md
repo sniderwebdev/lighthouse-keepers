@@ -85,6 +85,16 @@ The author set a new direction (2026-12-10) and it is now law:
   no human playtest is logged. These binaries include M14–M16, the storm
   night and art pass 1. Pickups are now drawn at 1.4x (`PICKUP_SCALE`, a
   look value); M3 15/15 after it.
+- **Gameplay audit, first minute (2026-12-11, lead).** Walked arrival →
+  crab → tower → board on a fresh world by harness and judged it from four
+  captures (`.m16-evidence/np_sheet.png`, not in the repo). Fixed: the
+  dialogue box's portrait slot was an empty square; it now shows the
+  speaker's own model (`NpcDef.portrait_model`, a viewport with its own
+  world and no Light3D). M6 24/24 and M15-act1 26/26 after it
+  `[VERIFIED 2026-12-11]`; nothing else re-run. Open, not fixed: nothing but
+  the crab's first lines points a new player at the tower door; the board
+  is a small panel on the tower wall; the board's "ask keeper b" line is
+  unexplained; the camera can leave one keeper off screen when they split.
 - **Sand colour decided by the author (2026-12-11): warm taupe**, #857a7c
   shade / #ad9f97 pale, over the lead's pick (cool mauve). Added to the
   locked palette as a "dry sand" ramp (DESIGN §6, `lk.SAND_DRY`,

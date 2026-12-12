@@ -17,6 +17,8 @@ class_name NpcDef
 @export var id: String
 @export var display_name: String
 
+## The model shown in the dialogue box's portrait slot. Empty: the slot stays blank.
+@export_file("*.glb") var portrait_model: String = ""
 ## Stage 0: the first time you talk to them at all.
 @export var first_meeting: PackedStringArray
 ## What they ask for, per stage. Index matches the server's stage index.

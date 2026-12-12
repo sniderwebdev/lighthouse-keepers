@@ -30,6 +30,56 @@ func is_open() -> bool:
 
 func _ready() -> void:
 	visible = false
+	_build_portrait()
+
+# --- portrait ---------------------------------------------------------------
+# The speaker's own model, seen close, in the slot the box has always had for
+# it. A viewport with a world of its own: flat ambient light and no Light3D, so
+# it reads as a flat UI picture and adds nothing to any scene's lights.
+var _portrait_view: SubViewport
+var _portrait_model: Node3D
+var _portrait_path := ""
+
+func _build_portrait() -> void:
+	var slot: Control = $Portrait
+	var holder := SubViewportContainer.new()
+	holder.stretch = true
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.offset_top = 2.0   # below the slot's top edge line
+	slot.add_child(holder)
+	_portrait_view = SubViewport.new()
+	_portrait_view.own_world_3d = true
+	_portrait_view.transparent_bg = true
+	_portrait_view.msaa_3d = Viewport.MSAA_4X
+	_portrait_view.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+	holder.add_child(_portrait_view)
+	var env := Environment.new()
+	env.background_mode = Environment.BG_CLEAR_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color.WHITE
+	env.ambient_light_energy = 1.0
+	var we := WorldEnvironment.new()
+	we.environment = env
+	_portrait_view.add_child(we)
+	var cam := Camera3D.new()
+	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
+	cam.size = 1.25
+	_portrait_view.add_child(cam)
+	cam.position = Vector3(1.2, 1.5, 2.4)
+	cam.look_at(Vector3(0.0, 0.38, 0.0))
+
+func _show_portrait(path: String) -> void:
+	if path == _portrait_path:
+		return
+	_portrait_path = path
+	if _portrait_model != null:
+		_portrait_model.queue_free()
+		_portrait_model = null
+	if path == "" or not ResourceLoader.exists(path):
+		return
+	_portrait_model = (load(path) as PackedScene).instantiate() as Node3D
+	_portrait_view.add_child(_portrait_model)
 
 func open(npc_id: String, slot: String, input_prefix: String) -> void:
 	_npc_id = npc_id
@@ -86,6 +136,7 @@ func _on_stage_changed(npc_id: String, _stage: int) -> void:
 func _refresh() -> void:
 	var def := StoryRegistry.npc(_npc_id)
 	_name_label.text = def.display_name.to_upper() if def != null else _npc_id.to_upper()
+	_show_portrait(def.portrait_model if def != null else "")
 	_lines = StoryRegistry.npc_lines(_npc_id)
 	_index = clampi(_index, 0, maxi(0, _lines.size() - 1))
 	_refresh_text()

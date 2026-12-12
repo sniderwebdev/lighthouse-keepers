@@ -6,6 +6,7 @@
 script = ExtResource("1_def")
 id = "hermit_crab"
 display_name = "Hermit Crab"
+portrait_model = "res://assets/models/crab.glb"
 first_meeting = PackedStringArray("New keepers.", "The tower leaks. The stairs are down. The lamp is dark.", "You'll want to be stubborn. The last one was.")
 stage_asks = [PackedStringArray("You lit the fire. The smoke is crooked. It'll do.", "Bring me a smooth stone from the pools. Low tide.", "Why is my business."), PackedStringArray("The stairs hold. I heard you both on them. The tower likes the sound.", "It forgot what two sets of feet sound like.", "Bring me a fish. Small one. The pools owe me.")]
 stage_deliveries = [PackedStringArray("Hm. Round enough.", "Elio patched the hull cracks with kelp and shavings. I watched him ruin four batches before it took. You'll ruin fewer. There are two of you to argue about it."), PackedStringArray("Keep it. I don't eat them anymore. I wanted to see if you'd bring it.", "Elio made chowder when the nights got long. One bowl. He'd talk to the steam.", "The night he rowed out, I was on the rocks.", "There were two lights on the water. His, going.", "And the other one. Holding still. Like it was waiting.", "…Make the chowder. Two bowls. That's the whole recipe, really.")]
