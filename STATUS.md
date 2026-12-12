@@ -267,6 +267,32 @@ The author set a new direction (2026-12-10) and it is now law:
   playtest gate. Suites not named here were last run 2026-12-11 or earlier
   today and not after this change. Open, and content not art: every gathering
   spot is west of the pier or in the yard; the east beach has none.
+- **A GPU hang was introduced on 2026-12-12 and fixed the same day.** The
+  morning's grass shader (commit `0b58249`, pushed) lost the GPU
+  intermittently. Bisected by 45-second windowed soaks: shader on 2/12; on
+  with no grass shadows 1/14; a custom shader with no vertex function 2/14;
+  shader off 0/14 and 0/16. So: any custom opaque shader on the grass, 5 of
+  40, against 0 of 30 without. Why Metal objects is NOT known. Fix: no shader —
+  the island exports one `blade` and 899 positions (`island.json`), and
+  `WeatherRig` plants a `MultiMesh` and leans each blade from code. Soak with
+  the fix: **0 of 30** (a third in a gale). The rule is in CLAUDE.md. Commits
+  `0b58249`..`12f2873` and the binaries built from them carry the hang.
+- **The east beach has things to gather (author: "add gathering spots to the
+  east beach", 2026-12-12).** Four nodes, server table and scene together:
+  `driftwood_05` and `kelp_03` (mid beach, 1 each, every cycle),
+  `fish_stub_02` (a second pool, LOW only, 1, every cycle), `brass_scrap_02`
+  (far end, LOW only, 1, every THIRD cycle). Lead's numbers; the brass is slow
+  on purpose so the lens does not get cheap — it still shortens the solo road
+  to the lens, which is a pacing change the author should know about. A
+  harness keeper gathered all four at LOW. 17 gathering spots now.
+  `[VERIFIED 2026-12-12]` after both changes, binaries rebuilt first: art
+  check 6/6; M16 43, M13 17, M15-act1 26 (now counts 17 spots), M3 15, M14 16,
+  act1_3d 15, storm 25, M12 15; M8 15/16 against the new binaries (the one
+  failure is the human-playtest gate). M0–M2, M4–M7, M9, M10, drop-in and M15
+  slice 1 were NOT re-run after these changes. No macOS crash report for Godot
+  after 13:13 on 2026-12-12 (each GPU loss leaves one in
+  `~/Library/Logs/DiagnosticReports`; the author saw them as "quit
+  unexpectedly" dialogs).
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 

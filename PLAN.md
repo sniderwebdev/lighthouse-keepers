@@ -586,7 +586,9 @@ fumbles keeps the flame above 0.8; what two people do is a playtest.
 
 ### Slice 3 — polish (PART DONE 2026-12-12)
 
-Done: wind in the grass (`grass` is its own mesh, bent by `grass.gdshader`);
+Done: wind in the grass (the island carries one `blade` and a list of where
+blades stand; `weather_rig.gd` plants them as a `MultiMesh` and leans each
+from code — no shader, see CLAUDE.md);
 the keepers' scarf tails hinge and stream downwind; rain runs down the cottage
 window from inside (`RainPane` marker + `rain_pane.gdshader`); the lamp's beam
 shows in mist and rain as a cone riding the spot light (a mesh, not a light).

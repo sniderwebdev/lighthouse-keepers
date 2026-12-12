@@ -17,6 +17,11 @@ class_name PlayableWorld3D
 ## For a room with no terrain file (an interior, whose floor is flat).
 @export var room_size := Vector2.ZERO
 
+## Where the terrain script stood grass, and in which palette colours. The
+## weather plants and leans it (weather_rig.gd).
+var blades: Array = []
+var blade_colors: Array = []
+
 ## The scene the keepers just walked out of, set by the session when a swap
 ## came through a door. A world with a marker named `From_<that scene>` puts
 ## them there — just outside the door they used — and not back at its spawn.
@@ -109,6 +114,8 @@ func _load_terrain() -> void:
 	zone_lines = data.get("zones", {})
 	places = data.get("places", {})
 	_decks = data.get("decks", [])
+	blades = data.get("blades", [])
+	blade_colors = data.get("blade_colors", [])
 	var grid: Dictionary = data.get("grid", {})
 	if not grid.is_empty():
 		_grid_step = float(grid["step"])

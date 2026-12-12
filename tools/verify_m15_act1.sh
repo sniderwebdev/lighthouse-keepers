@@ -91,8 +91,8 @@ echo "AC1 — everything the 2D shore had is on the island"
 echo "=============================================================="
 run v_gather gather_once "route 'gather_once' complete" 40
 NODES=$(grep -oE "\[node\] [a-z_0-9]+ visible=true" "$(L v_gather)" | sort -u | wc -l | tr -d ' ')
-[ "$NODES" = "13" ]
-check "all 13 gathering spots are on the sand" $? "$NODES of 13"
+[ "$NODES" = "17" ]
+check "all 17 gathering spots are on the sand" $? "$NODES of 17"
 BOTTLES=$(grep -oE "\[bottle\] bottle_0[123]" "$(L v_gather)" | sort -u | wc -l | tr -d ' ')
 [ "$BOTTLES" = "3" ]
 check "all three of Elio's bottles have a place" $? "$BOTTLES of 3"

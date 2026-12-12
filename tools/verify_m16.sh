@@ -219,7 +219,7 @@ LIGHTS=$(grep -oE "\[island\] warm lights: [0-9]+ \([^)]*\)" "$(L v_draw)" | tai
 N=$(echo "$LIGHTS" | grep -oE "lights: [0-9]+" | grep -oE "[0-9]+")
 [ -n "$N" ] && [ "$N" -le 3 ]
 check "the weather added no light: still three warm lights at most" $? "${LIGHTS:-no light report}"
-grep -qE "\[weather\] grass: [1-9][0-9]* materials take the wind" "$(L v_draw)"
+grep -qE "\[weather\] grass: [1-9][0-9]* blades take the wind" "$(L v_draw)"
 check "the island's grass takes the wind" $? "$(grep -oE '\[weather\] grass:.*' "$(L v_draw)" | tail -1)"
 stop_all
 

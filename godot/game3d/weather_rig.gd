@@ -73,7 +73,11 @@ var _wet_applied := -1.0
 var _next_strike := 0.0
 var _strike_age := -1.0
 var _rng := RandomNumberGenerator.new()
-var _grass: Array = []             ## [shader material, base albedo]
+var _grass_mm: MultiMesh
+var _grass_mat: StandardMaterial3D
+var _grass_at: PackedVector3Array = []
+var _grass_size: PackedVector3Array = []
+var _grass_phase: PackedFloat32Array = []
 var _grass_clock := 0.0
 
 func _ready() -> void:
@@ -516,37 +520,63 @@ func _find_wettable() -> void:
 			if not known:
 				_wet_mats.append([mat, mat.albedo_color, mat.roughness, mat.metallic_specular])
 
-## The island's grass gets the wind shader, one material per palette colour it
-## was modelled in.
+## The island's grass: one blade mesh from the model, planted where the terrain
+## script said, each blade leaned from here every frame. An ordinary material —
+## a custom opaque shader on the grass lost the GPU on the author's Mac about
+## one run in eight (bisected 2026-12-12; see STATUS).
 func _find_grass() -> void:
-	var mi := _world.find_child("grass", true, false) as MeshInstance3D
-	if mi == null or mi.mesh == null:
+	var blade := _world.find_child("blade", true, false) as MeshInstance3D
+	if blade == null or blade.mesh == null or _world.blades.is_empty():
 		return
-	for s in mi.mesh.get_surface_count():
-		var base := mi.mesh.surface_get_material(s) as StandardMaterial3D
-		if base == null:
-			continue
-		var mat := ShaderMaterial.new()
-		mat.shader = preload("res://game3d/grass.gdshader")
-		mat.set_shader_parameter("albedo", base.albedo_color)
-		mi.set_surface_override_material(s, mat)
-		_grass.append([mat, base.albedo_color])
-	print("%.3f [weather] grass: %d materials take the wind" % [Time.get_unix_time_from_system(), _grass.size()])
+	blade.visible = false
+	var n := _world.blades.size()
+	_grass_mm = MultiMesh.new()
+	_grass_mm.transform_format = MultiMesh.TRANSFORM_3D
+	_grass_mm.use_colors = true
+	_grass_mm.mesh = blade.mesh
+	_grass_mm.instance_count = n
+	_grass_at.resize(n)
+	_grass_size.resize(n)
+	_grass_phase.resize(n)
+	for i in n:
+		var b: Array = _world.blades[i]
+		_grass_at[i] = Vector3(float(b[0]), float(b[1]), float(b[2]))
+		_grass_size[i] = Vector3(float(b[4]), float(b[3]), float(b[4]))
+		_grass_phase[i] = _rng.randf() * TAU
+		_grass_mm.set_instance_color(i, Color(String(_world.blade_colors[int(b[5])])))
+	_grass_mat = StandardMaterial3D.new()
+	_grass_mat.vertex_color_use_as_albedo = true
+	_grass_mat.vertex_color_is_srgb = true
+	_grass_mat.roughness = 0.9
+	var field := MultiMeshInstance3D.new()
+	field.name = "Grass"
+	field.multimesh = _grass_mm
+	field.material_override = _grass_mat
+	_world.add_child(field)
+	field.global_transform = blade.get_parent_node_3d().global_transform if blade.get_parent_node_3d() != null else Transform3D.IDENTITY
+	_drive_grass(0.0)
+	print("%.3f [weather] grass: %d blades take the wind" % [Time.get_unix_time_from_system(), n])
 
 func _drive_grass(delta: float) -> void:
+	if _grass_mm == null:
+		return
 	# The clock runs faster in a wind, so a rising gale quickens the grass
 	# without it jumping.
 	_grass_clock += delta * lerpf(1.4, 5.0, wind)
-	for entry: Array in _grass:
-		var mat: ShaderMaterial = entry[0]
-		mat.set_shader_parameter("wind", wind)
-		mat.set_shader_parameter("wind_dir", wind_dir)
-		mat.set_shader_parameter("clock", _grass_clock)
+	var axis := Vector3.UP.cross(Vector3(wind_dir.x, 0.0, wind_dir.y)).normalized()
+	var lean := 0.42 * wind
+	var gusting := 0.07 + 0.26 * wind
+	for i in _grass_at.size():
+		var p := _grass_at[i]
+		# Gusts cross the island as bands, downwind; each blade a little late or early.
+		var gust := sin(_grass_clock - (p.x * wind_dir.x + p.z * wind_dir.y) * 0.55 + _grass_phase[i])
+		var basis := Basis(axis, lean + gusting * gust) * Basis.from_scale(_grass_size[i])
+		_grass_mm.set_instance_transform(i, Transform3D(basis, p))
 
 func _apply_wet(amount: float) -> void:
 	_wet_applied = amount
-	for entry: Array in _grass:
-		(entry[0] as ShaderMaterial).set_shader_parameter("albedo", (entry[1] as Color).darkened(0.3 * amount))
+	if _grass_mat != null:
+		_grass_mat.albedo_color = Color.WHITE.darkened(0.3 * amount)
 	for entry: Array in _wet_mats:
 		var mat: StandardMaterial3D = entry[0]
 		var base: Color = entry[1]

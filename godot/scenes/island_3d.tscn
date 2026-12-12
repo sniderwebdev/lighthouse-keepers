@@ -380,6 +380,54 @@ script = ExtResource("99")
 marker_id = "smooth_stone_01"
 face = Vector2(-1, 0)
 
+[node name="driftwood_05" type="Area3D" parent="Actors" groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 50, 0, 21)
+script = ExtResource("40")
+node_id = "driftwood_05"
+item_id = "driftwood"
+
+[node name="tm_driftwood_05" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 50.95, 0, 21)
+script = ExtResource("99")
+marker_id = "driftwood_05"
+face = Vector2(-1, 0)
+
+[node name="kelp_03" type="Area3D" parent="Actors" groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 55, 0, 22)
+script = ExtResource("40")
+node_id = "kelp_03"
+item_id = "kelp"
+
+[node name="tm_kelp_03" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 55.95, 0, 22)
+script = ExtResource("99")
+marker_id = "kelp_03"
+face = Vector2(-1, 0)
+
+[node name="fish_stub_02" type="Area3D" parent="Actors" groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 46, 0, 31)
+script = ExtResource("40")
+node_id = "fish_stub_02"
+item_id = "fish_stub"
+
+[node name="tm_fish_stub_02" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 46.95, 0, 31)
+script = ExtResource("99")
+marker_id = "fish_stub_02"
+face = Vector2(-1, 0)
+
+[node name="brass_scrap_02" type="Area3D" parent="Actors" groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 54, 0, 31)
+script = ExtResource("40")
+node_id = "brass_scrap_02"
+item_id = "brass_scrap"
+
+[node name="tm_brass_scrap_02" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 54.95, 0, 31)
+script = ExtResource("99")
+marker_id = "brass_scrap_02"
+face = Vector2(-1, 0)
+
 [node name="driftwood_02" type="Area3D" parent="Actors" groups=["grounded"]]
 transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 24, 0, 16)
 script = ExtResource("40")

@@ -81,6 +81,12 @@ The move to 3D changes none of this: no camera stick, no aiming, no cursor.
 - **Do not turn on `light_angular_distance` (PCSS) on the sun, and keep
   `shadows_disabled` on any full-screen transparent sheet.** Both timed the GPU
   out on the author's Mac (Metal) — found by bisection, 2026-12-11.
+- **No custom shader on opaque scenery.** One on the island's grass lost the
+  GPU on the same Mac about one run in eight (5 of 40 runs with it, 0 of 30
+  without, 2026-12-12) — with or without shadows, with or without any vertex
+  work. Custom shaders are for the transparent register (sea, mist, rain,
+  beam, glass). Solid things that move are moved from code: transforms,
+  `MultiMesh` instances, ordinary materials.
 - **Palette is locked — as material colours.** Every material's base colour
   comes from the ramps in `DESIGN.md` §6. No photo textures. Screen pixels are
   lit, so they are not expected to be on-ramp; materials are.

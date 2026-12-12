@@ -626,30 +626,23 @@ def island():
     scatter(230, 21.5, 22.7, wrack)
     scatter(110, 10.6, 11.5, wrack)
 
-    # marram grass where the sand gives way to turf. Grass is its own object
-    # (`grass`) and every blade carries where along itself each vertex is, so
-    # the game can bend it in the wind without a rig (weather_rig.gd).
-    grass = []
+    # marram grass where the sand gives way to turf. Grass is not modelled blade
+    # by blade into the island: the island carries ONE blade (`blade`, a unit
+    # cone standing on its base) and a list of where blades stand, and the game
+    # plants them and leans each one in the wind (weather_rig.gd). No custom
+    # shader: an opaque one on the grass intermittently lost the GPU on the
+    # author's Mac (5 runs in 40, against 0 in 30 without — 2026-12-12).
+    blades = []   # [x, y, z, height, radius, colour index] in the game's axes
 
-    def sway(o):
-        me = o.data
-        zs = [v.co.z for v in me.vertices]
-        lo, hi = min(zs), max(zs)
-        uv = me.uv_layers.active or me.uv_layers.new(name="UVMap")
-        phase = random.random()
-        for loop in me.loops:
-            uv.data[loop.index].uv = (phase, (me.vertices[loop.vertex_index].co.z - lo) / max(hi - lo, 1e-6))
-        return o
+    def blade(x, z, lift, h, r, c):
+        blades.append([round(x, 2), round(isle_h(x, z) + lift - h / 2, 3), round(z, 2), round(h, 2), r, c])
 
     def marram(x, z):
         for k in range(random.randint(3, 5)):
-            grass.append(sway(cone(0.06, 0.0, random.uniform(0.45, 0.85),
-                              at(x + random.uniform(-0.2, 0.2), z + random.uniform(-0.2, 0.2), 0.3),
-                              mat(random.choice([GRASS1, GRASS2])), verts=4,
-                              rot=(random.uniform(-0.25, 0.25), random.uniform(-0.25, 0.25), 0))))
+            blade(x + random.uniform(-0.2, 0.2), z + random.uniform(-0.2, 0.2), 0.3,
+                  random.uniform(0.45, 0.85), 0.06, random.choice([0, 1]))
     scatter(120, 20.6, 24.0, marram)
-    scatter(420, 23.3, 60.0, lambda x, z: grass.append(sway(
-        cone(0.09, 0.0, random.uniform(0.25, 0.55), at(x, z, 0.16), mat(GRASS2), verts=5))))
+    scatter(420, 23.3, 60.0, lambda x, z: blade(x, z, 0.16, random.uniform(0.25, 0.55), 0.09, 1))
 
     def pool(x, z):
         r = random.uniform(0.6, 1.1)
@@ -688,7 +681,7 @@ def island():
     for x, z, r in [(2.0, 8.0, 1.3), (1.0, 22.0, 0.9), (12.0, 39.5, 1.1), (50.0, 40.5, 1.5), (58.0, 38.5, 0.8), (3.5, 33.0, 1.6)]:
         decor.append(rock(r, (x, -z, -0.1), mat(ROCK1)))
     lk.join("decor", decor)
-    lk.join("grass", grass)
+    lk.join("blade", [cone(1.0, 0.0, 1.0, (0, 0, 0.5), mat(GRASS2), verts=5)], (0, 0, 0))
     lk.export("island")
 
     step = 0.5
@@ -699,7 +692,8 @@ def island():
             "grid": {"step": step, "nx": nx, "nz": nz, "h": grid, "u": inland},
             "flood": {"MID": 11.0, "HIGH": 22.0},
             "decks": [[PIER_X - 0.8, PIER_Z0, PIER_X + 0.8, PIER_Z0 + PIER_LEN, PIER_Y]],
-            "places": {"tower": list(TOWER_AT), "cottage": list(COTTAGE_AT), "pier": [PIER_X, PIER_Z0, PIER_Y]}}
+            "places": {"tower": list(TOWER_AT), "cottage": list(COTTAGE_AT), "pier": [PIER_X, PIER_Z0, PIER_Y]},
+            "blades": blades, "blade_colors": [GRASS1, GRASS2]}
     path = os.path.join(lk.OUT_DIR, "island.json")
     with open(path, "w") as f:
         json.dump(meta, f)

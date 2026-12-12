@@ -346,6 +346,17 @@ const NODES: { [id: string]: NodeDef } = {
   // "Bring me a smooth stone from the pools. Low tide." — the crab, CONTENT.md.
   smooth_stone_01: { item: "smooth_stone", yield: 1, zone: "sandbar", respawn_cycles: 1 },
 
+  // THE EAST BEACH (lead, 2026-12-12; author: "add gathering spots to the east
+  // beach"). Half the island had nothing on it. Commons where the tide leaves
+  // them at MID, and at LOW a second pool and one piece of brass at the far
+  // end — slow to come back (3 cycles), so the long walk is worth making
+  // without the lens getting cheap. TUNING NOTE: yields and cycles are the
+  // author's to change.
+  driftwood_05: { item: "driftwood", yield: 1, zone: "mid_beach", respawn_cycles: 1 },
+  kelp_03: { item: "kelp", yield: 1, zone: "mid_beach", respawn_cycles: 1 },
+  fish_stub_02: { item: "fish_stub", yield: 1, zone: "sandbar", respawn_cycles: 1 },
+  brass_scrap_02: { item: "brass_scrap", yield: 1, zone: "sandbar", respawn_cycles: 3 },
+
   // THE ARRIVAL (PLAN.md M9). What's left of the city life, washed in with you.
   // They sit in the yard, which is walkable in every phase but STORM, so the
   // first thing a new keeper can do does not depend on the tide being kind.
