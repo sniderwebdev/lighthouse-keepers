@@ -80,6 +80,16 @@ The author set a new direction (2026-12-10) and it is now law:
   screen announces the storm except the lamp guttering and the prompts (a
   banner would be new UI and needs a mock); the bell rope does nothing yet.
   M8 NOT run; binaries predate M14–M16.
+- **Graphics audit, pass 1 (2026-12-11, lead).** Six locations captured in
+  engine and ranked by eye: the beach was worst, then the pickups, then the
+  interiors' empty surround; the keepers read at play distance. Done: the
+  island ground is now half-metre facets with mottled sand, ripple bands,
+  two wrack lines, stone groups, more pools and marram grass; driftwood is
+  bleached and larger. After it: art check 6/6, M13 17, M15 21, M15-act1 26,
+  storm 25, 0 failures `[VERIFIED 2026-12-11]`; other suites NOT re-run.
+  Judgment: better, not transformed — the locked ground ramp keeps sand dark
+  purple; a paler sand needs a new ramp colour, which is the author's call.
+  Not done: other pickups, interiors' surround, keeper faces and hands.
 - **Act 1 has been played start to finish in 3D on one world
   (2026-12-11).** `tools/verify_act1_3d.sh`, 15/15 `[VERIFIED 2026-12-11]`:
   no story flag set by hand and no item granted; only the tide and weather

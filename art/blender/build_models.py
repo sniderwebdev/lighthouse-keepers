@@ -389,9 +389,11 @@ def driftwood():
     lk.reset()
     parts = []
     for k in range(3):
-        parts.append(cyl(0.09 + 0.03 * k, 1.5 - 0.3 * k, (0.12 * k, 0.22 * k, 0.1 + 0.05 * k), mat(ROCK3 if k else SAND),
+        # Bleached by a year of sun and salt: it has to read against sand that
+        # is the same ramp it used to be painted from.
+        parts.append(cyl(0.11 + 0.035 * k, 1.8 - 0.35 * k, (0.14 * k, 0.26 * k, 0.12 + 0.06 * k), mat(CREAM if k != 1 else SAND),
                          verts=6, rot=(R(90), 0, 0.25 * k)))
-    parts.append(cyl(0.04, 0.5, (0.3, -0.3, 0.28), mat(SAND), verts=5, rot=(R(50), 0, 0.9)))
+    parts.append(cyl(0.05, 0.6, (0.34, -0.34, 0.32), mat(CREAM), verts=5, rot=(R(50), 0, 0.9)))
     lk.join("driftwood", parts)
     lk.export("driftwood")
 
@@ -483,22 +485,41 @@ def island():
     def at(x, z, lift=0.0):
         return (x, -z, isle_h(x, z) + lift)
 
+    # Half-metre facets: the beach is most of the screen, and at a metre each
+    # it read as one flat sheet with a few creases in it.
     m = 8.0
-    xs = [-m + k for k in range(int(ISLE_W + 2 * m) + 1)]
-    zs = [-m + k for k in range(int(ISLE_D + 2 * m) + 1)]
+    cell = 0.5
+    xs = [-m + k * cell for k in range(int((ISLE_W + 2 * m) / cell) + 1)]
+    zs = [-m + k * cell for k in range(int((ISLE_D + 2 * m) / cell) + 1)]
     verts, index = [], {}
     for i, x in enumerate(xs):
         for j, z in enumerate(zs):
-            jx, jz = random.uniform(-0.32, 0.32), random.uniform(-0.32, 0.32)
+            jx, jz = random.uniform(-0.16, 0.16), random.uniform(-0.16, 0.16)
             index[(i, j)] = len(verts)
             verts.append((x + jx, -(z + jz), isle_h(x + jx, z + jz) + random.uniform(-0.04, 0.04)))
     bands = [ROCK1, ROCK2, SAND, GRASS1]
-    by_band = {b: [] for b in bands + [ROCK3]}
+    by_band = {b: [] for b in bands + [ROCK3, GRASS2]}
     for j in range(len(zs) - 1):
         for i in range(len(xs) - 1):
-            cx, cz = xs[i] + 0.5, zs[j] + 0.5
-            u = isle_u(cx, cz) + 0.8 * math.sin(cx * 0.9 + cz * 0.6) + random.uniform(-0.45, 0.45)
+            cx, cz = xs[i] + cell / 2, zs[j] + cell / 2
+            true_u = isle_u(cx, cz)
+            u = true_u + 0.8 * math.sin(cx * 0.9 + cz * 0.6) + random.uniform(-0.45, 0.45)
             band = bands[sum(1 for e in (-0.3, 11.0, 22.3) if u > e)]
+            # What the tide writes on a beach: ripple marks that follow the
+            # shore's own contours, closer together low down where the water
+            # works hardest, and a mottle of darker and paler facets so no
+            # stretch of sand is one colour. All from the ground ramp.
+            ripple = math.sin(true_u * (2.6 if band == ROCK2 else 1.7) + 0.9 * math.sin(cx * 0.31) + 0.7 * math.sin(cz * 0.27))
+            if band == SAND:
+                if ripple > 0.62 or random.random() < 0.10:
+                    band = ROCK3
+            elif band == ROCK2:
+                if ripple > 0.55:
+                    band = ROCK1
+                elif random.random() < 0.08:
+                    band = ROCK3
+            elif band == GRASS1 and random.random() < 0.16:
+                band = GRASS2
             dx, dz = cx - TOWER_AT[0], cz - TOWER_AT[1]
             if dx * dx + dz * dz < 3.3 * 3.3 + random.uniform(-2, 2):
                 band = ROCK3            # the tower's rock shows through the turf
@@ -533,8 +554,40 @@ def island():
                 fn(x, z)
                 made += 1
 
-    scatter(150, 0.5, 22.0, lambda x, z: decor.append(
+    scatter(260, 0.5, 22.0, lambda x, z: decor.append(
         rock(random.uniform(0.05, 0.15), at(x, z, 0.03), mat(random.choice([ROCK1, ROCK2, CREAM])), sub=1)))
+    # stones you step over, in loose groups, so the bar is not a bare sheet
+    def stones(x, z):
+        for k in range(random.randint(2, 5)):
+            a, d = random.uniform(0, 6.28), random.uniform(0.0, 0.9)
+            decor.append(rock(random.uniform(0.14, 0.3), at(x + math.cos(a) * d, z + math.sin(a) * d, 0.02),
+                              mat(random.choice([ROCK1, ROCK1, ROCK2, ROCK3]))))
+    scatter(34, 1.0, 21.0, stones)
+
+    # the wrack lines: what each high water leaves at its edge — weed, shell,
+    # bleached sticks. One at the top of the tide, a thinner one at mid water.
+    def wrack(x, z):
+        kind = random.random()
+        if kind < 0.55:
+            o = box((random.uniform(0.5, 1.1), 0.09, 0.03), at(x, z, 0.03), mat(random.choice([GRASS1, GRASS1, GRASS2])),
+                    rot=(0, 0, random.uniform(0, 3.1)))
+        elif kind < 0.8:
+            o = rock(random.uniform(0.05, 0.1), at(x, z, 0.04), mat(random.choice([CREAM, "#d8ecdf"])), sub=1)
+        else:
+            o = cyl(0.035, random.uniform(0.4, 0.9), at(x, z, 0.05), mat(CREAM), verts=5,
+                    rot=(R(90), 0, random.uniform(0, 3.1)))
+        decor.append(o)
+    scatter(230, 21.5, 22.7, wrack)
+    scatter(110, 10.6, 11.5, wrack)
+
+    # marram grass where the sand gives way to turf
+    def marram(x, z):
+        for k in range(random.randint(3, 5)):
+            decor.append(cone(0.06, 0.0, random.uniform(0.45, 0.85),
+                              at(x + random.uniform(-0.2, 0.2), z + random.uniform(-0.2, 0.2), 0.3),
+                              mat(random.choice([GRASS1, GRASS2])), verts=4,
+                              rot=(random.uniform(-0.25, 0.25), random.uniform(-0.25, 0.25), 0)))
+    scatter(120, 20.6, 24.0, marram)
     scatter(420, 23.3, 60.0, lambda x, z: decor.append(
         cone(0.09, 0.0, random.uniform(0.25, 0.55), at(x, z, 0.16), mat(GRASS2), verts=5)))
 
@@ -546,7 +599,7 @@ def island():
         for j in range(5):
             a = j * 1.3 + x
             decor.append(rock(0.22, at(x + math.cos(a) * r, z + math.sin(a) * r * 0.75), mat(ROCK2)))
-    scatter(6, 2.0, 9.5, pool)
+    scatter(11, 2.0, 9.5, pool)
     # the path home: stepping stones from the pier head to the cottage door and on to the tower
     path = [(PIER_X, PIER_Z0 - 0.6), (32.5, 9.6), (34.6, 8.9), (36.2, 8.6), (38.0, 8.9), (40.0, 9.0),
             (42.0, 8.4), (43.8, 7.6), (45.4, 7.4)]
