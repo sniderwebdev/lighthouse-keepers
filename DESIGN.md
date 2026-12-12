@@ -290,6 +290,19 @@ one milestone per session, per the one-warm-thing rule).
 **Act 2: "The Wreck"** — the boat (build it together), the offshore wreck, the
 previous keeper's story deepens, gull + seal arcs, catalogue shelf opens.
 
+*Shape, approved by the author 2026-12-12 (reasoning in
+`design/ACT2_OUTLINE.md`):* Act 2 finds out **where** Elio went and **who**
+answered him, and does not bring anyone home. The keepers rebuild the boat he
+left on the slip, learn the one channel through the shoal, and reach the wreck
+(*Petrel*) at low water: a camp, two bedrolls, his holed boat, and the pages of
+Maren, the salvor who signalled the lighthouse for nine winters. The two of
+them went north on the only current there is. The act ends on its co-op gate:
+the keepers raise the *Petrel*'s bell, hang it at the tower and ring it
+together at dusk, and are answered. Crossing is one-rows-one-lights; **one
+keeper may cross alone in fair daylight**, night and mist take two, a gale
+closes the sea. Grounding costs the trip, never the cargo. Challenge stays
+within pillar 1's three sources.
+
 **Act 3: "The Storm"** — storm season, the cliff path, the mystery resolves, the
 finale co-op gate. Post-game: the catalogue, seasonal flotsam, beautification.
 

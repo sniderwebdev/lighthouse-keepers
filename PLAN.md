@@ -597,6 +597,32 @@ The tower's window takes rain too once it is glazed (2026-12-12).
 Owed: coats do not move, only scarves; cloud shadow crossing the island at dusk; snow or hail
 if the author wants more kinds.
 
+## ACT 2 LADDER (approved shape, 2026-12-12 — `design/ACT2_OUTLINE.md`)
+
+Feel first, then place, then story — the order Act 1's 3D rebuild took.
+
+- **M17 — The boat on the water.** A test sea with no story: one rows, one
+  holds the lantern over the bow; rocks under the surface show only in the
+  lantern's light; one keeper alone can hang the lantern on the bow and go
+  slowly. Couch and online. No tide window yet, no grounding penalty.
+- **M18 — The slip and the boat chain.** Elio's slip behind the cottage; the
+  hull in five states (keel and ribs → planking → pitch → oars → bow bracket);
+  the launch as a two-person carry (or alone, with a roller, slower).
+- **M19 — Crossing the shoal.** The channel and its tide window; `ENTER_ZONE`
+  (opcode 12) for who rows and who lights; grounding sets the boat back at the
+  pier with its cargo; mist takes two, a gale closes the sea; the beam as the
+  way home.
+- **M20 — The wreck.** A third place, reached by boat: foredeck, deckhouse,
+  hold, each with its tide zone; the camp; the three wreck pages (author's
+  edit first); salvage; the catalogue shelf in the tower.
+- **M21 — The gull and the seal**, and the crab's third stage.
+- **M22 — The bell.** Windlass (a held two-person job), the carry down the
+  deck, the heavy row home, the hanging, the ring (`TANDEM`), the answer, the
+  closing log line. Needs `bell_rope` (already earned by a held storm).
+
+Done ahead of the ladder: the wreck's first-pass model stands on the shoal
+(M13, 2026-12-12).
+
 ## Act 2 pre-decisions (locked now, implemented later)
 
 - **Zone authority**: Act 2 introduces coarse position truth — an `ENTER_ZONE`

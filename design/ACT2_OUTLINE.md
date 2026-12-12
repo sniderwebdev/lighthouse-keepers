@@ -1,9 +1,12 @@
 # Act 2 — "The Wreck" (outline)
 
-**Status:** lead-authored proposal, 2026-12-12, for the author to react to.
-Nothing here is built. Nothing here is law until the author says so; once it
-is, the decisions move into `DESIGN.md`, `CONTENT.md` and `PLAN.md` and this
-file is retired.
+**Status: APPROVED by the author, 2026-12-12** ("Yes to all, you draft the
+pages"). All five decisions in §9 were answered yes: the shape; Maren; the
+lead drafts the wreck pages for the author's edit; one keeper may cross alone
+in fair daylight; the names *Petrel* and Maren stay. The decisions now live in
+`DESIGN.md` §7, `CONTENT.md` ("Act 2") and `PLAN.md` ("ACT 2 LADDER"); this
+file stays as the reasoning behind them. Nothing in it is built except the
+wreck's first-pass model.
 
 **What is already fixed (author's, not reopened here):**
 

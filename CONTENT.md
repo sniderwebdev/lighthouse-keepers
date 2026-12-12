@@ -334,6 +334,104 @@ Log line for a storm that was lost (`storm:lost`):
 > The storm took the flame tonight. It did not take anything else. We sat with
 > the dark a while, then went up and put our hands on the crank again.
 
+### Act 2 — the wreck pages (lead's DRAFT for the author's edit, 2026-12-12)
+
+The author approved the Act 2 shape and asked the lead to draft these ("you
+draft the pages"). They are drafts: the author edits or replaces them before
+they go in the build. Nothing here is in the game yet.
+
+Canon added by the approved outline (`design/ACT2_OUTLINE.md`):
+- The wreck is the *Petrel*, a coaster. What answered Elio was **Maren**, a
+  salvor who came for the *Petrel*'s bronze bell and lost her boat on the same
+  shoal. Her signal — three, a pause, three — was the *Petrel*'s own.
+- Elio rowed out on a falling tide and holed his boat under the wreck's bow.
+  One boat between them, the wreck's skiff, and the set past the shoal runs
+  north and does not give a small boat back. They went north.
+- The bell is in the hold. Its rope is what the sea leaves on the bar after a
+  held storm. Rung at the tower by both keepers, it is answered.
+
+Voice: Maren is plain and dry where Elio is not. She counts things. She does
+not explain how she feels; it shows in what she bothers to write down. Pages
+are found one per visit, like the bottles: they wash in, they cannot be binged.
+
+#### wreck_page_1 — the deckhouse, first time aboard
+
+*Petrel*, coaster, on the shoal. I did not put her here. I came for her bell.
+
+Bronze, forty pounds, her name cast in it. A bell like that buys a winter. I
+had a boat, a grapnel and a good forecast. I still have the grapnel.
+
+So. For whoever counts after me. Water: rain off the deckhouse roof, when it
+rains. Food: the pools at low water — limpets, and a fish if I am quick.
+Driftwood dries on the stove pipe in two days. The stove is a paint tin. It
+draws.
+
+There is a lighthouse inshore. It is lit, so it is kept. I have the ship's
+signal lantern and I know one signal, hers: three, wait, three. Every low
+water, when the deck is dry enough to stand on, I show it.
+
+The beam comes over me every nine seconds and goes on.
+
+— M.
+
+#### wreck_page_2 — the deckhouse, second time aboard
+
+Second winter. I have stopped being angry with him. A keeper looks at ships
+and at weather. Nobody looks at a wreck. That is what a wreck is.
+
+Third winter. He has seen it. I know because the beam did a thing it has never
+done: it stopped. Held on me the length of a breath, and went on. Next low
+water, the same.
+
+That was six winters ago.
+
+I thought, he will come at slack water in the morning, like a sensible man. He
+did not come. He watched. Six years he has held that beam on me one breath a
+night, and I have shown three, wait, three, and neither of us has stopped, and
+I could not tell you which is the more stubborn.
+
+I have wintered with worse company than a light that waits.
+
+— M.
+
+#### wreck_page_3 — the deckhouse, third time aboard (two hands)
+
+He came at dusk on a falling tide, which no sensible man does, and put his
+boat on the rocks under my bow with a plank stove in. Nine years making up his
+mind and he could not wait for morning.
+
+He says his name is Elio. He says a great deal. I had forgotten how much room
+a voice takes up.
+
+One boat between us now, the *Petrel*'s skiff, and the set past the shoal runs
+north and does not give a small boat back. We have talked it round for two
+days. North, then — the next light up the coast — and home when a boat can be
+had.
+
+*[in another hand]*
+
+If you're reading this you came looking, and you found the lamp dark, or you
+lit it. I hope you lit it.
+
+We can't see the island from where we're going. But the *Petrel*'s bell
+carries nine miles on a still night — Maren swears to it, and she doesn't
+swear to much. It's down in the hold. The rope went years back; the sea has it,
+and the sea gives things back when it's ready.
+
+Hang it at the tower and ring it at dusk. It's a two-hand bell. Everything out
+here is. We'll hear it, and we'll answer.
+
+— E. & M.
+
+#### Notes for the author on these drafts
+- Page 2 has Elio stopping the beam on her for a breath each night. That is
+  new: nothing in the bottles says he did. It fits "Close enough to row to.
+  Far enough to doubt." Cut it if he would not have.
+- "Every nine seconds" is the lamp's real turn in the game, and the same nine
+  Elio counted in bottle_2. If that echo is unwanted, change one of them.
+- Page 3 is the only place the two voices meet. The closing instruction is
+  what the Act 2 climax rests on.
+
 ### Story audit, 2026-12-11 (lead)
 
 Read in play order against the author's rules above. Changes, all to

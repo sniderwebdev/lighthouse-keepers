@@ -293,9 +293,12 @@ The author set a new direction (2026-12-10) and it is now law:
   after 13:13 on 2026-12-12 (each GPU loss leaves one in
   `~/Library/Logs/DiagnosticReports`; the author saw them as "quit
   unexpectedly" dialogs).
-- **Act 2 has an outline, and nothing else.** `design/ACT2_OUTLINE.md`,
-  lead-authored 2026-12-12 at the author's request, proposal only: no code, no
-  content in the build, not law. It ends with five decisions for the author.
+- **Act 2's shape is approved (author, 2026-12-12: "Yes to all, you draft the
+  pages").** `design/ACT2_OUTLINE.md` holds the reasoning; the decisions are in
+  DESIGN §7, CONTENT ("Act 2 — the wreck pages") and PLAN ("ACT 2 LADDER",
+  M17–M22). The three wreck pages are the lead's DRAFT in CONTENT.md, awaiting
+  the author's edit, and are not in the build. Nothing of Act 2 is built except
+  the wreck's first-pass model.
 - **The old wreck is in the world (2026-12-12, lead's call).** CONTENT canon
   put a wreck past the shoal and nothing stood there. `wreck.glb` (first
   pass, scenery, no ink) stands on the shoal off the west sandbar; the shoal
