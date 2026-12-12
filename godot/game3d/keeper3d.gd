@@ -35,6 +35,12 @@ const STRIDE := 0.9
 const LEG_SWING := 0.65
 const ARM_SWING := 0.4
 const BOB := 0.035
+## How the walk is drawn (not how fast anyone moves): lead's values, by eye.
+const GAIT_EASE := 6.0
+const FOOT_LIFT := 0.07
+const WADDLE := 0.085
+const TWIST := 0.12
+const BREATH := 0.018
 const TURN_RATE := 14.0
 const GATHER_HOLD := 0.32
 const GATHER_LEAN := 0.5
@@ -73,6 +79,10 @@ var _leg_r: Node3D
 var _arm_l: Node3D
 var _arm_r: Node3D
 var _body_rest := Vector3.ZERO
+var _leg_rest_l := Vector3.ZERO
+var _leg_rest_r := Vector3.ZERO
+var _gait := 0.0
+var _breath := 0.0
 ## The scarf's tail, hinged at the neck. The wind takes it; nothing else does.
 var _scarf: MeshInstance3D
 var _scarf_rest := Basis.IDENTITY
@@ -142,6 +152,10 @@ func _build() -> void:
 	_arm_r = _model.find_child("arm_r", true, false)
 	if _body != null:
 		_body_rest = _body.position
+	if _leg_l != null:
+		_leg_rest_l = _leg_l.position
+	if _leg_r != null:
+		_leg_rest_r = _leg_r.position
 	_scarf = _model.find_child("scarf", true, false) as MeshInstance3D
 	if _scarf != null:
 		_scarf_rest = _scarf.basis.orthonormalized()
@@ -394,13 +408,20 @@ func _animate(delta: float) -> void:
 	_model.rotation.y = _yaw
 
 	var speed := Vector2(velocity.x, velocity.z).length()
-	var amp := clampf(speed / 1.2, 0.0, 1.0)
+	# The gait eases in and out: a keeper settles to a stop, they do not freeze
+	# mid-stride. Presentation only — where they are is `velocity`'s business.
+	_gait = move_toward(_gait, clampf(speed / 1.2, 0.0, 1.0), delta * GAIT_EASE)
+	var amp := _gait
 	var phase := _walked / STRIDE * TAU
 	var swing := sin(phase) * amp
+	# A foot comes off the ground while its leg swings forward.
+	var lift := cos(phase) * amp
 	if _leg_l != null:
 		_leg_l.rotation.x = swing * LEG_SWING
+		_leg_l.position.y = _leg_rest_l.y + maxf(lift, 0.0) * FOOT_LIFT
 	if _leg_r != null:
 		_leg_r.rotation.x = -swing * LEG_SWING
+		_leg_r.position.y = _leg_rest_r.y + maxf(-lift, 0.0) * FOOT_LIFT
 	if is_carrying():
 		# Both arms out to the load; the legs still walk.
 		if _arm_l != null:
@@ -416,8 +437,18 @@ func _animate(delta: float) -> void:
 		var lean := 0.0
 		if _gather_hold > 0.0:
 			lean = GATHER_LEAN * sin(PI * (1.0 - _gather_hold / GATHER_HOLD))
-		_body.rotation.x = lerpf(_body.rotation.x, lean + amp * 0.06, clampf(delta * 18.0, 0.0, 1.0))
+		# A load pulls the shoulders back; an empty-handed walk leans into it.
+		var carry_lean := -0.1 if is_carrying() else amp * 0.06
+		_body.rotation.x = lerpf(_body.rotation.x, lean + carry_lean, clampf(delta * 18.0, 0.0, 1.0))
 		_body.position.y = _body_rest.y + absf(sin(phase)) * BOB * amp
+		# The weight goes over the standing foot, and the shoulders turn against
+		# the hips: a waddle, which is what a round keeper in a long coat has.
+		_body.rotation.z = -swing * WADDLE
+		_body.rotation.y = swing * TWIST
+		# Standing still, they breathe.
+		_breath += delta
+		var breathe := 1.0 + sin(_breath * 1.9 + (0.0 if slot == Command.SLOT_A else 1.4)) * BREATH * (1.0 - amp)
+		_body.scale = Vector3(1.0, breathe, 1.0)
 
 func _on_ambient_changed(ambient: Color) -> void:
 	var value := maxf(ambient.r, maxf(ambient.g, ambient.b))

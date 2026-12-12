@@ -51,7 +51,8 @@ def keeper(kind):
     for bz, by in ((0.66, -0.255), (0.5, -0.3)):
         face.append(ball(0.03, (0, by, bz), mat(DARK if kind == "a" else CREAM), sub=1))
     if kind == "a":
-        body.append(cone(0.46, 0.3, 0.07, (0, 0.1, 1.17), mat(YEL), verts=12, rot=(R(-22), 0, 0)))
+        # A sou'wester: short in front and tipped up off the face, long behind.
+        body.append(cone(0.43, 0.3, 0.07, (0, 0.15, 1.18), mat(YEL), verts=12, rot=(R(-30), 0, 0)))
         body.append(ball(0.265, (0, 0.06, 1.18), mat(YEL), sub=2, scale=(1, 1, 0.78)))
         # The red scarf (DESIGN section 6: keeper reds), with a tail to the wind.
         body.append(torus(0.2, 0.07, (0, 0, 0.84), mat(RED)))

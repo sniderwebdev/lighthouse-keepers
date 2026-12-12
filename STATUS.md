@@ -243,6 +243,20 @@ The author set a new direction (2026-12-10) and it is now law:
   `.m16-evidence/q_*.png`: grass and keeper B's scarf visibly differ between
   calm and gale; keeper A's scarf tail hangs in front and could not be judged
   at gameplay distance. Owed: tower window pane, coats, cloud shadow.
+- **Keeper walk, art pass 4 (2026-12-12).** The gait eases in and out; feet
+  lift on the forward swing; the body shifts over the standing foot and the
+  shoulders turn against the hips; a standing keeper breathes; a carrying
+  keeper leans back; keeper A's brim is shorter in front and tipped up. These
+  are how the walk is DRAWN (`GAIT_EASE`, `FOOT_LIFT`, `WADDLE`, `TWIST`,
+  `BREATH` in `keeper3d.gd`) — lead's values, by eye, revert-clean; no speed
+  or timing that play depends on changed. `[VERIFIED 2026-12-12]`: art check
+  6/6; M1 10, M12 15, M14 16, M15-act1 26, act1_3d 15, storm 25. Judged from
+  stills only (`.m16-evidence/w_walk.png`), which cannot show motion.
+- **One GPU timeout, unexplained (2026-12-12).** One capture lost the GPU
+  (`VK_TIMEOUT`) about two seconds after launch, in clear weather with the
+  lamp dark. Eight launches straight after (calm and gale alternating) lost
+  none, and no suite run today lost one: roughly 1 in 25 launches. Cause not
+  found. `.m16-evidence/w_6.0.log`.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 
