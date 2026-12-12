@@ -85,6 +85,15 @@ The author set a new direction (2026-12-10) and it is now law:
   no human playtest is logged. These binaries include M14–M16, the storm
   night and art pass 1. Pickups are now drawn at 1.4x (`PICKUP_SCALE`, a
   look value); M3 15/15 after it.
+- **Graphics audit, pass 2 (2026-12-11, lead).** Interiors no longer sit on
+  a flat card: unlit dark ground under each room fades from #33265a to the
+  background within a few metres (`Interior3D._build_surround`; not a light).
+  M15-act1 26/26 after it `[VERIFIED 2026-12-11]`; nothing else re-run. A
+  subtle change, judged from one screenshot of the tower. **Sand colour is
+  with the author:** two candidates rendered in engine
+  (`.m16-evidence/sand_proposal.png`, not in the repo) — A cool mauve
+  #74688a/#9a8ea8 (lead's pick), B warm taupe #857a7c/#ad9f97. Neither is
+  in the palette or the committed island.
 - **Graphics audit, pass 1 (2026-12-11, lead).** Six locations captured in
   engine and ranked by eye: the beach was worst, then the pickups, then the
   interiors' empty surround; the keepers read at play distance. Done: the

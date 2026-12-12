@@ -22,6 +22,7 @@ func _ready() -> void:
 	_camera.near_size = frame_size
 	_camera.far_size = frame_size
 	_build_light()
+	_build_surround()
 	EventBus.flag_changed.connect(func(_f: String, _v: bool) -> void: _budget_lights.call_deferred())
 	EventBus.ambient_changed.emit(DuskRamp.ambient_for(_clock.t))
 	_budget_lights.call_deferred()
@@ -57,6 +58,36 @@ func _build_light() -> void:
 	fill.shadow_enabled = true
 	fill.shadow_blur = 1.6
 	add_child(fill)
+
+## The night the room stands in. A cutaway on a flat card looks like a model on
+## a table; one whose light spills a little way onto dark ground and is then
+## swallowed looks like a room at night. Unlit and drawn first: it is the dark,
+## not a thing in it, and it is not a light.
+func _build_surround() -> void:
+	if room_size == Vector2.ZERO:
+		return
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.17, 0.36, 1.0])
+	fade.colors = PackedColorArray([Color("#33265a"), Color("#241d47"), Color("#191536"), Color("#191536")])
+	var tex := GradientTexture2D.new()
+	tex.gradient = fade
+	tex.fill = GradientTexture2D.FILL_RADIAL
+	tex.fill_from = Vector2(0.5, 0.5)
+	tex.fill_to = Vector2(1.0, 0.5)
+	tex.width = 256
+	tex.height = 256
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_texture = tex
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * (maxf(room_size.x, room_size.y) * 3.4)
+	var ground := MeshInstance3D.new()
+	ground.name = "Surround"
+	ground.mesh = plane
+	ground.material_override = mat
+	ground.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	ground.position = Vector3(room_size.x * 0.5, -0.08, room_size.y * 0.5)
+	add_child(ground)
 
 ## The room's own fires first; then keeper A's lantern, then keeper B's, while
 ## there is room among the three.
