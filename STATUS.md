@@ -70,7 +70,7 @@ The author set a new direction (2026-12-10) and it is now law:
   `[VERIFIED 2026-12-11]`. Full regression after it, same day: M0 9, M1 10,
   M2 16, M3 15, M4 20, M5 13, M6 24, M7 18, M9 19, drop-in 13, M12 15, M13 17,
   M14 16, M15 21, M15-act1 26, M16 38 — 0 failures; M10 13/14 during the run
-  (manifest not yet committed), re-run after the commit — see below.
+  (manifest not yet committed), re-run after the commit: 14/14.
   **Changed from the approved design, by the lead:** the approved text had
   one keeper inside at the crank and one fetching wood from the tower door.
   Couch keepers share a screen and go through doors together, so the night
@@ -84,7 +84,7 @@ The author set a new direction (2026-12-10) and it is now law:
   entries cut from four sentences to the log's three; the crab gains two
   idle lines (`idle_noticed`: chest home, storm held). The log and crab files
   were edited AFTER M5/M6 ran in the regression above; M6 re-run after the
-  commit — see below.
+  commit: 24/24. M5 was not re-run after that edit.
 - **M16 slice 2 is built (2026-12-11): weather with teeth.** The author's
   reply to the slice 1 report was "I like it all", read by the lead as a yes to
   the look and to all four proposals. Built: a gale takes two metres more beach
