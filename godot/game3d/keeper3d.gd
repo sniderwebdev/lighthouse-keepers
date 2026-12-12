@@ -264,7 +264,10 @@ func _read_interact(delta: float) -> void:
 		return
 	var action := input_prefix + "interact"
 	if _interact_latched:
-		if Input.is_action_pressed(action):
+		# "Just pressed" as well as "pressed": a tap that closed a panel and was
+		# let go before the next physics tick still reads as just-pressed on
+		# that tick, and would reopen the thing it had just closed.
+		if Input.is_action_pressed(action) or Input.is_action_just_pressed(action):
 			return
 		_interact_latched = false
 	if not reachable.requires_hold():

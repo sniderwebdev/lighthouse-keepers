@@ -200,8 +200,28 @@ var _modal_open := false
 var _storm_seen := false
 
 func _ready() -> void:
-	_steps = ROUTES.get(route, ROUTES["tour"])
+	_steps = _parse(route.trim_prefix("steps:")) if route.begins_with("steps:") else ROUTES.get(route, ROUTES["tour"])
 	EventBus.ui_modal_changed.connect(func(open: bool) -> void: _modal_open = open)
+
+## A route written on the command line, so a long playthrough can be scripted
+## from a verifier without a named route for every leg:
+##   --autowalk=steps:go:kelp_01;tap;wait:1.5;go_both:crank,crank_b;tap_both
+## Arguments are split on ":" (and "," for the two markers of go_both); numbers
+## become numbers, true/false become booleans.
+func _parse(text: String) -> Array:
+	var out: Array = []
+	for chunk in text.split(";", false):
+		var step: Array = []
+		for part in chunk.strip_edges().replace(",", ":").split(":", false):
+			if part.is_valid_float():
+				step.append(part.to_float())
+			elif part == "true" or part == "false":
+				step.append(part == "true")
+			else:
+				step.append(part)
+		if not step.is_empty():
+			out.append(step)
+	return out
 
 func _process(delta: float) -> void:
 	if _finished:

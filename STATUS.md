@@ -80,6 +80,17 @@ The author set a new direction (2026-12-10) and it is now law:
   screen announces the storm except the lamp guttering and the prompts (a
   banner would be new UI and needs a mock); the bell rope does nothing yet.
   M8 NOT run; binaries predate M14–M16.
+- **Act 1 has been played start to finish in 3D on one world
+  (2026-12-11).** `tools/verify_act1_3d.sh`, 15/15 `[VERIFIED 2026-12-11]`:
+  no story flag set by hand and no item granted; only the tide and weather
+  are moved by debug RPC. Arrival, all five milestones, both crab favours,
+  all three letters, the sea chest, two patch kits, the oil and the relight,
+  across three tide cycles. It found one bug, fixed: a quick tap that closed
+  a panel could reopen the thing under it (the latch in both keepers now
+  also waits out "just pressed"). The 2D `keeper.gd` got the same fix and
+  the 2D suites were NOT re-run after it. The harness walks axis-first and
+  gets stuck on the sea chest and the cottage where a person would not;
+  those were route fixes, not game changes.
 - **Story audit (2026-12-11, lead).** Lead-authored text only: two log
   entries cut from four sentences to the log's three; the crab gains two
   idle lines (`idle_noticed`: chest home, storm held). The log and crab files
