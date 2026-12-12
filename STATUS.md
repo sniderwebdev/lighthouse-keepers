@@ -257,6 +257,16 @@ The author set a new direction (2026-12-10) and it is now law:
   lamp dark. Eight launches straight after (calm and gale alternating) lost
   none, and no suite run today lost one: roughly 1 in 25 launches. Cause not
   found. `.m16-evidence/w_6.0.log`.
+- **Audit close-out (2026-12-12).** The tower's window takes rain once the
+  glass milestone has glazed it (boards have no glass). The east beach was
+  captured and is not bare — the beach pass had already dressed it — so it is
+  unchanged; `tm_isle_east` is a new harness marker there. Binaries rebuilt
+  AFTER the weather polish, the walk and this. `[VERIFIED 2026-12-12]`: art
+  check 6/6; M16 43/43 (one new check: the tower's pane); M13 17; M15-act1 26;
+  M5 13; M8 15/16 against the new binaries, the one failure being the human
+  playtest gate. Suites not named here were last run 2026-12-11 or earlier
+  today and not after this change. Open, and content not art: every gathering
+  spot is west of the pier or in the yard; the east beach has none.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 

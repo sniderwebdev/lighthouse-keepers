@@ -239,6 +239,15 @@ PL=$(grep -oE "\[cottage3d\] warm lights: [0-9]+" "$(L v_pane)" | tail -1 | grep
 check "the rain on the glass is not a light" $? "cottage warm lights: ${PL:-none reported}"
 stop_all
 
+# The tower's window is boarded until the glass milestone; only glass gets rain.
+W=$(world WQ)
+launch v_tpane --couch-both --world=$W --scene=island3d "--autowalk=steps:go:tower_door;tap;wait:40"
+wait_log "$(L v_tpane)" "\[tower3d\] entered" 60
+set_weather $W gale
+wait_log "$(L v_tpane)" "\[tower3d\] rain on the glass: 1\.00 on 1 panes" 40
+check "the tower has a pane for the rain too" $? "$(grep -oE '\[tower3d\] rain on the glass.*' "$(L v_tpane)" | tail -1)"
+stop_all
+
 echo
 echo "=============================================================="
 echo "AC7 — weather with teeth: a gale takes more beach, and bad weather pays"

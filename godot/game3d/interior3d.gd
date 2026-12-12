@@ -107,6 +107,14 @@ func _build_rain_panes() -> void:
 		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		node.add_child(quad)
 		_rain_panes.append(mat)
+		# A window that is boarded until a milestone glazes it has no glass to
+		# rain on until then: the marker names the flag (read-only).
+		if node.has_meta("needs_flag"):
+			var flag := String(node.get_meta("needs_flag"))
+			quad.visible = WorldState.has_flag(flag)
+			EventBus.flag_changed.connect(func(f: String, v: bool) -> void:
+				if f == flag:
+					quad.visible = v)
 	if _rain_panes.is_empty():
 		return
 	EventBus.weather_changed.connect(_on_weather_for_panes)

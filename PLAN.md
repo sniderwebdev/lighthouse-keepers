@@ -591,8 +591,8 @@ the keepers' scarf tails hinge and stream downwind; rain runs down the cottage
 window from inside (`RainPane` marker + `rain_pane.gdshader`); the lamp's beam
 shows in mist and rain as a cone riding the spot light (a mesh, not a light).
 `verify_m16.sh` AC5 (grass) and AC8 (window).
-Owed: the tower's window has a frame and no pane, so no rain on it; coats do
-not move, only scarves; cloud shadow crossing the island at dusk; snow or hail
+The tower's window takes rain too once it is glazed (2026-12-12).
+Owed: coats do not move, only scarves; cloud shadow crossing the island at dusk; snow or hail
 if the author wants more kinds.
 
 ## Act 2 pre-decisions (locked now, implemented later)
