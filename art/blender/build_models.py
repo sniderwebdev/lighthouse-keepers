@@ -497,8 +497,15 @@ def island():
             jx, jz = random.uniform(-0.16, 0.16), random.uniform(-0.16, 0.16)
             index[(i, j)] = len(verts)
             verts.append((x + jx, -(z + jz), isle_h(x + jx, z + jz) + random.uniform(-0.04, 0.04)))
-    bands = [ROCK1, ROCK2, SAND, GRASS1]
-    by_band = {b: [] for b in bands + [ROCK3, GRASS2]}
+    # Dry sand: its own two steps when the palette has them (lk.SAND_DRY), the
+    # ground ramp's highlights when it does not. LK_SAND="#shade,#pale" tries a
+    # pair without adding it to the palette — for look-dev only.
+    dry_shade, dry_pale = getattr(lk, "SAND_DRY", (ROCK3, SAND))
+    if os.environ.get("LK_SAND"):
+        dry_shade, dry_pale = os.environ["LK_SAND"].split(",")
+        lk.RAMP.update([dry_shade, dry_pale])
+    bands = [ROCK1, ROCK2, dry_pale, GRASS1]
+    by_band = {b: [] for b in bands + [ROCK3, GRASS2, dry_shade]}
     for j in range(len(zs) - 1):
         for i in range(len(xs) - 1):
             cx, cz = xs[i] + cell / 2, zs[j] + cell / 2
@@ -510,9 +517,9 @@ def island():
             # works hardest, and a mottle of darker and paler facets so no
             # stretch of sand is one colour. All from the ground ramp.
             ripple = math.sin(true_u * (2.6 if band == ROCK2 else 1.7) + 0.9 * math.sin(cx * 0.31) + 0.7 * math.sin(cz * 0.27))
-            if band == SAND:
+            if band == dry_pale:
                 if ripple > 0.62 or random.random() < 0.10:
-                    band = ROCK3
+                    band = dry_shade
             elif band == ROCK2:
                 if ripple > 0.55:
                     band = ROCK1
@@ -984,7 +991,12 @@ def cottage_interior():
     lk.export("cottage_interior")
 
 
-if __name__ == "__main__":
+if __name__ == "__main__" and os.environ.get("LK_ONLY"):
+    # One model, by name: `LK_ONLY=island tools/build_models.sh`.
+    for name in os.environ["LK_ONLY"].split(","):
+        globals()[name]()
+    print("LK_BUILD_OK")
+elif __name__ == "__main__":
     keeper("a")
     keeper("b")
     crate()
