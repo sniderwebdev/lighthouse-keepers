@@ -293,6 +293,9 @@ The author set a new direction (2026-12-10) and it is now law:
   after 13:13 on 2026-12-12 (each GPU loss leaves one in
   `~/Library/Logs/DiagnosticReports`; the author saw them as "quit
   unexpectedly" dialogs).
+- **Act 2 has an outline, and nothing else.** `design/ACT2_OUTLINE.md`,
+  lead-authored 2026-12-12 at the author's request, proposal only: no code, no
+  content in the build, not law. It ends with five decisions for the author.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 
