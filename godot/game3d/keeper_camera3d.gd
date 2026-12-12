@@ -13,7 +13,7 @@ const PITCH := 45.0
 const DISTANCE := 60.0
 ## Vertical extent of the view in metres: closest and widest.
 const NEAR_SIZE := 14.0
-const FAR_SIZE := 21.0
+const FAR_SIZE := 27.0
 ## A room may ask to be framed closer: an interior is a few metres across.
 var near_size := NEAR_SIZE
 var far_size := FAR_SIZE

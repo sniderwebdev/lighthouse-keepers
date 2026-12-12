@@ -504,14 +504,17 @@ def island():
     if os.environ.get("LK_SAND"):
         dry_shade, dry_pale = os.environ["LK_SAND"].split(",")
         lk.RAMP.update([dry_shade, dry_pale])
-    bands = [ROCK1, ROCK2, dry_pale, GRASS1]
+    # Damp sand between the wet and the dry: the ground ramp's own highlights,
+    # so the beach steps dark -> mauve -> pale instead of jumping.
+    DAMP = lk.SAND
+    bands = [ROCK1, ROCK2, DAMP, dry_pale, GRASS1]
     by_band = {b: [] for b in bands + [ROCK3, GRASS2, dry_shade]}
     for j in range(len(zs) - 1):
         for i in range(len(xs) - 1):
             cx, cz = xs[i] + cell / 2, zs[j] + cell / 2
             true_u = isle_u(cx, cz)
             u = true_u + 0.8 * math.sin(cx * 0.9 + cz * 0.6) + random.uniform(-0.45, 0.45)
-            band = bands[sum(1 for e in (-0.3, 11.0, 22.3) if u > e)]
+            band = bands[sum(1 for e in (-0.3, 7.0, 11.0, 22.3) if u > e)]
             # What the tide writes on a beach: ripple marks that follow the
             # shore's own contours, closer together low down where the water
             # works hardest, and a mottle of darker and paler facets so no
@@ -520,6 +523,9 @@ def island():
             if band == dry_pale:
                 if ripple > 0.80 or random.random() < 0.04:
                     band = dry_shade
+            elif band == DAMP:
+                if ripple > 0.6 or random.random() < 0.06:
+                    band = ROCK3
             elif band == ROCK2:
                 if ripple > 0.55:
                     band = ROCK1
@@ -541,7 +547,7 @@ def island():
         bpy.context.scene.collection.objects.link(o)
         # Sand the tide has just left is dark and catches the sun; dry sand is
         # pale and does not. That sheen is how you read where the water reaches.
-        o.data.materials.append(mat(band, rough=0.3) if band == ROCK2 else mat(band))
+        o.data.materials.append(mat(band, rough=0.3) if band == ROCK2 else mat(band, rough=0.55) if band == DAMP else mat(band))
         strips.append(o)
     lk.join("ground", strips)
     bpy.ops.object.mode_set(mode="EDIT")

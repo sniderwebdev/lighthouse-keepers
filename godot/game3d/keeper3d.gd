@@ -78,6 +78,8 @@ var _second_lantern: Node3D
 var _darkness := 0.0
 const SECOND_LANTERN_FLAG := "second_lantern"
 var _interactor: Interactor3D
+## World metres per font pixel at the closest outdoor framing.
+const PROMPT_PIXEL := 0.0065
 var _prompt: Label3D
 
 var _ui_blocked := false
@@ -170,7 +172,7 @@ func _build() -> void:
 	_prompt.shaded = false
 	_prompt.font_size = 40
 	_prompt.outline_size = 10
-	_prompt.pixel_size = 0.0065
+	_prompt.pixel_size = PROMPT_PIXEL
 	_prompt.modulate = Color("#ece2d0")
 	_prompt.outline_modulate = Color("#1f1b29")
 	add_child(_prompt)
@@ -450,6 +452,11 @@ func _place_prompt() -> void:
 		return
 	_prompt.text = target.prompt_for(self)
 	_prompt.global_position = target.prompt_position()
+	# The camera backs off as the keepers separate; the words must not shrink
+	# with the world. Hold the prompt at the size it has at the closest framing.
+	var cam := get_viewport().get_camera_3d()
+	if cam != null and cam.projection == Camera3D.PROJECTION_ORTHOGONAL:
+		_prompt.pixel_size = PROMPT_PIXEL * cam.size / KeeperCamera3D.NEAR_SIZE
 
 func _on_node_taken(_node_id: String, ready_now: bool) -> void:
 	if not ready_now:

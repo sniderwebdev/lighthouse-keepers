@@ -85,6 +85,19 @@ The author set a new direction (2026-12-10) and it is now law:
   no human playtest is logged. These binaries include M14–M16, the storm
   night and art pass 1. Pickups are now drawn at 1.4x (`PICKUP_SCALE`, a
   look value); M3 15/15 after it.
+- **Gameplay audit, the beach (2026-12-11, lead).** Three fixes from
+  walking the gathering loop by harness: (1) `KeeperCamera3D.FAR_SIZE`
+  21 -> 27 so a sandbar run keeps both keepers in frame — **a feel value
+  changed on the lead's judgment from captures, not from a playtest; flagged
+  per the testing law, revert-clean**; (2) button prompts hold their screen
+  size as the camera backs off, and sit above a pickup instead of across
+  it; (3) a damp-sand band (#565070/#4d4560, already on the ramps) between
+  wet and dry sand. Island rebuilt. After all three: check_art 6/6, M3 15,
+  M12 15, M13 17, M14 16, M15 21, M15-act1 26, M16 38, storm 25, Act 1
+  playthrough 15 — 0 failures `[VERIFIED 2026-12-11]`. Other 2D suites and
+  M8 not re-run; binaries predate all of it. Withdrawn from the list
+  below: "ask keeper b" is the author's own mock text; the tower pointer
+  is left for a playtest to judge.
 - **Gameplay audit, first minute (2026-12-11, lead).** Walked arrival →
   crab → tower → board on a fresh world by harness and judged it from four
   captures (`.m16-evidence/np_sheet.png`, not in the repo). Fixed: the

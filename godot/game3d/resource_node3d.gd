@@ -33,6 +33,8 @@ func _ready() -> void:
 	# distance a true-scale shard of glass is three pixels of nothing.
 	if _art != null and look == "":
 		_art.scale = Vector3.ONE * PICKUP_SCALE
+		# ...and the words stand clear of it, not across it.
+		prompt_height *= PICKUP_SCALE
 	EventBus.node_changed.connect(_on_node_changed)
 	_refresh()
 
