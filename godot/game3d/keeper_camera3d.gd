@@ -26,6 +26,13 @@ var _size := NEAR_SIZE
 var _focus := Vector3.ZERO
 var _initialised := false
 var _bounds := Rect2()
+## A place may have something out to sea worth looking at (the island: the old
+## wreck, west). Near that shore the camera leads the keepers toward it by up
+## to `lookout_reach` metres, easing in over the last `LOOKOUT_EASE` metres
+## before `lookout_from`. Still no camera stick: where you stand decides.
+var lookout_reach := 0.0
+var lookout_from := 0.0
+const LOOKOUT_EASE := 8.0
 
 func _ready() -> void:
 	projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -42,7 +49,7 @@ func set_targets(p_targets: Array[Node3D]) -> void:
 ## The walkable room on the ground plane (x, z). The camera never centres so
 ## close to an edge that it shows more outside than it has to.
 func apply_room_bounds(room: Rect2) -> void:
-	_bounds = room
+	_bounds = room.grow_side(SIDE_LEFT, lookout_reach + 1.0) if lookout_reach > 0.0 else room
 
 func _process(delta: float) -> void:
 	_track(delta)
@@ -55,6 +62,8 @@ func _track(delta: float) -> void:
 	if live.is_empty():
 		return
 	var desired_focus := _midpoint(live)
+	if lookout_reach > 0.0:
+		desired_focus.x -= lookout_reach * (1.0 - smoothstep(lookout_from - LOOKOUT_EASE, lookout_from, desired_focus.x))
 	var desired_size := _fit_size(live)
 	if not _initialised:
 		_focus = desired_focus

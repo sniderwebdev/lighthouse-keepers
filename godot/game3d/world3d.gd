@@ -16,6 +16,10 @@ class_name PlayableWorld3D
 @export_file("*.json") var terrain_data := ""
 ## For a room with no terrain file (an interior, whose floor is flat).
 @export var room_size := Vector2.ZERO
+## How far the camera leads out to sea near the west shore, and from what x
+## (KeeperCamera3D). Zero: it does not.
+@export var lookout_reach := 0.0
+@export var lookout_from := 0.0
 
 ## Where the terrain script stood grass, and in which palette colours. The
 ## weather plants and leans it (weather_rig.gd).
@@ -77,6 +81,8 @@ func _ready() -> void:
 	_set_backdrop(false)
 	_ground_everything()
 	_spawn_keepers()
+	_camera.lookout_reach = lookout_reach
+	_camera.lookout_from = lookout_from
 	_camera.apply_room_bounds(room)
 	_camera.set_targets(_local_keepers())
 	EventBus.net_slots_claimed.connect(_on_slots_claimed)

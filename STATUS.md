@@ -296,6 +296,18 @@ The author set a new direction (2026-12-10) and it is now law:
 - **Act 2 has an outline, and nothing else.** `design/ACT2_OUTLINE.md`,
   lead-authored 2026-12-12 at the author's request, proposal only: no code, no
   content in the build, not law. It ends with five decisions for the author.
+- **The old wreck is in the world (2026-12-12, lead's call).** CONTENT canon
+  put a wreck past the shoal and nothing stood there. `wreck.glb` (first
+  pass, scenery, no ink) stands on the shoal off the west sandbar; the shoal
+  light moved onto its deckhouse. So that it can be seen, the camera now leads
+  up to 7 m out to sea when the keepers are near the west shore
+  (`lookout_reach`/`lookout_from` on the island) — a CAMERA change on the
+  lead's judgment from captures, revert-clean, for the author to check.
+  `[VERIFIED 2026-12-12]`: art check 6/6; M1 10, M13 17, M14 16, M15 21,
+  M15-act1 26, act1_3d 15. Other suites not re-run after it; binaries predate
+  it. Known: the wreck is one flat colour and its bow reads as a pyramid; the
+  wider view shows a faint ruled line in the sea near x=0; she is not in view
+  from anywhere at high water.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 
