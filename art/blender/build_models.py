@@ -451,65 +451,6 @@ def rocks():
         lk.export("rock_%s" % "abc"[i])
 
 
-def wreck():
-    """The old wreck past the shoal (CONTENT canon: where the light answers from).
-
-    A coaster, long dead: heeled on the rocks with her bow up, planking gone
-    amidships so the ribs show, one mast stump, a deckhouse aft. Built lying
-    along +Y (bow) on an even keel; the heel and the lift of the bow are the
-    object's own rotation, so the game can stand her in the sea as she is.
-    Scenery — no ink (DESIGN section 6).
-    """
-    lk.reset(seed=11)
-    hull, deck = [], []
-    # the hull, in three runs: stern, the broken waist, the bow
-    hull.append(box((3.0, 3.2, 1.9), (0, -3.6, 0.95), mat(DARK)))
-    hull.append(box((2.7, 0.5, 1.6), (0, -5.3, 1.1), mat(DARK2)))                       # the counter
-    hull.append(box((3.0, 2.6, 1.9), (0, 2.4, 0.95), mat(DARK)))
-    bow = cone(1.5, 0.12, 3.0, (0, 5.2, 0.95), mat(DARK), verts=4, rot=(R(-90), 0, R(45)))
-    bow.scale = (1.0, 1.0, 0.9)
-    hull.append(bow)
-    hull.append(box((3.0, 3.0, 0.5), (0, -0.5, 0.25), mat(DARK2)))                      # the keel run under the waist
-    # ribs where the planking is gone
-    for k in range(6):
-        y = -1.8 + k * 0.52
-        for side in (-1, 1):
-            hull.append(box((0.14, 0.14, 1.5), (side * 1.38, y, 1.2), mat(ROCK2), rot=(0, R(side * 8), 0)))
-        if k % 2 == 0:
-            hull.append(box((2.76, 0.12, 0.12), (0, y, 1.84), mat(ROCK2)))              # a deck beam still across
-    # a strake or two still hanging on
-    hull.append(box((0.1, 1.9, 0.3), (1.46, -1.0, 1.55), mat(DARK2), rot=(0, 0, R(3))))
-    hull.append(box((0.1, 1.2, 0.3), (-1.46, 0.3, 0.9), mat(DARK2), rot=(R(6), 0, 0)))
-    # decks: grey, weathered, lighter than the hull so she reads from above
-    deck.append(box((2.8, 3.1, 0.12), (0, -3.6, 1.93), mat(ROCK3)))
-    deck.append(box((2.8, 2.5, 0.12), (0, 2.4, 1.93), mat(ROCK3)))
-    fore = cone(1.36, 0.1, 2.7, (0, 5.05, 1.93), mat(ROCK3), verts=4, rot=(R(-90), 0, R(45)))
-    fore.scale = (1.0, 1.0, 0.07)
-    deck.append(fore)
-    # bulwarks
-    for side in (-1, 1):
-        deck.append(box((0.1, 3.2, 0.35), (side * 1.45, -3.6, 2.1), mat(DARK2)))
-        deck.append(box((0.1, 2.6, 0.35), (side * 1.45, 2.4, 2.1), mat(DARK2)))
-    # the deckhouse aft, roof stove in on one corner; its door is the dark
-    deck.append(box((1.9, 1.8, 1.3), (0, -3.9, 2.6), mat(ROCK2)))
-    deck.append(box((2.1, 2.0, 0.12), (0, -3.9, 3.3), mat(DARK2), rot=(0, R(5), 0)))
-    deck.append(box((0.6, 0.06, 0.9), (0, -2.98, 2.45), mat(DARK)))
-    deck.append(box((0.4, 0.06, 0.3), (0.55, -2.98, 2.85), mat(DARK)))                  # the window the light shows from
-    deck.append(box((0.16, 0.16, 0.3), (0.95, -2.9, 3.05), mat(DARK)))                  # the lantern bracket, empty
-    # the mast: a stump, and what fell of it lying across the waist
-    deck.append(cyl(0.16, 2.6, (0, 1.6, 3.2), mat(SAND), verts=6, rot=(R(7), R(-5), 0)))
-    deck.append(cyl(0.13, 4.2, (0.5, -0.4, 2.0), mat(SAND), verts=6, rot=(R(84), 0, R(-16))))
-    deck.append(cyl(0.09, 2.4, (0, 6.6, 2.25), mat(SAND), verts=5, rot=(R(-78), 0, 0)))  # the bowsprit
-    # the windlass forward: the bell came up on this once and will again
-    deck.append(cyl(0.2, 1.0, (0, 3.9, 2.2), mat(DARK2), verts=6, rot=(0, R(90), 0)))
-    for side in (-1, 1):
-        deck.append(box((0.14, 0.3, 0.5), (side * 0.6, 3.9, 2.2), mat(DARK)))
-    o = lk.join("wreck", hull + deck)
-    # heeled to starboard on the rocks, bow lifted
-    o.rotation_euler = (R(7), R(21), 0)
-    lk.export("wreck")
-
-
 # ---- THE TEST SEA (PLAN M17) -------------------------------------------------
 # Story-free, like the feel room: a beach on the east, a pier, open water west
 # of it and rocks lying just under the surface. Where the boat is tuned.
@@ -730,34 +671,6 @@ def slip():
         oared.append(box((0.16, 0.55, 0.035), (side * 0.22, -0.95, 0.18), mat(CREAM)))
     place("hull_oared", oared)
     lk.export("slip")
-
-
-def crab():
-    """The neighbour. A character, so it is inked; its legs are separate so it
-    can scuttle by code."""
-    lk.reset()
-    root = lk.empty("crab")
-    shell = [ball(0.3, (0, 0.1, 0.36), mat(CORAL1), sub=2, scale=(1, 1, 0.92)),
-             cone(0.22, 0.0, 0.34, (0.05, 0.24, 0.6), mat(CORAL2), verts=7, rot=(R(-35), 0, 0)),
-             torus(0.2, 0.05, (0, -0.1, 0.3), mat(CREAM), seg=8, rot=(R(75), 0, 0)),
-             ball(0.17, (0, -0.2, 0.18), mat(CORAL2), sub=2, scale=(1.2, 1, 0.7))]
-    for dx in (-0.08, 0.08):
-        shell.append(cyl(0.02, 0.18, (dx, -0.3, 0.32), mat(CORAL2), verts=5))
-        shell.append(ball(0.05, (dx, -0.3, 0.43), mat(DARK)))
-    groups = [lk.join("body", shell, (0, 0, 0.15), root)]
-    for name, dx in (("claw_l", -0.28), ("claw_r", 0.28)):
-        parts = [ball(0.12, (dx, -0.36, 0.15), mat(CORAL1), sub=1, scale=(1, 1.3, 0.8)),
-                 cone(0.07, 0.0, 0.16, (dx * 0.9, -0.5, 0.17), mat(CORAL2), verts=5, rot=(R(90), 0, 0))]
-        groups.append(lk.join(name, parts, (dx * 0.6, -0.22, 0.15), root))
-    for name, dx in (("legs_l", -1), ("legs_r", 1)):
-        parts = []
-        for k in range(3):
-            parts.append(cyl(0.025, 0.26, (dx * (0.26 + 0.03 * k), -0.08 + 0.13 * k, 0.09), mat(CORAL2), verts=5,
-                             rot=(0, R(55 * dx), 0)))
-        groups.append(lk.join(name, parts, (dx * 0.16, 0.05, 0.15), root))
-    for g in groups:
-        lk.ink(g, 0.03)
-    lk.export("crab")
 
 
 # ---- the island: its ground --------------------------------------------------
@@ -1326,6 +1239,7 @@ if __name__ == "__main__" and os.environ.get("LK_ONLY"):
         globals()[name]()
     print("LK_BUILD_OK")
 elif __name__ == "__main__":
+    # The crab and the wreck are generated models now: art/blender/generated.py.
     keeper("a")
     keeper("b")
     crate()
@@ -1340,7 +1254,6 @@ elif __name__ == "__main__":
     driftwood()
     kelp()
     rocks()
-    crab()
     island()
     brass_scrap()
     glass_shard()
@@ -1353,7 +1266,6 @@ elif __name__ == "__main__":
     oil_store()
     oil_pump()
     bell_rope()
-    wreck()
     sea_room()
     skiff()
     slip()

@@ -1,0 +1,25 @@
+{
+ "made": "2026-12-12",
+ "concept": {
+  "service": "FLUX (api.bfl.ai)",
+  "endpoint": "/v1/flux-2-pro",
+  "prompt": "A friendly hermit crab: coral-orange body, two big claws, four visible legs, two eyes on short stalks, carrying a spiral cream-and-purple seashell on its back, sitting on nothing. Stylized low-poly 3D game character model, chunky faceted flat-shaded polygons, flat solid colours with no texture detail, toy-like proportions, single subject centred, full figure visible, three-quarter front view from slightly above, soft even studio lighting, plain light grey background, no ground shadow, no text.",
+  "width": 1024,
+  "height": 1024,
+  "seed": 7,
+  "output_format": "png"
+ },
+ "model": {
+  "service": "Meshy (api.meshy.ai)",
+  "endpoint": "/openapi/v2/image-to-3d",
+  "input": "concept.png",
+  "ai_model": "latest",
+  "texture_model": "meshy-7",
+  "texture_resolution": "2k",
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 5000,
+  "task_id": "01a26d89-3e86-7079-b3a3-df82be20f1e3"
+ },
+ "note": "source.glb is what the service returned, unedited. art/blender/generated.py turns it into the game's model."
+}

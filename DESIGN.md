@@ -218,6 +218,30 @@ noise, in code); the palette still supplies every colour the sea and sky start
 from; the weather adds **no light** (three warm lights, still); and it is
 presentation only — the tide's real reach is still the server's line.
 
+### 6b. Generated models **[v3.2 — author, 2026-12-12]**
+
+Some shapes are beyond what a modelling script draws well: living things, and
+things with a history (a wreck, a bell, a chest). Those may be **generated** —
+a concept image drawn by an image service, turned into a model by a 3D
+service — and used **as delivered, texture and all**. The author chose this
+from an in-engine line-up of scripted against generated ("whatever you
+recommend on all"); the lead's recommendation was: generated, as delivered,
+starting with the crab and the wreck, keepers once one is shown walking.
+
+What this changes, and only for generated models:
+- "No photo textures" does not apply to them: their colour is the image the
+  service painted. The *concept* is still asked for in the palette's colours
+  and in the faceted, flat-colour style, so they sit in the same world.
+- "Every model comes from a script" becomes "every model comes from a recorded
+  recipe": `art/generated/<name>/` holds the concept image, the exact prompts
+  and settings (`recipe.json`) and the file the service returned, unedited;
+  `art/blender/generated.py` is the one script that stands it in the game.
+
+What it does not change: characters still carry the ink outline and nothing
+else does; the warm/cool law; three warm lights; terrain, buildings and
+anything tied to collision or the tide stay scripted; sea, sky and weather
+stay shaders. A generated model is never hand-edited — change the recipe.
+
 **Camera:** fixed top-down 3/4, orthographic, looking north. No player camera
 control. Gameplay framing puts a keeper at roughly 6–7% of screen height.
 

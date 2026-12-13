@@ -1,0 +1,25 @@
+{
+ "made": "2026-12-12",
+ "concept": {
+  "service": "FLUX (api.bfl.ai)",
+  "endpoint": "/v1/flux-2-pro",
+  "prompt": "The wreck of a small old wooden fishing ship, broken in two and leaning over, dark weathered purple-brown planks, exposed ribs at the break, a stump of a mast, a small deckhouse with one window, a few barnacles, resting on a low patch of dark rock. Stylized low-poly 3D game prop. Stylized low-poly 3D game character model, chunky faceted flat-shaded polygons, flat solid colours with no texture detail, toy-like proportions, single subject centred, full figure visible, three-quarter front view from slightly above, soft even studio lighting, plain light grey background, no ground shadow, no text.",
+  "width": 1024,
+  "height": 1024,
+  "seed": 7,
+  "output_format": "png"
+ },
+ "model": {
+  "service": "Meshy (api.meshy.ai)",
+  "endpoint": "/openapi/v2/image-to-3d",
+  "input": "concept.png",
+  "ai_model": "latest",
+  "texture_model": "meshy-7",
+  "texture_resolution": "2k",
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 9000,
+  "task_id": "01a26d89-46ce-7538-8237-f43c4545835c"
+ },
+ "note": "source.glb is what the service returned, unedited. art/blender/generated.py turns it into the game's model."
+}

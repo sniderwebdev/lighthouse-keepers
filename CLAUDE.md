@@ -14,6 +14,8 @@ seems wrong, stop and ask rather than silently deviating.
 - **Nakama 3.x** server, **TypeScript runtime** in `nakama/` (tsc → `nakama/build/`).
 - **nakama-godot** addon for the client (`godot/addons/com.heroiclabs.nakama/`).
 - Local stack via `docker-compose.yml` at repo root (Nakama + Postgres).
+- **FLUX** (api.bfl.ai) for concept images and **Meshy** (api.meshy.ai) for
+  generated models, rigging and animation clips — DESIGN.md §6b.
 - **Blender 4.5 LTS** for all models, driven by script and run headless
   (`/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup
   --python …`). Sources in `art/blender/`, glTF output in `godot/assets/models/`.
@@ -88,7 +90,8 @@ The move to 3D changes none of this: no camera stick, no aiming, no cursor.
   beam, glass). Solid things that move are moved from code: transforms,
   `MultiMesh` instances, ordinary materials.
 - **Palette is locked — as material colours.** Every material's base colour
-  comes from the ramps in `DESIGN.md` §6. No photo textures. Screen pixels are
+  comes from the ramps in `DESIGN.md` §6. No photo textures (generated models
+  excepted — §6b). Screen pixels are
   lit, so they are not expected to be on-ramp; materials are.
 - **The warm/cool law applies to lights.** Every light source is warm and means
   something (lamp, lantern, window, hearth, story object). At most three per
@@ -96,7 +99,16 @@ The move to 3D changes none of this: no camera stick, no aiming, no cursor.
 - **The sky is the tide UI.** Sun/moon, ambient and sea tint are derived from
   `WorldState.tide` via the dusk ramp, and the water plane rises with it — do
   not build a separate tide meter.
-- **Models come from scripts.** Every model is produced by a Blender Python
+- **Generated models are allowed, by recipe (DESIGN.md §6b, author
+  2026-12-12).** A living thing or a storied prop may be generated (concept
+  image → 3D service) and used as delivered, texture included. Its recipe —
+  concept image, prompts and settings, the service's unedited file — is
+  committed under `art/generated/<name>/`, and `art/blender/generated.py` is
+  the only thing that turns it into `godot/assets/models/<name>.glb`. Never
+  hand-edit one; change the recipe. Prompts sent to a service describe the
+  model only — nothing about the author or the project. API keys are read from
+  the author's own file at call time and never enter the repo or a log.
+- **Everything else comes from scripts.** Every other model is produced by a Blender Python
   script under `art/blender/` and exported to glTF. A model that exists only as
   a hand-saved file is not in the repo. Animation is by rig or by code, never by
   swapping meshes per frame.

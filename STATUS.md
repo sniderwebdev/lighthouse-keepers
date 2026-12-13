@@ -350,6 +350,19 @@ The author set a new direction (2026-12-10) and it is now law:
   Known: the slip sits at the east edge of the screen and reads as a first
   pass; after sealing a step the board keeps focus on the sealed card (as it
   always has); there is nowhere to row from the island yet.
+- **Generated models (DESIGN §6b, author 2026-12-12).** The crab and the
+  wreck are now generated (FLUX concept → Meshy model), used as delivered.
+  Recipes in `art/generated/`; `art/blender/generated.py` stands them in the
+  game; `tools/build_models.sh` runs it after the scripted build; the service
+  client is `tools/gen/` (keys read from the author's file, never stored).
+  `[VERIFIED 2026-12-12]` after a full rebuild: art check 6/6, M13 17, 3D Act 1
+  suite 26, act1_3d 15, M16 43, M18 18. Others NOT re-run. Look judged from
+  in-engine captures of both on the island; the shoal light was moved to the
+  new deckhouse window by eye.
+  Known: the generated crab is one piece — it bobs and sways, the claw wave is
+  gone. The wreck stands 7.8 m tall and throws a long shadow over the west
+  sandbar at dusk. Rigged, animated keepers are generated and stored
+  (`art/generated/keeper_*`) but NOT in the game yet.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 
