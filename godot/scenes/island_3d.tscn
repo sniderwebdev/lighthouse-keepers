@@ -26,6 +26,10 @@
 [ext_resource type="Script" path="res://game3d/test_marker3d.gd" id="99"]
 [ext_resource type="PackedScene" path="res://assets/models/wreck.glb" id="60"]
 [ext_resource type="PackedScene" path="res://game3d/sea_chest3d.tscn" id="30"]
+[ext_resource type="PackedScene" path="res://assets/models/slip.glb" id="61"]
+[ext_resource type="PackedScene" path="res://game3d/elios_boat3d.tscn" id="62"]
+[ext_resource type="Script" path="res://game3d/boat3d.gd" id="63"]
+[ext_resource type="Script" path="res://game3d/milestone_post3d.gd" id="64"]
 [ext_resource type="PackedScene" path="res://assets/models/carry_mark.glb" id="31"]
 
 [sub_resource type="BoxShape3D" id="wall_x"]
@@ -674,3 +678,58 @@ transform = Transform3D(1.0000, 0, -0.0000, 0, 1, 0, 0.0000, 0, 1.0000, 10.45, 0
 script = ExtResource("99")
 marker_id = "bell_rope_01"
 face = Vector2(-1, 0)
+
+[node name="Slip" parent="." instance=ExtResource("61")]
+
+[node name="SlipPlans" type="Area3D" parent="." groups=["grounded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.6, 0, 11.0)
+script = ExtResource("64")
+chain = "boat"
+verb_text = "Read Elio's plans"
+
+[node name="elios_boat" parent="Actors" instance=ExtResource("62")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 60.5, 0, 11.0)
+object_id = "elios_boat"
+
+[node name="EliosBoat" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 0, 38.2)
+script = ExtResource("63")
+boat_id = "elios_boat"
+
+[node name="PierHeadLanding" type="Marker3D" parent="." groups=["grounded", "landing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, 37.4)
+metadata/radius = 3.8
+
+[node name="tm_isle_slip" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.6, 0, 12.2)
+script = ExtResource("99")
+marker_id = "isle_slip"
+face = Vector2(0, -1)
+
+[node name="tm_isle_boat_a" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, 13.4)
+script = ExtResource("99")
+marker_id = "isle_boat_a"
+face = Vector2(0, -1)
+
+[node name="tm_isle_boat_b" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, 8.6)
+script = ExtResource("99")
+marker_id = "isle_boat_b"
+face = Vector2(0, 1)
+
+[node name="tm_isle_slip_foot_a" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, 29.2)
+script = ExtResource("99")
+marker_id = "isle_slip_foot_a"
+
+[node name="tm_isle_slip_foot_b" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, 26.2)
+script = ExtResource("99")
+marker_id = "isle_slip_foot_b"
+
+[node name="tm_isle_slip_foot" type="Marker3D" parent="." groups=["grounded"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 0, 26.8)
+script = ExtResource("99")
+marker_id = "isle_slip_foot"
+face = Vector2(0, 1)

@@ -57,7 +57,7 @@ signal dialogue_requested(npc_id: String, slot: String, input_prefix: String)
 signal log_book_requested(slot: String, input_prefix: String)
 
 ## A keeper read the board in the tower.
-signal milestone_board_requested(slot: String, input_prefix: String)
+signal milestone_board_requested(slot: String, input_prefix: String, chain_id: String)
 
 ## A keeper held interact at a bench. Carries the pad prefix, because the wheel
 ## is aimed with the same stick that opened it.

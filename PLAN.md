@@ -620,9 +620,24 @@ Feel first, then place, then story — the order Act 1's 3D rebuild took.
     faint shapes under the water at dusk and at night, with or without it, and
     the lantern lights very little water. Making the dark sea hide them, so
     that the bow light is what finds them, is M19's job and is unsolved.
-- **M18 — The slip and the boat chain.** Elio's slip behind the cottage; the
-  hull in five states (keel and ribs → planking → pitch → oars → bow bracket);
-  the launch as a two-person carry (or alone, with a roller, slower).
+- **M18 — The slip and the boat chain. BUILT 2026-12-12**
+  (`tools/verify_m18.sh`). Elio's slip, east of the tower; the hull in five
+  states (keel and ribs → planking → pitch → oars → bow bracket); the launch
+  as a two-person carry, or alone on the rollers, slower.
+  - Five milestones in a second chain (`MilestoneDef.chain = "boat"`), opened
+    by `lamp_lit`, costing existing items only. Elio's plans at the slip open
+    the SAME board screen on that list (header "ACT TWO · THE BOAT"): same
+    layout and focus order as the mock, different steps. Lead's call.
+  - `CarryDef` gained `requires_flag`, `solo` and `floats`. A solo carry goes
+    ahead of the one keeper at 0.3× walking speed (two: 0.6×).
+  - Set on the slip's foot (dry only at LOW water) she is `boat_launched`, and
+    `elios_boat` in `BOATS` lies at the pier end, boardable.
+  - A keeper holding something can now always set it down without turning to
+    face it (`Interactor3D`): applies to the sea chest too.
+  - `debug_grant` RPC (dev only) so late mechanics can be tested without an
+    hour of gathering.
+  - Not done: on the island the sea inside the room is a few metres wide, so
+    she can be boarded but there is nowhere to row. Rowing out is M19.
 - **M19 — Crossing the shoal.** The channel and its tide window; `ENTER_ZONE`
   (opcode 12) for who rows and who lights; grounding sets the boat back at the
   pier with its cargo; mist takes two, a gale closes the sea; the beam as the

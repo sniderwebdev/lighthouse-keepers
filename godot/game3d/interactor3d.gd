@@ -40,6 +40,12 @@ func _choose() -> Interactable3D:
 	for candidate in _candidates:
 		if not is_instance_valid(candidate) or not candidate.can_interact():
 			continue
+		# What you already have hold of is what your button is for, whichever
+		# way you happen to be facing: you should never have to turn round to
+		# put something down.
+		var held := candidate as Carryable3D
+		if held != null and held.holders().has(_keeper.slot):
+			return candidate
 		var there := Vector2(candidate.global_position.x, candidate.global_position.z)
 		var offset := there - here
 		var distance := offset.length()

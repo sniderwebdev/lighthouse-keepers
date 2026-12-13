@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MilestoneDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/milestone_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "boat_bracket"
+chain = "boat"
+display_name = "Fit the Bow Bracket"
+description = "A hook for a lantern, out over the water. Somebody has to see the rocks first."
+required_flags = PackedStringArray("boat_oared")
+cost = {"brass_scrap": 1, "glass_shard": 1}
+on_complete_flags = PackedStringArray("boat_ready")
+visual_state = "boat_ready"
+is_lamp_relight = false

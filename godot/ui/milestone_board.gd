@@ -32,6 +32,11 @@ var _prefix := ""
 var _cards: Array[Button] = []
 var _open := false
 
+## The same board, a second list: the slip's (PLAN M18). Same layout, same
+## focus order, different steps — no new screen.
+const HEADERS := { "tower": "ACT ONE · THE RELIGHTING", "boat": "ACT TWO · THE BOAT" }
+var _chain_id := "tower"
+
 func _ready() -> void:
 	visible = false
 	EventBus.milestone_changed.connect(_on_world_changed)
@@ -41,7 +46,8 @@ func _ready() -> void:
 func is_open() -> bool:
 	return _open
 
-func open(slot: String, input_prefix: String) -> void:
+func open(slot: String, input_prefix: String, chain_id: String = "tower") -> void:
+	_chain_id = chain_id
 	_slot = slot
 	_prefix = input_prefix
 	_rebuild()
@@ -50,7 +56,7 @@ func open(slot: String, input_prefix: String) -> void:
 	EventBus.ui_modal_changed.emit(true)
 	_focus_current()
 	_log("opened; %d/%d sealed" % [
-		MilestoneRegistry.sealed_count(), MilestoneRegistry.chain().size(),
+		MilestoneRegistry.sealed_count(_chain_id), MilestoneRegistry.chain(_chain_id).size(),
 	])
 
 func close() -> void:
@@ -109,9 +115,9 @@ func _rebuild() -> void:
 		child.queue_free()
 	_cards.clear()
 
-	var chain := MilestoneRegistry.chain()
-	_header.text = "ACT ONE · THE RELIGHTING"
-	_progress.text = "%d / %d SEALED" % [MilestoneRegistry.sealed_count(), chain.size()]
+	var chain := MilestoneRegistry.chain(_chain_id)
+	_header.text = HEADERS.get(_chain_id, "")
+	_progress.text = "%d / %d SEALED" % [MilestoneRegistry.sealed_count(_chain_id), chain.size()]
 
 	for def in chain:
 		var card := Button.new()
@@ -140,7 +146,7 @@ func _rebuild() -> void:
 		_rows.add_child(card)
 		_cards.append(card)
 
-	_show_detail(MilestoneRegistry.current())
+	_show_detail(MilestoneRegistry.current(_chain_id))
 
 func _on_card_focused(milestone_id: String) -> void:
 	_show_detail(MilestoneRegistry.get_def(milestone_id))
@@ -210,7 +216,7 @@ func _cost_chip(item_id: String, need: int) -> Control:
 ## Opens on the step you are actually on, so the first thing under the thumb is
 ## the thing you came to do.
 func _focus_current() -> void:
-	var current := MilestoneRegistry.current()
+	var current := MilestoneRegistry.current(_chain_id)
 	if current != null and _restore_focus(current.id):
 		return
 	if not _cards.is_empty():

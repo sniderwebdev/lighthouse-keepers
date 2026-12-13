@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MilestoneDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/milestone_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "boat_oars"
+chain = "boat"
+display_name = "Shape the Oars"
+description = "Two of them. He kept two of everything."
+required_flags = PackedStringArray("boat_pitched")
+cost = {"driftwood": 4, "patch_kit": 1}
+on_complete_flags = PackedStringArray("boat_oared")
+visual_state = "boat_oared"
+is_lamp_relight = false

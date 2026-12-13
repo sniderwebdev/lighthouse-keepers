@@ -10,8 +10,17 @@ class_name Carryable3D
 ## and where it comes to rest is whatever the world answers.
 
 @export var object_id: String = ""
+## What the button says before anyone has hold of it.
+@export var take_text: String = "Take an end"
+## How near a keeper must stand. A long thing is taken from further off.
+@export var take_reach := 2.0
 
 const LIFT_HEIGHT := 0.55
+## Moved by one keeper alone (the world says which things allow it): it goes
+## ahead of them, and slowly. Feel values, the lead's first guess.
+const SOLO_AHEAD := 1.4        ## mirrors CARRY_SOLO_AHEAD in match_handler.ts
+const SOLO_SPEED_SCALE := 0.3
+const SOLO_LIFT := 0.12
 const FOLLOW := 14.0
 const SLOTS: Array[String] = [Command.SLOT_A, Command.SLOT_B]
 
@@ -22,7 +31,7 @@ var _was_lifted := false
 
 func _ready() -> void:
 	super()
-	reach = 2.0
+	reach = take_reach
 	prompt_height = 1.5
 	var up: Node = get_parent()
 	while up != null and not (up is PlayableWorld3D):
@@ -31,6 +40,9 @@ func _ready() -> void:
 	_body_shape = get_node_or_null("Body/Shape") as CollisionShape3D
 	_model = get_node_or_null("Model") as Node3D
 	EventBus.carry_changed.connect(_on_carry_changed)
+	# A thing that is not there yet (a boat still being built) is not in the way.
+	visibility_changed.connect(_refresh_body)
+	_refresh_body.call_deferred()
 	_snap_to_rest()
 	# The join snapshot arrived before this node existed; say what it found, the
 	# same way a later change would.
@@ -43,17 +55,20 @@ func _state() -> Dictionary:
 func holders() -> Array:
 	return _state().get("held", [])
 
+func is_solo() -> bool:
+	return bool(_state().get("solo", false))
+
 func is_lifted() -> bool:
-	return holders().size() == 2
+	return holders().size() == 2 or (is_solo() and holders().size() == 1)
 
 func is_placed() -> bool:
 	return bool(_state().get("placed", false))
 
 func can_interact() -> bool:
-	return not is_placed() and not _state().is_empty()
+	return not is_placed() and not _state().is_empty() and is_visible_in_tree()
 
 func prompt_for(keeper: Keeper3D) -> String:
-	var text := "Take an end"
+	var text := take_text
 	if holders().has(keeper.slot):
 		text = "Set it down" if is_lifted() else "Let go — it takes two"
 	elif holders().size() == 1:
@@ -79,9 +94,15 @@ func _on_carry_changed(p_id: String) -> void:
 		for slot in SLOTS:
 			var keeper := _world.keeper_for(slot)
 			if keeper != null:
-				keeper.set_carrying(object_id, is_lifted() and holders().has(slot))
+				keeper.set_carrying(
+					object_id, is_lifted() and holders().has(slot),
+					SOLO_SPEED_SCALE if holders().size() == 1 else Keeper3D.CARRY_SPEED_SCALE,
+				)
+	_refresh_body()
+
+func _refresh_body() -> void:
 	if _body_shape != null:
-		_body_shape.set_deferred("disabled", is_lifted())
+		_body_shape.set_deferred("disabled", is_lifted() or not is_visible_in_tree())
 
 func _rest_position() -> Vector3:
 	var s := _state()
@@ -109,6 +130,12 @@ func _process(delta: float) -> void:
 			var across := b.global_position - a.global_position
 			if across.length() > 0.2:
 				yaw = atan2(-across.z, across.x)   # long axis runs keeper to keeper
+	elif held.size() == 1 and is_solo() and _world != null:
+		var one := _world.keeper_for(held[0])
+		if one != null:
+			var ahead := one.facing_vector()
+			want = one.global_position + Vector3(ahead.x, 0.0, ahead.y) * SOLO_AHEAD + Vector3(0, SOLO_LIFT, 0)
+			yaw = atan2(-ahead.y, ahead.x)
 	elif held.size() == 1:
 		# One end up, going nowhere: it reads as "this needs somebody else".
 		tilt = 0.16 + 0.03 * sin(Time.get_ticks_msec() / 160.0)

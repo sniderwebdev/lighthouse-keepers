@@ -432,6 +432,54 @@ here is. We'll hear it, and we'll answer.
 - Page 3 is the only place the two voices meet. The closing instruction is
   what the Act 2 climax rests on.
 
+### Act 2 — Elio's slip and the boat (lead-authored, 2026-12-12; PLAN M18)
+
+In the game. The author's to cut or rewrite, like everything below the line.
+
+Canon: east of the tower, under nine years of marram, is the slip Elio
+launched from, and on it the ribs of the boat he did not take. His plans are
+still nailed to a post beside it. The lit lamp is what opens it: until then
+the plans can be read and nothing can be begun.
+
+The five steps (a second list on the same board; every cost is something Act 1
+already taught the keepers to find or make — no new items):
+
+| Step | Costs | Board line |
+|---|---|---|
+| Lay the Keel | 8 driftwood | Nine years under the marram and the old ribs still know their shape. They want a spine. |
+| Plank Her | 6 driftwood, 2 brass scrap | Board over board, brass through both. She starts to look like something that floats. |
+| Pitch the Seams | 2 lamp oil, 2 kelp | Kelp ash and lamp oil, hot. It smells like every harbour there ever was. |
+| Shape the Oars | 4 driftwood, 1 patch kit | Two of them. He kept two of everything. |
+| Fit the Bow Bracket | 1 brass scrap, 1 glass shard | A hook for a lantern, out over the water. Somebody has to see the rocks first. |
+
+The launch: built, she is taken down the slip and set on the last of the sand
+at low water; the tide floats her and she lies at the pier end. An end each
+is the quick way. One keeper alone can do it, on the rollers, at about half
+the pace — routine progress never needs both (DESIGN §5).
+
+Prompts: "Read Elio's plans" · "Take her down the slip" · "Take the other end"
+· "Set it down" · "Take the oars" · "Sit in the bow" · "Step ashore".
+
+Board header: "ACT TWO · THE BOAT".
+
+Keeper's log:
+- boat_keel: "We found Elio's slip under the marram, and the ribs of the boat
+  he did not take. Tonight she has a keel again."
+- boat_planking: "Planked her. We keep walking round her to look."
+- boat_pitch: "Pitched the seams. Our hands will smell of it for a week."
+- boat_oars: "Two oars, shaped and matched. We argued about which was the
+  good one."
+- boat_bracket: "The lantern bracket is on her bow. She is a boat. All she
+  wants now is the water."
+- the launch: "We took her down the slip and set her on the last of the sand.
+  The tide came in and lifted her off as if it had been waiting."
+
+Departures from the approved outline, for the author to overrule: the outline
+had heavy timber, planks and pitch as their own items, and the launch at high
+water. Built: existing items only, and a launch at LOW water (the foot of the
+slip is under the sea at any other time, and a keeper standing there is
+caught by it).
+
 ### Story audit, 2026-12-11 (lead)
 
 Read in play order against the author's rules above. Changes, all to

@@ -25,9 +25,50 @@ func _ready() -> void:
 	_on_storm_changed(WorldState.storm)
 	_tide.phase_changed.connect(_say_flood_line)
 	_budget_lights.call_deferred()
+	_show_slip.call_deferred()
 
 func _on_flag_changed(_flag: String, _value: bool) -> void:
 	_budget_lights.call_deferred()
+	_show_slip()
+
+## Elio's slip (PLAN M18): which state of the hull is on it, whether she is
+## there to be taken down, and whether she is in the water. Read straight from
+## the world's flags, like every other restoration (DESIGN §4).
+const HULL_STATES: Array = [
+	["hull_oared", "boat_oared"], ["hull_pitched", "boat_pitched"],
+	["hull_planked", "boat_planked"], ["hull_keel", "boat_keel_laid"],
+]
+
+func _show_slip() -> void:
+	var slip := get_node_or_null("Slip") as Node3D
+	if slip == null:
+		return
+	var ready := WorldState.has_flag("boat_ready")
+	var launched := WorldState.has_flag("boat_launched")
+	var showing := "hull_old"
+	if ready:
+		showing = ""
+	else:
+		for pair: Array in HULL_STATES:
+			if WorldState.has_flag(String(pair[1])):
+				showing = String(pair[0])
+				break
+	for part in ["hull_old", "hull_keel", "hull_planked", "hull_pitched", "hull_oared"]:
+		var node := slip.find_child(part, true, false) as Node3D
+		if node != null:
+			node.visible = part == showing
+	var on_slip := get_node_or_null("Actors/elios_boat") as Node3D
+	if on_slip != null:
+		on_slip.visible = ready and not launched
+	var afloat := get_node_or_null("EliosBoat") as Node3D
+	if afloat != null:
+		afloat.visible = launched
+	var state := "afloat at the pier" if launched else ("ready on the slip" if ready else showing)
+	if state != _slip_state:
+		_slip_state = state
+		print("%.3f [slip] %s" % [Time.get_unix_time_from_system(), state])
+
+var _slip_state := ""
 
 ## Three warm lights, never four. Once the lamp is lit it floods the yard, so
 ## the cottage's window stops being a light SOURCE (the glass still glows) and

@@ -228,9 +228,9 @@ func facing_vector() -> Vector2:
 	return Vector2(cos(angle), -sin(angle))
 
 ## Told by the thing being carried (Carryable3D), from what the world said.
-func set_carrying(object_id: String, carrying: bool) -> void:
+func set_carrying(object_id: String, carrying: bool, speed_scale: float = CARRY_SPEED_SCALE) -> void:
 	if carrying:
-		_carrying[object_id] = true
+		_carrying[object_id] = speed_scale
 	else:
 		_carrying.erase(object_id)
 
@@ -316,8 +316,8 @@ func _drive(delta: float) -> void:
 		wish = wish.normalized()
 
 	var speed := Tuning.get_value("walk_speed") / PX_PER_M * (SOAKED_SPEED_SCALE if is_soaked else 1.0)
-	if is_carrying():
-		speed *= CARRY_SPEED_SCALE
+	for held: Variant in _carrying.values():
+		speed *= float(held)
 	var wanted := Vector3(wish.x, 0.0, wish.y) * speed
 	var rate := ACCEL if wish != Vector2.ZERO else DECEL
 	velocity = velocity.move_toward(wanted, rate * delta)

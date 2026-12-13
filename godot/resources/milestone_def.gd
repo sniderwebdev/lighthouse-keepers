@@ -4,6 +4,8 @@ class_name MilestoneDef
 ## res://content/milestones/. on_complete_flags drive both story gating and the
 ## visual swap (set_visual_state) so the lighthouse transforms as you progress.
 @export var id: String
+## Which list this step belongs to: "tower" (Act 1) or "boat" (Act 2's slip).
+@export var chain: String = "tower"
 @export var display_name: String
 ## Board flavour, authored in CONTENT.md. One or two lines; shown on the card.
 @export_multiline var description: String = ""

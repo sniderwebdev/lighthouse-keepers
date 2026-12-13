@@ -79,6 +79,10 @@ func seat_of(slot: String) -> String:
 		return "bow"
 	return ""
 
+## A boat that is not in the water yet is not there to be boarded.
+func can_interact() -> bool:
+	return is_visible_in_tree()
+
 func plane_position() -> Vector2:
 	return Vector2(global_position.x, global_position.z)
 
@@ -183,7 +187,7 @@ func _keeper_in(seat: String) -> Keeper3D:
 
 func _physics_process(delta: float) -> void:
 	var s := _state()
-	if s.is_empty() or _world == null:
+	if s.is_empty() or _world == null or not is_visible_in_tree():
 		return
 	var rower := _keeper_in("oars")
 	var bow := _keeper_in("bow")

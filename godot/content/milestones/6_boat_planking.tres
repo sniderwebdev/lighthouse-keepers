@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MilestoneDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/milestone_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "boat_planking"
+chain = "boat"
+display_name = "Plank Her"
+description = "Board over board, brass through both. She starts to look like something that floats."
+required_flags = PackedStringArray("boat_keel_laid")
+cost = {"driftwood": 6, "brass_scrap": 2}
+on_complete_flags = PackedStringArray("boat_planked")
+visual_state = "boat_planked"
+is_lamp_relight = false

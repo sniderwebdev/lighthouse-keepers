@@ -332,6 +332,24 @@ The author set a new direction (2026-12-10) and it is now law:
   do not sit or pull; a remote boat's heading is inferred from her travel; two
   keepers sent to one unfaced marker by `go_both` oscillate (harness quirk,
   worked round in the verifier, not fixed); the island has no boat yet.
+- **M18, Elio's slip and the boat chain, is built (2026-12-12).** See PLAN
+  "ACT 2 LADDER" for what changed. `[VERIFIED 2026-12-12]`
+  `tools/verify_m18.sh` 18/18: before the lamp is lit the keel is locked even
+  with a full basket and there is no boat to take; five steps seal in order
+  and the hull changes each time; one keeper takes her down alone (11.8 s) and
+  two do it faster (7.7 s); set on the slip's foot she is launched, lies at
+  the pier, can be boarded, and the world remembers; online, B's machine
+  shows the keel A laid. Look judged from one sheet of four captures.
+  Regression after it, same day: art check 6/6; M0 9, M1 10, M5 13, M7 18,
+  M13 17, M14 16, M15 21, M15-act1 26, act1_3d 15, storm 25, M17 26. M2–M4,
+  M6, M9, M10, M16, drop-in and the built-binary check (M8) NOT re-run;
+  binaries predate the wreck, the boat and the slip.
+  Lead's judgments to check: the board is reused for a second list; costs use
+  existing items only and the launch is at LOW water (both depart from the
+  outline — CONTENT.md says how); the content text is lead-authored.
+  Known: the slip sits at the east edge of the screen and reads as a first
+  pass; after sealing a step the board keeps focus on the sealed card (as it
+  always has); there is nowhere to row from the island yet.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 

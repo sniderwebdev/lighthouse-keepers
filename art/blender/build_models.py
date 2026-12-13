@@ -652,6 +652,86 @@ def skiff():
     lk.export("skiff")
 
 
+# ---- ELIO'S SLIP (DESIGN section 7 Act 2, PLAN M18) --------------------------
+SLIP_X, SLIP_Z0, SLIP_Z1 = 60.5, 9.6, 29.4
+SLIP_HULL_Z = 11.0
+
+
+def slip():
+    """The slip Elio launched from, and the boat on it as she is built.
+
+    Made in the island's own coordinates (it lies on the island's ground), so
+    the scene stands it at the origin. The hull is five parts, one per state
+    of the build, shown one at a time by the world's flags. Scenery: no ink.
+    """
+    lk.reset(seed=31)
+    def at(x, z, lift=0.0):
+        return (x, -z, isle_h(x, z) + lift)
+    ways = []
+    # two rails down the slope, in short lengths so they follow the ground
+    z = SLIP_Z0
+    while z < SLIP_Z1:
+        z2 = min(z + 1.6, SLIP_Z1)
+        zm = (z + z2) / 2
+        pitch = math.atan2(isle_h(SLIP_X, z2) - isle_h(SLIP_X, z), z2 - z)
+        for side in (-0.55, 0.55):
+            ways.append(box((0.14, z2 - z + 0.06, 0.12), at(SLIP_X + side, zm, 0.1), mat(DARK2), rot=(-pitch, 0, 0)))
+        ways.append(box((1.7, 0.2, 0.1), at(SLIP_X, zm, 0.03), mat(ROCK2), rot=(-pitch, 0, R(random.uniform(-3, 3)))))
+        z = z2
+    # rollers lying by the top, and the marram that had it for nine years
+    for k in range(3):
+        ways.append(cyl(0.1, 1.5, at(SLIP_X + 1.7, SLIP_HULL_Z - 0.6 + k * 0.5, 0.12), mat(SAND), verts=6, rot=(0, R(90), R(8 * k))))
+    for k in range(46):
+        x = SLIP_X + random.choice((-1, 1)) * random.uniform(1.0, 2.3)
+        zz = random.uniform(SLIP_Z0 - 0.8, SLIP_Z0 + 7.5)
+        ways.append(cone(0.08, 0.0, random.uniform(0.4, 0.8), at(x, zz, 0.2), mat(random.choice([GRASS1, GRASS2])), verts=5,
+                         rot=(R(random.uniform(-12, 12)), R(random.uniform(-12, 12)), 0)))
+    # the post his plans are nailed to
+    px, pz = SLIP_X - 1.9, SLIP_HULL_Z
+    ways.append(cyl(0.07, 1.5, at(px, pz, 0.75), mat(DARK), verts=6))
+    ways.append(box((0.7, 0.05, 0.5), at(px, pz + 0.06, 1.25), mat(CREAM), rot=(R(-8), 0, 0)))
+    ways.append(box((0.8, 0.07, 0.6), at(px, pz, 1.25), mat(DARK2), rot=(R(-8), 0, 0)))
+    lk.join("slip", ways)
+
+    # The hull, bow down the slip (south). Built at the origin and moved up.
+    hx, hy, hz = SLIP_X, -SLIP_HULL_Z, isle_h(SLIP_X, SLIP_HULL_Z) + 0.42
+    def ribs(colour, n=6):
+        out = [box((0.14, 3.3, 0.14), (0, 0.15, -0.2), mat(colour))]                       # the keel
+        for k in range(n):
+            y = 1.0 - k * 0.5
+            w = 0.62 if k > 0 else 0.4
+            for side in (-1, 1):
+                out.append(box((0.07, 0.07, 0.56), (side * w, y, 0.05), mat(colour), rot=(0, R(side * -14), 0)))
+            out.append(box((w * 2, 0.07, 0.07), (0, y, -0.2), mat(colour)))
+        return out
+    def shell(colour, trim):
+        out = [box((1.3, 2.2, 0.5), (0, 0.35, 0.02), mat(colour))]
+        bow = cone(0.65, 0.05, 1.3, (0, -1.4, 0.02), mat(colour), verts=4, rot=(R(90), 0, R(45)))
+        bow.scale = (1.0, 1.0, 0.55)
+        out.append(bow)
+        out.append(box((1.14, 2.1, 0.06), (0, 0.35, -0.12), mat(ROCK3)))
+        for side in (-1, 1):
+            out.append(box((0.09, 2.25, 0.1), (side * 0.65, 0.35, 0.3), mat(trim)))
+        out.append(box((1.2, 0.09, 0.1), (0, 1.46, 0.3), mat(trim)))
+        return out
+    def place(name, parts):
+        o = lk.join(name, parts)
+        o.location = (hx, hy, hz)
+        return o
+    old = ribs(ROCK2, n=4)
+    old[0].rotation_euler = (0, R(4), 0)
+    place("hull_old", old)                                   # what nine years left
+    place("hull_keel", ribs(SAND))                           # new timber
+    place("hull_planked", shell(SAND, CREAM))                # bare boards
+    place("hull_pitched", shell(DARK2, SAND))                # black to the gunwale
+    oared = shell(DARK2, SAND)
+    for side in (-1, 1):
+        oared.append(cyl(0.035, 2.3, (side * 0.22, 0.3, 0.18), mat(SAND), verts=5, rot=(R(90), 0, 0)))
+        oared.append(box((0.16, 0.55, 0.035), (side * 0.22, -0.95, 0.18), mat(CREAM)))
+    place("hull_oared", oared)
+    lk.export("slip")
+
+
 def crab():
     """The neighbour. A character, so it is inked; its legs are separate so it
     can scuttle by code."""
@@ -1276,4 +1356,5 @@ elif __name__ == "__main__":
     wreck()
     sea_room()
     skiff()
+    slip()
     print("LK_BUILD_OK")

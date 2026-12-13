@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MilestoneDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/milestone_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "boat_keel"
+chain = "boat"
+display_name = "Lay the Keel"
+description = "Nine years under the marram and the old ribs still know their shape. They want a spine."
+required_flags = PackedStringArray("lamp_lit")
+cost = {"driftwood": 8}
+on_complete_flags = PackedStringArray("boat_keel_laid")
+visual_state = "boat_keel_laid"
+is_lamp_relight = false

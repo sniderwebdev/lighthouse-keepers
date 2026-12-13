@@ -59,10 +59,10 @@ func _on_station_wheel_requested(station: Node, slot: String, input_prefix: Stri
 	_radial.open(station, slot, input_prefix)
 	menu_opened.emit()
 
-func _on_board_requested(slot: String, input_prefix: String) -> void:
+func _on_board_requested(slot: String, input_prefix: String, chain_id: String) -> void:
 	if any_open():
 		return
-	_board.open(slot, input_prefix)
+	_board.open(slot, input_prefix, chain_id)
 	menu_opened.emit()
 
 func _on_reader_requested(bottle_id: String, slot: String, input_prefix: String) -> void:

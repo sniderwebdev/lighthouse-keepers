@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MilestoneDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://resources/milestone_def.gd" id="1_def"]
+
+[resource]
+script = ExtResource("1_def")
+id = "boat_pitch"
+chain = "boat"
+display_name = "Pitch the Seams"
+description = "Kelp ash and lamp oil, hot. It smells like every harbour there ever was."
+required_flags = PackedStringArray("boat_planked")
+cost = {"lamp_oil": 2, "kelp": 2}
+on_complete_flags = PackedStringArray("boat_pitched")
+visual_state = "boat_pitched"
+is_lamp_relight = false

@@ -192,6 +192,7 @@ interface BoatDef {
   reach: number;                 // how near you must stand to step aboard
   landings: [number, number][];  // where you may step ashore
   landing_radius: number;        // how near a landing the boat must lie
+  requires_flag?: string;        // she is not in the water until the world has this
 }
 interface BoatRest { x: number; z: number }
 interface BoatCrew { oars?: Slot; bow?: Slot }
@@ -200,6 +201,12 @@ const BOATS: { [id: string]: BoatDef } = {
   // The test sea's skiff (story-free, like the feel room). Elio's boat joins
   // this table when the slip is built (M18).
   skiff: { room: "sea3d", home: [39.8, 16.0], reach: 3.6, landings: [[43.0, 16.0]], landing_radius: 3.6 },
+  // The boat the keepers build on Elio's slip (M18). Launched, she lies off
+  // the island's pier head.
+  elios_boat: {
+    room: "island3d", home: [28.4, 38.2], reach: 3.6, landings: [[30.5, 37.4]], landing_radius: 3.8,
+    requires_flag: "boat_launched",
+  },
 };
 
 /// Pure: where the boat is right now — under the rower, or where she was left.
@@ -246,6 +253,9 @@ interface CarryDef {
   socket_radius: number;
   grants_flag: string;      // set when it is set down on the socket
   grants_items?: { [item: string]: number };   // and what was inside it
+  requires_flag?: string;   // it cannot be taken up until the world has this
+  solo?: boolean;           // one keeper can move it alone (the client makes that slow)
+  floats?: boolean;         // the tide does not take it back: it is a boat
 }
 
 // How far inland a point is, in metres from the low-water line, per room. The
@@ -285,7 +295,7 @@ function floodLine(phase: string, weather: string): number {
 /// Pure: is a thing resting here under water at this phase?
 function carryFlooded(def: CarryDef, rest: CarryRest, phase: string, weather: string): boolean {
   const inland = ROOM_INLAND[def.room];
-  if (!inland || rest.placed) return false;
+  if (!inland || rest.placed || def.floats) return false;
   return inland(rest.x, rest.z) < floodLine(phase, weather);
 }
 const CARRYABLES: { [id: string]: CarryDef } = {
@@ -303,6 +313,15 @@ const CARRYABLES: { [id: string]: CarryDef } = {
     room: "island3d", home: [12.0, 17.0], reach: 2.0, tether: 3.4,
     socket: [36.8, 9.4], socket_radius: 1.3, grants_flag: "second_lantern",
     grants_items: { brass_scrap: 3, glass_shard: 2 },
+  },
+  // The boat on Elio's slip (DESIGN §7 Act 2, PLAN M18), once she is built.
+  // An end each down the slip; or one keeper alone, on the rollers, slowly —
+  // routine progress never needs both (DESIGN §5). Set on the foot of the
+  // slip, the next tide floats her: she is launched, and lies at the pier.
+  elios_boat: {
+    room: "island3d", home: [60.5, 11.0], reach: 3.2, tether: 5.6,
+    socket: [60.5, 28.0], socket_radius: 1.6, grants_flag: "boat_launched",
+    requires_flag: "boat_ready", solo: true, floats: true,
   },
 };
 
@@ -324,6 +343,20 @@ function carryCanReach(def: CarryDef, pose: Pose | undefined, at: CarryRest): bo
 function carryTogether(def: CarryDef, a: Pose | undefined, b: Pose | undefined): boolean {
   if (!a || !b || a.r !== def.room || b.r !== def.room) return false;
   return planeDist(a.x, a.y, b.x, b.y) <= def.tether;
+}
+
+const CARRY_SOLO_AHEAD = 1.4;   // mirrors Carryable3D.SOLO_AHEAD
+
+/// Pure: where a thing one keeper moved alone ends up when they let it rest.
+function carrySetDownOne(def: CarryDef, a: Pose): CarryRest {
+  // It goes ahead of them, a stride and a half: that is where it comes to rest.
+  const turn = (a.f & 7) * Math.PI / 4;
+  const x = a.x + Math.cos(turn) * CARRY_SOLO_AHEAD;
+  const z = a.y - Math.sin(turn) * CARRY_SOLO_AHEAD;
+  if (planeDist(x, z, def.socket[0], def.socket[1]) <= def.socket_radius) {
+    return { x: def.socket[0], z: def.socket[1], placed: true };
+  }
+  return { x: x, z: z, placed: false };
 }
 
 /// Pure: where a thing ends up when set down between two keepers.
@@ -600,6 +633,14 @@ const MILESTONES: { [id: string]: MilestoneDef } = {
   relight_lamp: {
     cost: { lamp_oil: 2 }, requires: "lens_restored", grants: "lamp_ready",
   },
+  // ---- Act 2: the boat on Elio's slip (PLAN M18; CONTENT.md, lead-authored).
+  // A second chain, opened by the lit lamp. Every cost is something Act 1
+  // already taught the keepers to find or make: no new items.
+  boat_keel: { cost: { driftwood: 8 }, requires: "lamp_lit", grants: "boat_keel_laid" },
+  boat_planking: { cost: { driftwood: 6, brass_scrap: 2 }, requires: "boat_keel_laid", grants: "boat_planked" },
+  boat_pitch: { cost: { lamp_oil: 2, kelp: 2 }, requires: "boat_planked", grants: "boat_pitched" },
+  boat_oars: { cost: { driftwood: 4, patch_kit: 1 }, requires: "boat_pitched", grants: "boat_oared" },
+  boat_bracket: { cost: { brass_scrap: 1, glass_shard: 1 }, requires: "boat_oared", grants: "boat_ready" },
 };
 
 const matchInit: nkruntime.MatchInitFunction = (ctx, logger, nk, params) => {
@@ -714,7 +755,10 @@ function boatVacate(
 /// What a client needs to draw one carryable: where it rests and who holds it.
 function carryState(s: MatchState, id: string): { [k: string]: any } {
   const rest = carryRest(s.world, id);
-  return { x: rest.x, z: rest.z, placed: rest.placed, held: (s.holding[id] || []).slice() };
+  return {
+    x: rest.x, z: rest.z, placed: rest.placed, held: (s.holding[id] || []).slice(),
+    solo: CARRYABLES[id].solo === true,
+  };
 }
 
 function carryStates(s: MatchState): { [id: string]: any } {
@@ -736,11 +780,12 @@ function carryRelease(
 ): void {
   const def = CARRYABLES[id];
   const holders = s.holding[id] || [];
-  if (holders.length === 2) {
+  const alone = def.solo === true && holders.length === 1;
+  if (holders.length === 2 || alone) {
     const a = s.poses[holders[0]];
-    const b = s.poses[holders[1]];
+    const b = alone ? a : s.poses[holders[1]];
     if (a && b) {
-      const rest = carrySetDown(def, a, b);
+      const rest = alone ? carrySetDownOne(def, a) : carrySetDown(def, a, b);
       s.world.carry[id] = rest;
       s.dirty = true;
       logger.info("carry %s set down at %s,%s (%s) in %s", id, rest.x.toFixed(2), rest.z.toFixed(2), why, s.worldId);
@@ -796,6 +841,8 @@ function carryCheck(
       if (!carryTogether(def, s.poses[holders[0]], s.poses[holders[1]])) {
         carryRelease(s, id, dispatcher, logger, "pulled apart");
       }
+    } else if (def.solo) {
+      // Alone on the rollers: it goes where they go, so they cannot walk off it.
     } else if (!carryCanReach(def, s.poses[slot], carryRest(s.world, id))) {
       // One keeper with an end of it, walking off: they have let go.
       delete s.holding[id];
@@ -971,6 +1018,20 @@ const matchSignal: nkruntime.MatchSignalFunction = (ctx, logger, nk, d, tick, st
     broadcast(d, { flags: s.world.flags });
     logger.warn("DEV: flag %s of %s set to %s", flag, s.worldId, String(s.world.flags[flag]));
     return { state: s, data: JSON.stringify({ ok: true, flag: flag }) };
+  }
+  if (req.op === "grant") {
+    const item = String(req.item || "");
+    const n = Math.floor(Number(req.n) || 0);
+    if (!/^[a-z0-9_]{3,40}$/.test(item) || n < 1 || n > 99) {
+      return { state: s, data: JSON.stringify({ ok: false, error: "bad item or count" }) };
+    }
+    grant(s, item, n);
+    s.dirty = true;
+    const what: { [k: string]: number } = {};
+    what[item] = n;
+    broadcast(d, { inventory: changedInv(s.world, what) });
+    logger.warn("DEV: granted %d %s in %s", n, item, s.worldId);
+    return { state: s, data: JSON.stringify({ ok: true, item: item, n: n }) };
   }
   if (req.op === "set_cycle_seconds") {
     const secs = Number(req.seconds);
@@ -1277,6 +1338,7 @@ function handleCommand(
       if (data.hold === true) {
         const rest = carryRest(w, objId);
         if (rest.placed || has) return;                         // done, or already holding
+        if (def.requires_flag && !w.flags[def.requires_flag]) return;   // not built yet
         if (!carryCanReach(def, s.poses[slot], rest)) return;   // not standing at it
         holders.push(slot);
         s.holding[objId] = holders;
@@ -1284,7 +1346,7 @@ function handleCommand(
         if (holders.length === 2) logger.info("carry %s lifted in %s", objId, s.worldId);
       } else {
         if (!has) return;
-        if (holders.length === 2) {
+        if (holders.length === 2 || def.solo) {
           carryRelease(s, objId, dispatcher, logger, slot + " let go");
         } else {
           delete s.holding[objId];
@@ -1312,6 +1374,7 @@ function handleCommand(
         boatVacate(s, boatId, slot, dispatcher, logger, "stepped ashore");
       } else if (seat === "oars" || seat === "bow") {
         if (crew[seat]) return;                               // somebody is sitting there
+        if (def.requires_flag && !w.flags[def.requires_flag]) return;   // still on the slip
         if (mine === "") {
           for (const other in s.crews) if (boatSeatOf(s.crews[other], slot) !== "") return;
           if (!boatCanBoard(def, s.poses[slot], at)) return;  // not standing at her

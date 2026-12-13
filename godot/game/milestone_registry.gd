@@ -14,12 +14,21 @@ const MILESTONE_DIR := "res://content/milestones"
 static var _chain: Array[MilestoneDef] = []
 static var _loaded := false
 
-static func chain() -> Array[MilestoneDef]:
+## One chain's steps, in order. "tower" is Act 1's; "boat" is the slip's.
+static func chain(chain_id: String = "tower") -> Array[MilestoneDef]:
+	_ensure_loaded()
+	var out: Array[MilestoneDef] = []
+	for def in _chain:
+		if def.chain == chain_id:
+			out.append(def)
+	return out
+
+static func _all() -> Array[MilestoneDef]:
 	_ensure_loaded()
 	return _chain
 
 static func get_def(milestone_id: String) -> MilestoneDef:
-	for def in chain():
+	for def in _all():
 		if def.id == milestone_id:
 			return def
 	return null
@@ -37,15 +46,15 @@ static func is_available(def: MilestoneDef) -> bool:
 			return false
 	return true
 
-static func current() -> MilestoneDef:
-	for def in chain():
+static func current(chain_id: String = "tower") -> MilestoneDef:
+	for def in chain(chain_id):
 		if is_available(def):
 			return def
 	return null
 
-static func sealed_count() -> int:
+static func sealed_count(chain_id: String = "tower") -> int:
 	var n := 0
-	for def in chain():
+	for def in chain(chain_id):
 		if is_done(def):
 			n += 1
 	return n

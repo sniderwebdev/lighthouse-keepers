@@ -31,6 +31,7 @@ let InitModule: nkruntime.InitModule = function (ctx, logger, nk, initializer) {
   initializer.registerRpc("debug_set_cycle_seconds", rpcDebugSetCycleSeconds);
   initializer.registerRpc("debug_set_flag", rpcDebugSetFlag);
   initializer.registerRpc("debug_set_weather", rpcDebugSetWeather);
+  initializer.registerRpc("debug_grant", rpcDebugGrant);
   if (ctx.env["LIGHTHOUSE_DEV"] === "1") {
     logger.warn("LIGHTHOUSE_DEV=1: debug_set_tide will answer. Never set this in production.");
   }
@@ -95,6 +96,27 @@ const rpcDebugSetFlag: nkruntime.RpcFunction = function (ctx, logger, nk, payloa
   }
   return nk.matchSignal(index.matchId, JSON.stringify({
     op: "set_flag", flag: String(req.flag || ""), value: req.value !== false,
+  }));
+};
+
+// rpc debug_grant: {"world_code":"TEST01","item":"driftwood","n":8}
+// Puts items in the shared basket so a verifier for a late mechanic (the boat
+// chain) does not have to replay an hour of gathering. Dev guard as above.
+const rpcDebugGrant: nkruntime.RpcFunction = function (ctx, logger, nk, payload) {
+  if (ctx.env["LIGHTHOUSE_DEV"] !== "1") {
+    throw Error("debug_grant is not enabled on this server");
+  }
+  const req = JSON.parse(payload || "{}");
+  const code: string = String(req.world_code || "").toUpperCase().replace(/\s/g, "");
+  if (!/^[A-Z0-9]{4,8}$/.test(code)) {
+    throw Error("world_code must be 4-8 alphanumerics");
+  }
+  const index = readWorldIndex(nk, code);
+  if (!index.matchId || !matchIsLive(nk, index.matchId)) {
+    throw Error("world " + code + " has no live match");
+  }
+  return nk.matchSignal(index.matchId, JSON.stringify({
+    op: "grant", item: String(req.item || ""), n: Number(req.n) || 0,
   }));
 };
 
