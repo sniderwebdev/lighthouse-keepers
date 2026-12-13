@@ -72,7 +72,27 @@ var ground_y: Callable = func(_x: float, _z: float) -> float: return 0.0
 var facing: int = 6          ## 8-dir index, counter-clockwise from east
 var is_soaked := false
 
+## A generated keeper (DESIGN 6b) arrives rigged, with its clips; what it is
+## doing picks the clip. FEEL VALUES below are the lead's first guesses.
+const CLIP_IDLE := "Idle"
+const CLIP_WALK := "Casual_Walk_inplace"
+const CLIP_CARRY := "Carry_Heavy_Object_Walk_inplace"
+const CLIP_SIT := "Chair_Sit_Idle_M"
+const CLIP_GATHER := "Collect_Object"
+const CLIP_BLEND := 0.18
+const WALK_CLIP_SPEED := 1.25    ## m/s at which the walk clip's feet match the ground
+const GATHER_CLIP_SECONDS := 0.8
+const GATHER_CLIP_RATE := 2.2
+const INK_GROW := 0.035
+const LANTERN_MODEL := "res://assets/models/lantern.glb"
+const HAND_BONES := {Command.SLOT_A: "RightHand", Command.SLOT_B: "LeftHand"}
+
 var _model: Node3D
+var _anim: AnimationPlayer
+var _clip := ""
+var _gather_clip := 0.0
+var _hand: BoneAttachment3D
+var _hand_lantern: Node3D
 var _body: Node3D
 var _leg_l: Node3D
 var _leg_r: Node3D
@@ -150,6 +170,14 @@ func _build() -> void:
 
 	_model = (load(MODELS[slot]) as PackedScene).instantiate()
 	add_child(_model)
+	var players := _model.find_children("*", "AnimationPlayer", true, false)
+	if not players.is_empty():
+		_anim = players[0] as AnimationPlayer
+		for clip in [CLIP_IDLE, CLIP_WALK, CLIP_CARRY, CLIP_SIT]:
+			if _anim.has_animation(clip):
+				_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+		_outline()
+		_hang_lantern()
 	_body = _model.find_child("body", true, false)
 	_leg_l = _model.find_child("leg_l", true, false)
 	_leg_r = _model.find_child("leg_r", true, false)
@@ -183,6 +211,8 @@ func _build() -> void:
 	# Keeper B has no light of her own until the two of them have carried
 	# Elio's sea chest home; his second lantern is in it (CONTENT.md).
 	_second_lantern = _model.find_child("second_lantern", true, false) as Node3D
+	if _second_lantern == null and slot == Command.SLOT_B:
+		_second_lantern = _hand_lantern
 	_apply_lantern()
 
 	_interactor = Interactor3D.new()
@@ -439,6 +469,74 @@ func _set_pose(pos: Vector2, p_facing: int) -> void:
 
 ## The scarf swings from where it hangs toward where the wind is going, and
 ## flutters. Indoors there is no weather and it hangs still. Presentation only.
+## The ink line on a generated keeper: a second pass on its own skinned mesh,
+## grown a little and turned inside out. An ordinary material, not a shader.
+func _outline() -> void:
+	var ink := StandardMaterial3D.new()
+	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ink.albedo_color = Color("#1f1b29")
+	ink.cull_mode = BaseMaterial3D.CULL_FRONT
+	ink.grow = true
+	ink.grow_amount = INK_GROW
+	var count := 0
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		var mesh := node as MeshInstance3D
+		for i in mesh.mesh.get_surface_count():
+			var skin := mesh.get_active_material(i).duplicate() as BaseMaterial3D
+			if skin == null:
+				continue
+			skin.cull_mode = BaseMaterial3D.CULL_BACK
+			skin.roughness = 1.0
+			skin.metallic = 0.0
+			skin.next_pass = ink
+			mesh.set_surface_override_material(i, skin)
+			count += 1
+	print("%.3f [ink] %s outlined (%d surfaces)" % [Time.get_unix_time_from_system(), slot, count])
+
+## The lantern in the hand: a prop on the hand bone. It hangs plumb whatever
+## the hand is doing (see _animate). The light itself is `_lantern`, as before.
+func _hang_lantern() -> void:
+	var skeletons := _model.find_children("*", "Skeleton3D", true, false)
+	if skeletons.is_empty():
+		return
+	var skeleton := skeletons[0] as Skeleton3D
+	var bone := -1
+	for i in skeleton.get_bone_count():
+		if skeleton.get_bone_name(i).ends_with(HAND_BONES[slot]):
+			bone = i
+			break
+	if bone < 0:
+		return
+	_hand = BoneAttachment3D.new()
+	skeleton.add_child(_hand)
+	_hand.bone_idx = bone
+	_hand_lantern = (load(LANTERN_MODEL) as PackedScene).instantiate()
+	_hand_lantern.top_level = true
+	_hand.add_child(_hand_lantern)
+
+func _play(clip: String, rate: float) -> void:
+	if not _anim.has_animation(clip):
+		return
+	if clip != _clip:
+		_clip = clip
+		_anim.play(clip, CLIP_BLEND)
+	_anim.speed_scale = rate
+
+func _animate_rig(speed: float) -> void:
+	if aboard != null:
+		_play(CLIP_SIT, 1.0)
+	elif is_carrying():
+		# Standing with the load, the carry clip holds its pose.
+		_play(CLIP_CARRY, clampf(speed / (WALK_CLIP_SPEED * 0.6), 0.0, 1.6))
+	elif speed > 0.08:
+		_play(CLIP_WALK, clampf(speed / WALK_CLIP_SPEED, 0.35, 1.8))
+	elif _gather_clip > 0.0:
+		_play(CLIP_GATHER, GATHER_CLIP_RATE)
+	else:
+		_play(CLIP_IDLE, 1.0)
+	if _hand_lantern != null:
+		_hand_lantern.global_transform = Transform3D(Basis(Vector3.UP, _yaw), _hand.global_position)
+
 func _blow(delta: float) -> void:
 	if _scarf == null:
 		return
@@ -467,6 +565,10 @@ func _animate(delta: float) -> void:
 	_model.rotation.y = _yaw
 
 	var speed := Vector2(velocity.x, velocity.z).length()
+	if _anim != null:
+		_gather_clip = maxf(0.0, _gather_clip - delta)
+		_animate_rig(speed)
+		return
 	# The gait eases in and out: a keeper settles to a stop, they do not freeze
 	# mid-stride. Presentation only — where they are is `velocity`'s business.
 	_gait = move_toward(_gait, clampf(speed / 1.2, 0.0, 1.0), delta * GAIT_EASE)
@@ -584,10 +686,12 @@ func _place_prompt() -> void:
 func _on_node_taken(_node_id: String, ready_now: bool) -> void:
 	if not ready_now:
 		_gather_hold = GATHER_HOLD
+		_gather_clip = GATHER_CLIP_SECONDS
 
 func _on_sfx_requested(id: String) -> void:
 	if id == "craft":
 		_gather_hold = GATHER_HOLD
+		_gather_clip = GATHER_CLIP_SECONDS
 
 # --- caught by the water ---
 

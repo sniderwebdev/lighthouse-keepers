@@ -361,8 +361,23 @@ The author set a new direction (2026-12-10) and it is now law:
   new deckhouse window by eye.
   Known: the generated crab is one piece — it bobs and sways, the claw wave is
   gone. The wreck stands 7.8 m tall and throws a long shadow over the west
-  sandbar at dusk. Rigged, animated keepers are generated and stored
-  (`art/generated/keeper_*`) but NOT in the game yet.
+  sandbar at dusk.
+- **The keepers are generated, rigged and animated (2026-12-12).** Each is
+  Meshy's file as delivered: mesh, skeleton and five clips (idle, walk, carry,
+  sit, pick up). `keeper3d.gd` picks the clip from what the keeper is doing,
+  draws the ink line as a second pass on the skinned mesh, and hangs a scripted
+  `lantern.glb` from the hand bone. The scripted keeper builders are retired.
+  `[VERIFIED 2026-12-12]` art check 6/6; M0 9, M1 10, M5 13, M9 19, M12 15,
+  M13 18, M14 16, M15 21, 3D Act 1 suite 26, act1_3d 15, M16 43, storm 25,
+  M17 26, M18 18, drop-in 13. NOT re-run: M2–M4, M6, M7, M10, M8; binaries
+  predate all generated models.
+  Reinterpreted (M13): "ink outline on the characters" now reads the crab's
+  line from its model file and the keepers' from the running game's log.
+  Lead's guesses, unproven by play: clip speeds (walk matched to 1.25 m/s),
+  the 0.8 s pick-up, the outline width. Judged from gameplay-distance captures
+  and one recorded clip only.
+  Lost for now: the scarf tail in the wind; any rowing, cranking or pumping
+  motion (not in the service's library — they stand or sit while doing these).
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 

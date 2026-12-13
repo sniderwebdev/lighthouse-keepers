@@ -35,6 +35,8 @@ MODELS = {
     # at 1.5 m) and facing the way the game expects. It goes in untouched — a
     # round trip through Blender would only be a chance to break the skinning.
     # The ink outline is put on by the game (keeper3d.gd), on the skinned mesh.
+    "keeper_a": {"rigged": True},
+    "keeper_b": {"rigged": True},
 }
 
 

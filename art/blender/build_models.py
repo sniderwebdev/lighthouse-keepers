@@ -28,95 +28,6 @@ R = math.radians
 HIP_Z, SHOULDER_Z = 0.30, 0.74
 
 
-def keeper(kind):
-    lk.reset()
-    coat = YEL if kind == "a" else RED
-    root = lk.empty("keeper_" + kind)
-
-    body = [
-        cone(0.36, 0.2, 0.62, (0, 0, 0.56), mat(coat), verts=10),
-        cone(0.385, 0.36, 0.07, (0, 0, 0.27), mat(WARM if kind == "a" else CORAL1), verts=10),
-        ball(0.25, (0, 0, 1.03), mat(SKIN), sub=3, smooth=True),
-    ]
-    # A face you can read from the camera's distance: eyes big enough to be
-    # eyes, a catch-light in each, cheeks, a nose. Then what the coat is done
-    # up with.
-    # Kept out of the body mesh so the ink hull does not wrap each eye and
-    # button in a black blob: the line belongs to the silhouette.
-    face = []
-    for sx in (-1, 1):
-        face.append(ball(0.046, (sx * 0.095, -0.215, 1.05), mat(DARK)))
-        face.append(ball(0.05, (sx * 0.165, -0.18, 0.96), mat(CORAL2), scale=(1, 0.5, 0.7)))
-    face.append(ball(0.03, (0, -0.25, 0.99), mat(lk.SKY[7]), sub=1))
-    for bz, by in ((0.66, -0.255), (0.5, -0.3)):
-        face.append(ball(0.03, (0, by, bz), mat(DARK if kind == "a" else CREAM), sub=1))
-    if kind == "a":
-        # A sou'wester: short in front and tipped up off the face, long behind.
-        body.append(cone(0.43, 0.3, 0.07, (0, 0.15, 1.18), mat(YEL), verts=12, rot=(R(-30), 0, 0)))
-        body.append(ball(0.265, (0, 0.06, 1.18), mat(YEL), sub=2, scale=(1, 1, 0.78)))
-        # The red scarf (DESIGN section 6: keeper reds), with a tail to the wind.
-        body.append(torus(0.2, 0.07, (0, 0, 0.84), mat(RED)))
-        scarf = (box((0.12, 0.05, 0.36), (-0.17, -0.2, 0.7), mat(RED), rot=(R(12), 0, R(10))), (-0.17, -0.2, 0.86))
-    else:
-        body.append(ball(0.265, (0, 0.045, 1.07), mat(DARK), sub=2))
-        body.append(ball(0.13, (0, 0.2, 1.27), mat(DARK), sub=2))
-        body.append(torus(0.2, 0.075, (0, 0, 0.84), mat(CREAM)))
-        scarf = (box((0.13, 0.42, 0.05), (0.2, 0.26, 0.82), mat(CREAM), rot=(R(-12), 0, R(-25))), (0.12, 0.07, 0.85))
-    groups = [lk.join("body", body, (0, 0, HIP_Z), root)]
-
-    for name, dx in (("leg_l", -0.11), ("leg_r", 0.11)):
-        parts = [cyl(0.085, 0.3, (dx, 0, 0.15), mat(DARK), verts=8),
-                 box((0.17, 0.26, 0.1), (dx, -0.04, 0.05), mat(DARK2))]
-        groups.append(lk.join(name, parts, (dx, 0, HIP_Z), root))
-
-    for name, dx in (("arm_l", -0.3), ("arm_r", 0.3)):
-        if kind == "a" and name == "arm_r":
-            # The lantern arm: held forward, and it carries the light.
-            parts = [
-                cyl(0.065, 0.4, (0.31, -0.14, 0.66), mat(coat), verts=7, rot=(R(55), 0, 0)),
-                ball(0.085, (0.31, -0.31, 0.56), mat(RED)),
-                ball(0.036, (0.25, -0.33, 0.6), mat(RED), sub=1),
-                cyl(0.078, 0.06, (0.31, -0.25, 0.6), mat(CREAM), verts=7, rot=(R(55), 0, 0)),
-                box((0.13, 0.13, 0.17), (0.31, -0.33, 0.36), mat(CORE, emit=6.0)),
-                box((0.16, 0.16, 0.03), (0.31, -0.33, 0.46), mat(DARK)),
-                box((0.16, 0.16, 0.03), (0.31, -0.33, 0.26), mat(DARK)),
-            ]
-        else:
-            lean = 18 if dx < 0 else -18
-            parts = [cyl(0.065, 0.36, (dx, 0, 0.6), mat(coat), verts=7, rot=(0, R(lean), 0)),
-                     # A mitten, not a ball: a thumb, and a cuff where the sleeve ends.
-                     ball(0.085, (dx * 1.17, 0, 0.43), mat(RED if kind == "a" else CREAM), scale=(1, 1, 1.2)),
-                     ball(0.036, (dx * 1.17, -0.075, 0.46), mat(RED if kind == "a" else CREAM), sub=1),
-                     cyl(0.078, 0.06, (dx * 1.14, 0, 0.52), mat(CREAM if kind == "a" else RED), verts=7, rot=(0, R(lean), 0))]
-        groups.append(lk.join(name, parts, (dx * 0.87, 0, SHOULDER_Z), root))
-
-    for g in groups:
-        lk.ink(g)
-    lk.bpy.context.view_layer.update()
-    lk.join("face", face, (0, 0, HIP_Z), groups[0])
-    # The scarf's tail is its own part, hinged at the neck, so the wind can
-    # take it (keeper3d.gd). It rides the body.
-    tail = lk.join("scarf", [scarf[0]], scarf[1], groups[0])
-    lk.ink(tail)
-    if kind == "b":
-        # Elio's second lantern, at her belt. Its own object: the game shows it
-        # only once the sea chest has been carried home (CONTENT.md).
-        lamp = [box((0.12, 0.12, 0.16), (-0.33, -0.2, 0.42), mat(CORE, emit=6.0)),
-                box((0.15, 0.15, 0.03), (-0.33, -0.2, 0.51), mat(DARK)),
-                box((0.15, 0.15, 0.03), (-0.33, -0.2, 0.33), mat(DARK)),
-                cyl(0.012, 0.12, (-0.33, -0.2, 0.58), mat(DARK), verts=4)]
-        lk.join("second_lantern", lamp, (-0.33, -0.2, 0.42), root)
-    lk.export("keeper_" + kind)
-
-
-def keeper_a():
-    keeper("a")
-
-
-def keeper_b():
-    keeper("b")
-
-
 # ---- props -------------------------------------------------------------------
 def crate():
     lk.reset()
@@ -1233,15 +1144,27 @@ def cottage_interior():
     lk.export("cottage_interior")
 
 
+def lantern():
+    """A keeper's hand lantern. Its own model so it can hang from the hand of a
+    generated, rigged keeper (keeper3d.gd). Origin at the top of its handle."""
+    lk.reset()
+    parts = [box((0.13, 0.13, 0.17), (0, 0, -0.185), mat(CORE, emit=6.0)),
+             box((0.16, 0.16, 0.03), (0, 0, -0.085), mat(DARK)),
+             box((0.16, 0.16, 0.03), (0, 0, -0.285), mat(DARK)),
+             cyl(0.012, 0.08, (0, 0, -0.035), mat(DARK), verts=4)]
+    lk.join("lantern", parts, (0, 0, 0))
+    lk.export("lantern")
+
+
 if __name__ == "__main__" and os.environ.get("LK_ONLY"):
     # One model, by name: `LK_ONLY=island tools/build_models.sh`.
     for name in os.environ["LK_ONLY"].split(","):
         globals()[name]()
     print("LK_BUILD_OK")
 elif __name__ == "__main__":
-    # The crab and the wreck are generated models now: art/blender/generated.py.
-    keeper("a")
-    keeper("b")
+    # The keepers, the crab and the wreck are generated models now:
+    # art/blender/generated.py.
+    lantern()
     crate()
     crank()
     heavy_crate()

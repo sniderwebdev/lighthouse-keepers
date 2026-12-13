@@ -94,8 +94,11 @@ for glb in "$MODELS"/*.glb; do
   n=$(basename "$glb" .glb)
   if grep -aq "_ink" "$glb"; then INKED="$INKED $n"; else BARE="$BARE $n"; fi
 done
-[ "$(echo $INKED | tr ' ' '\n' | sort | tr '\n' ' ')" = "crab keeper_a keeper_b " ]
-check "the ink outline is on the characters and on nothing else" $? "inked:$INKED"
+# Reinterpreted 2026-12-12 (DESIGN 6b): the keepers are rigged, generated
+# models and get their line in the game, on the skinned mesh — proven below
+# from the running island. In the model files the line is on the crab alone.
+[ "$(echo $INKED | tr ' ' '\n' | sort | tr '\n' ' ')" = "crab " ]
+check "in the model files, the ink outline is on the crab and on no scenery" $? "inked:$INKED"
 
 echo
 echo "=============================================================="
@@ -107,6 +110,9 @@ wait_log "$OUT/v_isle.log" "\[island\] open" 20
 OPENED=$?
 set_tide $W 0.0
 wait_log "$OUT/v_isle.log" "\[island\] warm lights" 10
+LINED=$(grep -c "\[ink\] keeper_[ab] outlined ([1-9]" "$OUT/v_isle.log" || true)
+[ "$LINED" -ge 2 ]
+check "both keepers carry the ink outline in the running game" $? "$(grep -h "\[ink\]" "$OUT/v_isle.log" | cut -d' ' -f2- | tr '\n' ';')"
 ERRS=$(grep -cE "SCRIPT ERROR|Parse Error|Invalid call|Invalid access" "$OUT/v_isle.log" || true)
 [ "$OPENED" = "0" ] && [ "$ERRS" = "0" ]
 check "island3d opens with both keepers and no script errors" $? "$ERRS script errors"

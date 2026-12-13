@@ -1,0 +1,50 @@
+{
+ "made": "2026-12-12",
+ "concept": {
+  "service": "FLUX (api.bfl.ai)",
+  "endpoint": "/v1/flux-2-pro",
+  "prompt": "A small lighthouse keeper with a big head and short body: dark hair tied in a round bun on top of the head, long brick-red coat with three dark buttons, a long cream scarf with one tail hanging behind, cream mittens, dark boots, simple round face with two large dark eyes and rosy cheeks, standing upright in a relaxed A-pose with arms slightly away from the body. Stylized low-poly 3D game character model, chunky faceted flat-shaded polygons, flat solid colours with no texture detail, toy-like proportions, single subject centred, full figure visible, three-quarter front view from slightly above, soft even studio lighting, plain light grey background, no ground shadow, no text.",
+  "width": 1024,
+  "height": 1024,
+  "seed": 7,
+  "output_format": "png"
+ },
+ "model": {
+  "service": "Meshy (api.meshy.ai)",
+  "endpoint": "/openapi/v2/image-to-3d",
+  "input": "concept.png",
+  "ai_model": "latest",
+  "texture_model": "meshy-7",
+  "texture_resolution": "2k",
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 6000,
+  "pose_mode": "a-pose",
+  "task_id": "01a26d89-3665-75aa-84e4-458053d72118"
+ },
+ "rig": {
+  "endpoint": "/openapi/v2/rigging",
+  "animation_type": "biped",
+  "height_meters": 1.5,
+  "skeleton_template": "mixamo (default)",
+  "task_id": "01a26d91-039d-75d7-b3a3-5f0305df130c"
+ },
+ "animation": {
+  "endpoint": "/openapi/v2/animations",
+  "action_ids": [
+   0,
+   613,
+   611,
+   33,
+   284
+  ],
+  "clips": [
+   "Idle",
+   "Casual_Walk_inplace",
+   "Carry_Heavy_Object_Walk_inplace",
+   "Chair_Sit_Idle_M",
+   "Collect_Object"
+  ]
+ },
+ "note": "source.glb is the animation task's file, unedited: mesh, skeleton and all five clips."
+}
