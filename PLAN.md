@@ -601,10 +601,25 @@ if the author wants more kinds.
 
 Feel first, then place, then story — the order Act 1's 3D rebuild took.
 
-- **M17 — The boat on the water.** A test sea with no story: one rows, one
-  holds the lantern over the bow; rocks under the surface show only in the
-  lantern's light; one keeper alone can hang the lantern on the bow and go
-  slowly. Couch and online. No tide window yet, no grounding penalty.
+- **M17 — The boat on the water. BUILT 2026-12-12** (`tools/verify_m17.sh`).
+  A test sea with no story (`--scene=sea3d`): one rows, one sits in the bow
+  with the light; one keeper alone can hang their lantern on the bow and go
+  slower. Couch and online. No tide window yet, no grounding penalty.
+  - `BOAT` is **opcode 14**: `{ boat_id, slot, seat: "oars"|"bow"|"ashore" }`.
+    The server owns who sits where and where she lies when nobody rows; while
+    somebody rows she is where the rower's pose is (the carry's trust, reused).
+    You board from within reach of her and step off only at a landing.
+  - One stick, one button: the stick says where to go and she comes round to
+    it; the button is take the oars / sit in the bow / step ashore.
+  - She needs 0.3 m of water. Rocks bite only when the tide leaves less than
+    0.9 m over them, so high water is safe and low water is not — the tide
+    window M19 needs falls out of this for free.
+  - Feel numbers (speed 3.2 m/s, alone ×0.6, turn, way) are the lead's first
+    guesses: tuned by playtest only.
+  - Not as planned: rocks do NOT show "only in the lantern's light" — they are
+    faint shapes under the water at dusk and at night, with or without it, and
+    the lantern lights very little water. Making the dark sea hide them, so
+    that the bow light is what finds them, is M19's job and is unsolved.
 - **M18 — The slip and the boat chain.** Elio's slip behind the cottage; the
   hull in five states (keel and ribs → planking → pitch → oars → bow bracket);
   the launch as a two-person carry (or alone, with a roller, slower).
@@ -628,7 +643,8 @@ Done ahead of the ladder: the wreck's first-pass model stands on the shoal
 - **Zone authority**: Act 2 introduces coarse position truth — an `ENTER_ZONE`
   command (**opcode 12**) marking which named zone each SLOT occupies. This was
   planned as opcode 9, but the slice spent 9/10/11 on `CAUGHT`/`TALK`/`CLAIM`;
-  12 is reserved for it in both `command.gd` and `match_handler.ts`. Enough to
+  12 is reserved for it in both `command.gd` and `match_handler.ts` (the boat's
+  seats took 14 in M17; next free is 15). Enough to
   validate "who is rowing" and boat tandem gates; full position authority stays
   out. Do not implement before the boat exists.
 - Audio direction above is Act-1-scoped; boat/storm audio re-planned with Act 2.

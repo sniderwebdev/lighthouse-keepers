@@ -25,6 +25,10 @@ class_name PlayableWorld3D
 ## weather plants and leans it (weather_rig.gd).
 var blades: Array = []
 var blade_colors: Array = []
+## Rocks lying under the surface, [x, z, radius], and how high their tops are.
+## What a boat strikes when the water over them is thin (Boat3D).
+var rocks: Array = []
+var rock_top := 0.0
 
 ## The scene the keepers just walked out of, set by the session when a swap
 ## came through a door. A world with a marker named `From_<that scene>` puts
@@ -120,6 +124,8 @@ func _load_terrain() -> void:
 	zone_lines = data.get("zones", {})
 	places = data.get("places", {})
 	_decks = data.get("decks", [])
+	rocks = data.get("rocks", [])
+	rock_top = float(data.get("rock_top", 0.0))
 	blades = data.get("blades", [])
 	blade_colors = data.get("blade_colors", [])
 	var grid: Dictionary = data.get("grid", {})
@@ -151,6 +157,10 @@ func ground_y(x: float, z: float = 0.0) -> float:
 	return float((_profile[-1] as Array)[1])
 
 ## The bed itself, ignoring anything built over it: what the sea feels.
+## Things built over the water, [x0, z0, x1, z1, height].
+func decks() -> Array:
+	return _decks
+
 func seabed_y(x: float, z: float) -> float:
 	return _grid_height(x, z) if _grid_nx > 0 else ground_y(x, z)
 

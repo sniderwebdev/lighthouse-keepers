@@ -73,6 +73,8 @@ signal lamp_lit()                            # the climax — fire confetti, mus
 signal tandem_waiting(gate_id: String, waiting: PackedStringArray)
 ## A carryable's rest position or its holders changed (WorldState.carry[id]).
 signal carry_changed(object_id: String)
+## A boat's crew or resting place changed (WorldState.boats[id]).
+signal boat_changed(boat_id: String)
 
 # --- Net lifecycle (mirrors net.gd state for UI) ---
 signal net_status_changed(status: String)    # "connecting" | "online" | "offline" | "error"

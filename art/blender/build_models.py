@@ -510,6 +510,148 @@ def wreck():
     lk.export("wreck")
 
 
+# ---- THE TEST SEA (PLAN M17) -------------------------------------------------
+# Story-free, like the feel room: a beach on the east, a pier, open water west
+# of it and rocks lying just under the surface. Where the boat is tuned.
+SEA_W, SEA_D = 64.0, 32.0
+SEA_PROFILE = [(0.0, -2.4), (36.0, -2.0), (46.0, -0.5), (50.0, 0.08), (56.0, 0.9), (64.0, 1.75)]
+SEA_PIER = (42.0, 15.2, 62.0, 16.8, 1.95)          # x0, z0, x1, z1, deck height
+SEA_ROCKS = [(28.0, 9.0, 1.6), (24.0, 22.0, 1.3), (17.0, 12.0, 1.8), (33.0, 23.5, 1.2),
+             (11.0, 25.0, 1.5), (30.0, 3.5, 1.1), (8.0, 6.0, 1.4)]   # x, z, radius
+SEA_ROCK_TOP = -0.18                                # just under low water
+
+
+def sea_h(x):
+    for (x0, y0), (x1, y1) in zip(SEA_PROFILE, SEA_PROFILE[1:]):
+        if x <= x1:
+            return y0 + (y1 - y0) * max(0.0, (x - x0) / (x1 - x0))
+    return SEA_PROFILE[-1][1]
+
+
+def sea_room():
+    import bpy
+    lk.reset(seed=23)
+    def at(x, z, lift=0.0):
+        return (x, -z, sea_h(x) + lift)
+    m = 4.0
+    xs = [float(k) for k in range(-int(m), int(SEA_W + m) + 1, 2)]
+    zs = [float(k) for k in range(-int(m), int(SEA_D + m) + 1, 2)]
+    verts, index = [], {}
+    for i, x in enumerate(xs):
+        for j, z in enumerate(zs):
+            index[(i, j)] = len(verts)
+            jx, jz = random.uniform(-0.5, 0.5), random.uniform(-0.5, 0.5)
+            verts.append((x + jx, -(z + jz), sea_h(x + jx) + random.uniform(-0.04, 0.04)))
+    bands = [ROCK1, ROCK2, ROCK3, lk.SAND_DRY[1], GRASS1]
+    edges = [40.0, 50.5, 54.0, 60.5]
+    by_band = {b: [] for b in bands}
+    for j in range(len(zs) - 1):
+        ragged = [e + 0.8 * math.sin(zs[j] * 0.6 + e) + random.uniform(-0.5, 0.5) for e in edges]
+        for i in range(len(xs) - 1):
+            cx = (xs[i] + xs[i + 1]) / 2
+            band = bands[sum(1 for e in ragged if cx > e)]
+            q = [index[(i, j)], index[(i, j + 1)], index[(i + 1, j + 1)], index[(i + 1, j)]]
+            by_band[band] += [(q[0], q[1], q[2]), (q[0], q[2], q[3])] if random.random() < 0.5 else \
+                             [(q[0], q[1], q[3]), (q[1], q[2], q[3])]
+    strips = []
+    for band, faces in by_band.items():
+        if not faces:
+            continue
+        mesh = bpy.data.meshes.new("band")
+        mesh.from_pydata(verts, [], faces)
+        o = bpy.data.objects.new("band", mesh)
+        bpy.context.scene.collection.objects.link(o)
+        o.data.materials.append(mat(band))
+        strips.append(o)
+    lk.join("ground", strips)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.delete_loose()
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    decor = []
+    # the rocks a boat has to be steered round: flat-topped, just under low water
+    for x, z, r in SEA_ROCKS:
+        o = rock(r * 1.15, (x, -z, SEA_ROCK_TOP - r * 0.75), mat(ROCK1))
+        o.scale = (1.0, random.uniform(0.8, 1.0), 0.8)
+        decor.append(o)
+        for k in range(3):
+            a = k * 2.1 + x
+            decor.append(rock(r * 0.45, (x + math.cos(a) * r * 0.8, -(z + math.sin(a) * r * 0.8), SEA_ROCK_TOP - r * 0.5),
+                              mat(ROCK2)))
+    # pebbles on the beach
+    for k in range(60):
+        x, z = random.uniform(50.5, 60.0), random.uniform(0.5, SEA_D - 0.5)
+        decor.append(rock(random.uniform(0.06, 0.16), at(x, z, 0.03), mat(random.choice([ROCK1, ROCK2, CREAM])), sub=1))
+    for k in range(90):
+        x, z = random.uniform(60.8, 63.6), random.uniform(0.5, SEA_D - 0.5)
+        decor.append(cone(0.09, 0.0, random.uniform(0.25, 0.5), at(x, z, 0.15), mat(GRASS2), verts=5))
+    # the pier: planks on piles, out past the low-water line
+    x0, z0, x1, z1, top = SEA_PIER
+    n = int((x1 - x0) / 0.5)
+    for k in range(n):
+        x = x0 + (k + 0.5) * 0.5
+        decor.append(box((0.44, z1 - z0, 0.1), (x, -(z0 + z1) / 2, top - 0.05), mat(ROCK3 if k % 3 else ROCK2),
+                         rot=(0, 0, R(random.uniform(-1.5, 1.5)))))
+    for k in range(6):
+        x = x0 + 0.4 + k * ((x1 - x0 - 0.8) / 5)
+        for z in (z0 + 0.12, z1 - 0.12):
+            h = top - sea_h(x) + 0.6
+            decor.append(cyl(0.13, h, (x, -z, sea_h(x) - 0.3 + h / 2), mat(DARK2), verts=6))
+    decor.append(cyl(0.11, 0.7, (x0 + 0.25, -(z0 + 0.2), top + 0.3), mat(DARK), verts=6))   # a mooring post
+    # the room's edges
+    for k in range(16):
+        for z in (-0.8, SEA_D + 0.8):
+            decor.append(rock(random.uniform(0.9, 1.7), at(49.0 + k, z, 0.1), mat(random.choice([ROCK1, ROCK2, ROCK3]))))
+    for k in range(22):
+        decor.append(rock(random.uniform(0.9, 1.8), at(SEA_W + 0.6, k * (SEA_D / 21), 0.1),
+                          mat(random.choice([ROCK1, ROCK2, ROCK3]))))
+    lk.join("decor", decor)
+    lk.export("sea_room")
+
+    nx, nz = int(SEA_W) + 1, int(SEA_D) + 1
+    meta = {"room": [SEA_W, SEA_D], "tide_rise": TIDE_RISE,
+            "grid": {"step": 1.0, "nx": nx, "nz": nz,
+                     "h": [round(sea_h(float(i)), 3) for j in range(nz) for i in range(nx)],
+                     "u": [round(float(i) - 50.0, 2) for j in range(nz) for i in range(nx)]},
+            "decks": [list(SEA_PIER)],
+            "rocks": [list(r) for r in SEA_ROCKS], "rock_top": SEA_ROCK_TOP}
+    path = os.path.join(lk.OUT_DIR, "sea_room.json")
+    with open(path, "w") as f:
+        json.dump(meta, f)
+    print("LK_EXPORTED %s" % path)
+
+
+def skiff():
+    """The boat (PLAN M17). Clinker skiff, bow along +Y, origin on the waterline
+    amidships. The oars are their own parts, hinged at the rowlocks, so they
+    pull by code. Scenery register: no ink."""
+    lk.reset(seed=5)
+    root = lk.empty("skiff")
+    hull = []
+    hull.append(box((1.3, 2.2, 0.5), (0, -0.35, 0.02), mat(DARK2)))                       # the body
+    bow = cone(0.65, 0.05, 1.3, (0, 1.4, 0.02), mat(DARK2), verts=4, rot=(R(-90), 0, R(45)))
+    bow.scale = (1.0, 1.0, 0.55)
+    hull.append(bow)
+    hull.append(box((1.14, 2.1, 0.06), (0, -0.35, -0.12), mat(ROCK3)))                    # bottom boards
+    for side in (-1, 1):
+        hull.append(box((0.09, 2.25, 0.1), (side * 0.65, -0.35, 0.3), mat(SAND)))         # gunwale
+        hull.append(box((0.09, 1.25, 0.1), (side * 0.36, 1.25, 0.3), mat(SAND), rot=(0, 0, R(side * 27))))
+        hull.append(box((0.1, 0.1, 0.16), (side * 0.65, -0.1, 0.4), mat(DARK)))           # rowlock
+    hull.append(box((1.2, 0.09, 0.1), (0, -1.46, 0.3), mat(SAND)))                        # transom rail
+    hull.append(box((1.2, 0.28, 0.06), (0, -0.55, 0.12), mat(SAND)))                      # the rowing thwart
+    hull.append(box((0.9, 0.26, 0.06), (0, 0.85, 0.12), mat(SAND)))                       # the bow thwart
+    hull.append(box((1.2, 0.3, 0.06), (0, -1.25, 0.12), mat(SAND)))                       # stern sheets
+    hull.append(cyl(0.045, 0.75, (0, 1.85, 0.6), mat(DARK), verts=5))                     # the lantern bracket
+    hull.append(box((0.05, 0.3, 0.05), (0, 1.98, 0.95), mat(DARK)))
+    lk.join("hull", hull, (0, 0, 0), root)
+    for name, side in (("oar_l", -1), ("oar_r", 1)):
+        parts = [cyl(0.035, 2.3, (side * 1.2, -0.1, 0.42), mat(SAND), verts=5, rot=(0, R(90), 0)),
+                 box((0.55, 0.16, 0.035), (side * 2.4, -0.1, 0.42), mat(CREAM))]
+        lk.join(name, parts, (side * 0.65, -0.1, 0.42), root)
+    lk.export("skiff")
+
+
 def crab():
     """The neighbour. A character, so it is inked; its legs are separate so it
     can scuttle by code."""
@@ -1132,4 +1274,6 @@ elif __name__ == "__main__":
     oil_pump()
     bell_rope()
     wreck()
+    sea_room()
+    skiff()
     print("LK_BUILD_OK")

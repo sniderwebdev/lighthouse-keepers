@@ -8,6 +8,9 @@ class_name TestMarker3D
 
 @export var marker_id: String = ""
 @export var face: Vector2 = Vector2.ZERO
+## How close counts as arrived. A boat carries her way, so a mark at sea is
+## wider than one on land.
+@export var radius := 0.3
 
 func _ready() -> void:
 	visible = false
@@ -18,4 +21,4 @@ func plane_position() -> Vector2:
 
 ## How close counts as arrived, in this world's units (metres here).
 func arrive_radius() -> float:
-	return 0.3
+	return radius

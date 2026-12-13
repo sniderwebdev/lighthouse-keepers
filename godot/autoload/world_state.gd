@@ -28,6 +28,9 @@ var caught: Dictionary = {}
 ## carryable id -> { x, z, placed, held: [slots] }. Where each heavy thing rests
 ## and who has an end of it, as the server last said.
 var carry: Dictionary = {}
+## boat id -> { x, z, oars: slot|"", bow: slot|"" }. Who sits where, and where
+## she lies when nobody rows. The server's (BOATS in match_handler.ts).
+var boats: Dictionary = {}
 
 ## What the sky is doing, as the server last said: { kind, since }. Kinds are
 ## "clear", "mist", "rain", "gale" (nakama/match_handler.ts WEATHER_KINDS).
@@ -112,6 +115,11 @@ func apply_diff(diff: Dictionary) -> void:
 		for object_id in diff["carry"]:
 			carry[object_id] = diff["carry"][object_id]
 			EventBus.carry_changed.emit(object_id)
+
+	if diff.has("boats"):
+		for boat_id in diff["boats"]:
+			boats[boat_id] = diff["boats"][boat_id]
+			EventBus.boat_changed.emit(boat_id)
 
 	if diff.has("tandem"):
 		var t: Dictionary = diff["tandem"]

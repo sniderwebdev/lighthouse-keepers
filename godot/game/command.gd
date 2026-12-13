@@ -21,11 +21,12 @@ enum Op {
 	TALK         = 10,  # { "npc_id": String, "slot": String } -> advance a neighbour
 	CLAIM        = 11,  # { "slot": String } -> a second player joins mid-session
 	STORM        = 13,  # { "slot": String, "act": "can"|"pour"|"pump" } -> storm night
+	BOAT         = 14,  # { "boat_id": String, "slot": String, "seat": "oars"|"bow"|"ashore" }
 	# 12 is RESERVED for Act 2's ENTER_ZONE (PLAN.md "Act 2 pre-decisions"). That
 	# plan originally called it opcode 9, which 9/10/11 had already been spent on
 	# by the time the slice shipped. Reserved rather than declared: it is not a
-	# command until the boat exists, and an opcode the server does not handle is
-	# worse than no opcode at all. Next free opcode is 14.
+	# command until the shoal crossing (M19) needs it, and an opcode the server
+	# does not handle is worse than no opcode at all. Next free opcode is 15.
 }
 
 ## Non-command opcodes. These are not intents and the server does not validate,
@@ -84,6 +85,11 @@ static func carry_assist(object_id: String, slot: String, hold: bool) -> Diction
 ## server's; these are the three things a keeper can do about it.
 static func storm(slot: String, act: String) -> Dictionary:
 	return make(Op.STORM, { "slot": slot, "act": act })
+
+## The boat: take a seat ("oars" or "bow") or step off ("ashore"). The world
+## decides whether you were near enough, and whether she lies at a landing.
+static func boat(boat_id: String, slot: String, seat: String) -> Dictionary:
+	return make(Op.BOAT, { "boat_id": boat_id, "slot": slot, "seat": seat })
 
 static func talk(npc_id: String, slot: String) -> Dictionary:
 	return make(Op.TALK, { "npc_id": npc_id, "slot": slot })

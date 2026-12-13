@@ -28,10 +28,12 @@ const OP = {
 
   STORM: 13,       // storm night: { slot, act: "can" | "pour" | "pump" }
 
+  BOAT: 14,        // the boat: { boat_id, slot, seat: "oars" | "bow" | "ashore" }
+
   // 12 is RESERVED for Act 2's ENTER_ZONE (PLAN.md "Act 2 pre-decisions"). That
   // plan originally called it opcode 9, which 9/10/11 had already been spent on
   // by the time the slice shipped. Reserved rather than declared: it is not a
-  // command until the boat exists. Next free opcode is 14.
+  // command until the shoal crossing (M19) needs it. Next free opcode is 15.
 
   // Not commands. Where a keeper APPEARS to be is presentation, not authoritative
   // shared state (PLAN.md M1): never validated against the world, never persisted,
@@ -174,6 +176,55 @@ function stormStep(flame: number, oil: number, pumping: boolean, dt: number): { 
     return { flame: Math.min(1, flame + dt / STORM_RISE_SECONDS), oil: Math.max(0, oil - dt) };
   }
   return { flame: Math.max(0, flame - dt / STORM_FALL_SECONDS), oil: oil };
+}
+
+// ---- THE BOAT (DESIGN §7 Act 2, PLAN.md M17) ---------------------------------
+//
+// One rows, one sits in the bow with the light. The server owns WHO is aboard
+// and in which seat, and where the boat lies when nobody is at the oars. While
+// somebody rows, the boat is wherever the rower's pose says it is — the same
+// trust the carry gives a pose, for the same reason: being somewhere buys
+// nothing a command would not grant. How fast she goes and what she strikes
+// are feel, and live on the client (like walk speed).
+interface BoatDef {
+  room: string;
+  home: [number, number];        // where she lies in a world that has never moved her
+  reach: number;                 // how near you must stand to step aboard
+  landings: [number, number][];  // where you may step ashore
+  landing_radius: number;        // how near a landing the boat must lie
+}
+interface BoatRest { x: number; z: number }
+interface BoatCrew { oars?: Slot; bow?: Slot }
+
+const BOATS: { [id: string]: BoatDef } = {
+  // The test sea's skiff (story-free, like the feel room). Elio's boat joins
+  // this table when the slip is built (M18).
+  skiff: { room: "sea3d", home: [39.8, 16.0], reach: 3.6, landings: [[43.0, 16.0]], landing_radius: 3.6 },
+};
+
+/// Pure: where the boat is right now — under the rower, or where she was left.
+function boatAt(rest: BoatRest, rower: Pose | undefined, def: BoatDef): BoatRest {
+  if (rower && rower.r === def.room) return { x: rower.x, z: rower.y };
+  return rest;
+}
+
+/// Pure: may a keeper standing at `pose` step aboard a boat lying at `at`?
+function boatCanBoard(def: BoatDef, pose: Pose | undefined, at: BoatRest): boolean {
+  if (!pose || pose.r !== def.room) return false;
+  return planeDist(pose.x, pose.y, at.x, at.z) <= def.reach;
+}
+
+/// Pure: is a boat lying at `at` close enough to a landing to step off?
+function boatCanLand(def: BoatDef, at: BoatRest): boolean {
+  for (let i = 0; i < def.landings.length; i++) {
+    if (planeDist(at.x, at.z, def.landings[i][0], def.landings[i][1]) <= def.landing_radius) return true;
+  }
+  return false;
+}
+
+/// Pure: which seat a slot holds, if any.
+function boatSeatOf(crew: BoatCrew, slot: Slot): string {
+  return crew.oars === slot ? "oars" : crew.bow === slot ? "bow" : "";
 }
 
 // ---- THE TWO-PERSON CARRY (DESIGN §5, PLAN.md M14) ---------------------------
@@ -418,6 +469,9 @@ interface WorldState {
   npcs: { [id: string]: number };
   // carryable id -> where it rests. Absent means it has never been moved.
   carry: { [id: string]: CarryRest };
+  // boat id -> where she was last left. Absent (in old worlds, the whole
+  // table) means she has never been moved.
+  boats?: { [id: string]: BoatRest };
   // Storm nights: the cycle the last one came on (or the lamp was lit), and
   // how many have been held. Absent until the lamp has been lit.
   storm?: { last: number; held: number };
@@ -456,6 +510,9 @@ interface MatchState {
   // carryable id -> who has an end of it right now. Runtime only: a world that
   // went to sleep mid-carry wakes with the thing on the ground.
   holding: { [id: string]: Slot[] };
+  // boat id -> who is in which seat. Runtime only: a world that went to sleep
+  // with a crew aboard wakes with the boat where the rower's pose last put her.
+  crews: { [id: string]: BoatCrew };
   // latest presentation pose per slot. Runtime only — poses are never
   // persisted and never enter the world state.
   poses: { [slot: string]: Pose };
@@ -557,6 +614,7 @@ const matchInit: nkruntime.MatchInitFunction = (ctx, logger, nk, params) => {
     tandem: {},
     storm: null,
     holding: {},
+    crews: {},
     poses: {},
     caught: {},
     sessionEvents: [],
@@ -605,6 +663,52 @@ function parseSlots(v: any): Slot[] {
 function carryRest(w: WorldState, id: string): CarryRest {
   const def = CARRYABLES[id];
   return w.carry[id] || { x: def.home[0], z: def.home[1], placed: false };
+}
+
+function boatRest(w: WorldState, id: string): BoatRest {
+  const def = BOATS[id];
+  return (w.boats && w.boats[id]) || { x: def.home[0], z: def.home[1] };
+}
+
+/// What a client needs to draw one boat: where she lies and who is aboard.
+function boatState(s: MatchState, id: string): { [k: string]: any } {
+  const crew = s.crews[id] || {};
+  const at = boatAt(boatRest(s.world, id), crew.oars ? s.poses[crew.oars] : undefined, BOATS[id]);
+  return { x: at.x, z: at.z, oars: crew.oars || "", bow: crew.bow || "" };
+}
+
+function boatStates(s: MatchState): { [id: string]: any } {
+  const out: { [id: string]: any } = {};
+  for (const id in BOATS) out[id] = boatState(s, id);
+  return out;
+}
+
+function broadcastBoat(dispatcher: nkruntime.MatchDispatcher, s: MatchState, id: string): void {
+  const out: { [id: string]: any } = {};
+  out[id] = boatState(s, id);
+  broadcast(dispatcher, { boats: out });
+}
+
+/// A slot leaves its seat. If it was at the oars, the boat stays where its
+/// pose last had her — written down BEFORE the seat is cleared.
+function boatVacate(
+  s: MatchState, id: string, slot: Slot, dispatcher: nkruntime.MatchDispatcher, logger: nkruntime.Logger, why: string,
+): void {
+  const crew = s.crews[id];
+  if (!crew) return;
+  const seat = boatSeatOf(crew, slot);
+  if (seat === "") return;
+  if (seat === "oars") {
+    const at = boatAt(boatRest(s.world, id), s.poses[slot], BOATS[id]);
+    if (!s.world.boats) s.world.boats = {};
+    s.world.boats[id] = { x: at.x, z: at.z };
+    s.dirty = true;
+    delete crew.oars;
+  } else {
+    delete crew.bow;
+  }
+  logger.info("boat %s: %s left the %s (%s) in %s", id, slot, seat, why, s.worldId);
+  broadcastBoat(dispatcher, s, id);
 }
 
 /// What a client needs to draw one carryable: where it rests and who holds it.
@@ -738,6 +842,7 @@ const matchJoin: nkruntime.MatchJoinFunction = (ctx, logger, nk, dispatcher, tic
         bottles: s.world.bottles,
         npcs: s.world.npcs,
         carry: carryStates(s),
+        boats: boatStates(s),
         log: s.world.log,
         presence: s.presence,
         caught: remainingCaught(s),
@@ -763,6 +868,7 @@ const matchLeave: nkruntime.MatchLeaveFunction = (ctx, logger, nk, dispatcher, t
       for (const cid in s.holding) {
         if (s.holding[cid].indexOf(held[j]) >= 0) carryRelease(s, cid, dispatcher, logger, held[j] + " left");
       }
+      for (const bid in s.crews) boatVacate(s, bid, held[j], dispatcher, logger, "left the session");
       // Drop the pose too, or the departed keeper leaves a ghost standing there.
       delete s.poses[held[j]];
       delete s.caught[held[j]];
@@ -1184,6 +1290,42 @@ function handleCommand(
           delete s.holding[objId];
           broadcastCarry(dispatcher, s, objId);
         }
+      }
+      break;
+    }
+    case OP.BOAT: {
+      // Step aboard into a seat, or step ashore. Validated against the pose
+      // (near her to board; she is near a landing to leave), never trusted
+      // for anything else.
+      const boatId: string = String(data.boat_id || "");
+      const def = BOATS[boatId];
+      if (!def) return;
+      const slot = resolveSlot(s, sessionId, data.slot);
+      if (!slot) return;
+      const seat = String(data.seat || "");
+      const crew = s.crews[boatId] || {};
+      const mine = boatSeatOf(crew, slot);
+      const at = boatAt(boatRest(w, boatId), crew.oars ? s.poses[crew.oars] : undefined, def);
+      if (seat === "ashore") {
+        if (mine === "") return;
+        if (!boatCanLand(def, at)) return;                    // nowhere to step off to
+        boatVacate(s, boatId, slot, dispatcher, logger, "stepped ashore");
+      } else if (seat === "oars" || seat === "bow") {
+        if (crew[seat]) return;                               // somebody is sitting there
+        if (mine === "") {
+          for (const other in s.crews) if (boatSeatOf(s.crews[other], slot) !== "") return;
+          if (!boatCanBoard(def, s.poses[slot], at)) return;  // not standing at her
+        } else if (!(mine === "bow" && seat === "oars")) {
+          return;                                             // the only move aboard: bow to empty oars
+        }
+        if (mine === "bow") delete crew.bow;
+        // At the oars, your pose IS the boat's place. Until your client says
+        // otherwise, that is where she already lies — not where you stood.
+        if (seat === "oars" && s.poses[slot]) { s.poses[slot].x = at.x; s.poses[slot].y = at.z; }
+        crew[seat] = slot;
+        s.crews[boatId] = crew;
+        logger.info("boat %s: %s took the %s in %s", boatId, slot, seat, s.worldId);
+        broadcastBoat(dispatcher, s, boatId);
       }
       break;
     }

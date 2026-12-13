@@ -311,6 +311,27 @@ The author set a new direction (2026-12-10) and it is now law:
   it. Known: the wreck is one flat colour and its bow reads as a pyramid; the
   wider view shows a faint ruled line in the sea near x=0; she is not in view
   from anywhere at high water.
+- **M17, the boat on the water, is built (2026-12-12).** New: `BOAT` opcode
+  14 (both files), `BOATS` table and pure `boatAt/boatCanBoard/boatCanLand` in
+  `match_handler.ts`; `WorldState.boats`, `EventBus.boat_changed`;
+  `game3d/boat3d.gd`; a seat for the keeper (`Keeper3D.aboard`); models
+  `skiff` and `sea_room` from script; scene `sea3d`; `TestMarker3D.radius`.
+  `[VERIFIED 2026-12-12]` `tools/verify_m17.sh` 26/26: two aboard out and back
+  and ashore (couch); the world remembers where she lies; alone is possible
+  and slower (7.1 s vs 4.7 s to the same mark); the light goes forward with
+  whoever holds one and no Light3D is added; she strikes a rock at low water,
+  passes over it at high, grounds short of the sand; a crew that leaves the
+  session at sea leaves her there; online, A's machine rows and B's is shown
+  her at the same mark. Judged from three captures only.
+  Regression after it, same day: art check 6/6; M0 9, M1 10, M12 15, M13 17,
+  M14 16, M15-act1 26, act1_3d 15, storm 25, drop-in 13. M2–M7, M9, M10, M15
+  slice 1, M16 and the built-binary check (M8) NOT re-run; binaries predate
+  the boat and the wreck.
+  Not proven: how rowing FEELS — every number is a guess. Known: rocks are
+  visible without the lantern (PLAN M17 note); keepers stand in the boat, they
+  do not sit or pull; a remote boat's heading is inferred from her travel; two
+  keepers sent to one unfaced marker by `go_both` oscillate (harness quirk,
+  worked round in the verifier, not fixed); the island has no boat yet.
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 

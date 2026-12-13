@@ -1,0 +1,149 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/sea_test_3d.gd" id="1"]
+[ext_resource type="Script" path="res://game3d/keeper_camera3d.gd" id="2"]
+[ext_resource type="Script" path="res://game/tide_clock.gd" id="3"]
+[ext_resource type="Script" path="res://game3d/tide_sky.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/sea_room.glb" id="5"]
+[ext_resource type="Script" path="res://game3d/boat3d.gd" id="6"]
+[ext_resource type="Script" path="res://game3d/test_marker3d.gd" id="7"]
+
+[sub_resource type="BoxShape3D" id="wall_x"]
+size = Vector3(70, 6, 1)
+
+[sub_resource type="BoxShape3D" id="wall_z"]
+size = Vector3(1, 6, 36)
+
+[sub_resource type="BoxShape3D" id="shore"]
+size = Vector3(0.3, 6, 16.1)
+
+[sub_resource type="BoxShape3D" id="rail"]
+size = Vector3(8.0, 6, 0.1)
+
+[sub_resource type="BoxShape3D" id="end"]
+size = Vector3(0.1, 6, 1.8)
+
+[node name="SeaTest3D" type="Node3D"]
+script = ExtResource("1")
+room_id = "sea3d"
+terrain_data = "res://assets/models/sea_room.json"
+
+[node name="TideClock" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+
+[node name="Sky" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4")
+tide_clock = NodePath("../TideClock")
+
+[node name="Terrain" parent="." instance=ExtResource("5")]
+
+[node name="Walls" type="StaticBody3D" parent="."]
+
+[node name="North" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2, -0.5)
+shape = SubResource("wall_x")
+
+[node name="South" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 32, 2, 32.5)
+shape = SubResource("wall_x")
+
+[node name="East" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.5, 2, 16)
+shape = SubResource("wall_z")
+
+[node name="ShoreN" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 2, 7.05)
+shape = SubResource("shore")
+
+[node name="ShoreS" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.6, 2, 24.95)
+shape = SubResource("shore")
+
+[node name="RailN" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.9, 2, 15.12)
+shape = SubResource("rail")
+
+[node name="RailS" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.9, 2, 16.88)
+shape = SubResource("rail")
+
+[node name="PierEnd" type="CollisionShape3D" parent="Walls"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.9, 2, 16)
+shape = SubResource("end")
+
+[node name="SpawnA" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 56.0, 0, 16.0)
+
+[node name="SpawnB" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.5, 0, 16.0)
+
+[node name="SafeReturn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.0, 0, 16.0)
+
+[node name="PierHead" type="Marker3D" parent="." groups=["landing"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.7, 0, 16.0)
+metadata/radius = 3.6
+
+[node name="Skiff" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.8, 0, 16.0)
+script = ExtResource("6")
+boat_id = "skiff"
+
+[node name="Actors" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+
+[node name="tm_sea_shore" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 57.0, 0, 16.0)
+script = ExtResource("7")
+marker_id = "sea_shore"
+
+[node name="tm_sea_pier_head" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.6, 0, 16.0)
+script = ExtResource("7")
+marker_id = "sea_pier_head"
+face = Vector2(-1, 0)
+
+[node name="tm_sea_berth" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.6, 0, 16.0)
+script = ExtResource("7")
+marker_id = "sea_berth"
+radius = 1.0
+
+[node name="tm_sea_out" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.0, 0, 16.0)
+script = ExtResource("7")
+marker_id = "sea_out"
+radius = 1.5
+
+[node name="tm_sea_north" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.0, 0, 6.0)
+script = ExtResource("7")
+marker_id = "sea_north"
+radius = 1.5
+
+[node name="tm_sea_rock" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 0, 12.0)
+script = ExtResource("7")
+marker_id = "sea_rock"
+radius = 1.0
+
+[node name="tm_sea_mid" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.0, 0, 16.0)
+script = ExtResource("7")
+marker_id = "sea_mid"
+radius = 1.5
+
+[node name="tm_sea_beach" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.0, 0, 8.0)
+script = ExtResource("7")
+marker_id = "sea_beach"
+radius = 1.0

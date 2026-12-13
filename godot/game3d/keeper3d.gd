@@ -111,7 +111,12 @@ var _walked := 0.0
 var _gather_hold := 0.0
 var _yaw := 0.0
 var _dip: Tween
-var _carrying: Dictionary = {}   ## object_id -> true while this keeper is mid-carry
+var _carrying: Dictionary = {}
+## The boat this keeper is sitting in, if any (told by Boat3D, from the world).
+var aboard: Boat3D = null
+## Where a mirror was last shown to be, before anything seated it elsewhere.
+var mirror_at := Vector2.ZERO
+var _lantern_rest := Vector3.ZERO   ## object_id -> true while this keeper is mid-carry
 
 func _ready() -> void:
 	collision_layer = 2
@@ -173,6 +178,7 @@ func _build() -> void:
 	_lantern.light_energy = LANTERN_DAY
 	_lantern.shadow_enabled = slot == Command.SLOT_A
 	_lantern.position = Vector3(0.31, 0.55, 0.5) if slot == Command.SLOT_A else Vector3(-0.33, 0.5, 0.3)
+	_lantern_rest = _lantern.position
 	_model.add_child(_lantern)
 	# Keeper B has no light of her own until the two of them have carried
 	# Elio's sea chest home; his second lantern is in it (CONTENT.md).
@@ -206,6 +212,8 @@ func _physics_process(delta: float) -> void:
 		_drive(delta)
 	else:
 		_replay(delta)
+	if aboard != null:
+		velocity = Vector3.ZERO   # sitting: carried, not walking
 	_walked += Vector2(velocity.x, velocity.z).length() * delta
 	if _gather_hold > 0.0:
 		_gather_hold = maxf(0.0, _gather_hold - delta)
@@ -229,6 +237,46 @@ func set_carrying(object_id: String, carrying: bool) -> void:
 func is_carrying() -> bool:
 	return not _carrying.is_empty()
 
+# --- in the boat ---
+
+func set_aboard(boat: Boat3D) -> void:
+	aboard = boat
+	velocity = Vector3.ZERO
+	_last_sent = Vector2.INF
+	_on_target_changed(_interactor.target)
+
+## What this keeper's stick is asking for (the boat reads it for the rower).
+func steer() -> Vector2:
+	if _ui_blocked or not is_local:
+		return Vector2.ZERO
+	var wish := Input.get_vector(
+		input_prefix + "move_left", input_prefix + "move_right",
+		input_prefix + "move_up", input_prefix + "move_down",
+	)
+	return wish.normalized() if wish.length() > 1.0 else wish
+
+func face_along(dir: Vector2) -> void:
+	if dir != Vector2.ZERO:
+		facing = _facing_from(dir)
+
+## Stepping off: the one time something other than the stick moves a keeper
+## it drives. Presentation, like every position.
+func step_to(at: Vector2) -> void:
+	position = Vector3(at.x, 0.0, at.y)
+	velocity = Vector3.ZERO
+	_settle()
+	_last_sent = Vector2.INF
+
+## Hold the light somewhere other than the hand (the boat's bow bracket);
+## null puts it back. The same light, moved: nothing is added.
+func lantern_at(where: Variant) -> void:
+	if _lantern == null:
+		return
+	if where == null:
+		_lantern.position = _lantern_rest
+	else:
+		_lantern.global_position = where
+
 ## Couch drop-in: a mirror becomes somebody's keeper. One-way, as in Keeper.
 func become_local(prefix: String) -> void:
 	if is_local:
@@ -248,6 +296,16 @@ func become_local(prefix: String) -> void:
 # --- local: read the pad, move, publish ---
 
 func _drive(delta: float) -> void:
+	if aboard != null:
+		# Seated: the boat carries this keeper. The button still works, and the
+		# world still hears where they are — the boat's place, for both seats.
+		_pose_timer += delta
+		if _pose_timer >= POSE_INTERVAL:
+			_pose_timer = 0.0
+			_publish_pose()
+		_read_interact(delta)
+		_place_prompt()
+		return
 	var wish := Vector2.ZERO
 	if not _ui_blocked:
 		wish = Input.get_vector(
@@ -283,7 +341,7 @@ func _settle() -> void:
 	position.y = float(ground_y.call(position.x, position.z))
 
 func _read_interact(delta: float) -> void:
-	var reachable := _interactor.target
+	var reachable: Interactable3D = aboard if aboard != null else _interactor.target
 	if _ui_blocked or reachable == null or not reachable.can_interact():
 		_hold_timer = 0.0
 		_hold_fired = false
@@ -311,7 +369,7 @@ func _read_interact(delta: float) -> void:
 		_hold_fired = false
 
 func _publish_pose() -> void:
-	var here := plane_position()
+	var here := aboard.plane_position() if aboard != null else plane_position()
 	if here.is_equal_approx(_last_sent):
 		return
 	_last_sent = here
@@ -371,6 +429,7 @@ func _replay(delta: float) -> void:
 	velocity = Vector3(moved.x, 0.0, moved.y)
 
 func _set_pose(pos: Vector2, p_facing: int) -> void:
+	mirror_at = pos
 	position.x = pos.x
 	position.z = pos.y
 	_settle()
@@ -500,6 +559,8 @@ func _on_ui_modal_changed(open: bool) -> void:
 		_on_target_changed(_interactor.target)
 
 func _on_target_changed(target: Interactable3D) -> void:
+	if aboard != null:
+		target = aboard
 	# A prompt says what YOUR button will do; a mirror has no button here.
 	if not is_local or target == null:
 		_prompt.visible = false
@@ -509,7 +570,7 @@ func _on_target_changed(target: Interactable3D) -> void:
 	_place_prompt()
 
 func _place_prompt() -> void:
-	var target := _interactor.target
+	var target: Interactable3D = aboard if aboard != null else _interactor.target
 	if target == null or not _prompt.visible:
 		return
 	_prompt.text = target.prompt_for(self)
