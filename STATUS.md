@@ -543,8 +543,12 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   3D 15, storm night 25, drop-in 13, all 0 failures `[VERIFIED 2026-12-15]`.
   M17 and M18 first failed four checks because a log line they read had
   gained a word; the line was put back as it was (the place is on a second
-  line) and neither verifier was edited. Not re-run after M19: M1–M7, M9,
-  M12, M16, M15-act1, M10, M8. The binaries in `build/` predate M19.
+  line) and neither verifier was edited. Then, also after M19: M1 10, M2 16,
+  M3 15, M4 20, M5 13, M6 24, M7 18, M9 19, M10 14, M12 15, M15-act1 26,
+  M16 43, all 0 failures — so every suite has passed since M19
+  `[VERIFIED 2026-12-15]`. Binaries rebuilt from `ea4bfea` (exit 0, both
+  platforms); M8 15/16 against them, the failure being the human-playtest
+  gate `[VERIFIED 2026-12-15]`.
 - **Painted look, known faults (2026-12-15):** the tower's central lamp frame
   is an old shape with paint on; `painted_table` is built and unplaced; the painted models are still
   run-time stand-ins, not folded into the scenes; scale and camera distance
