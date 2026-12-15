@@ -382,8 +382,27 @@ var _caught_cooldown: Dictionary = {}
 ## raise: the sea itself is the edge. A local keeper standing on sand the water
 ## has covered says so; the SERVER decides whether that is true (it owns the
 ## tide) and what happens. Standing on the pier is standing above it.
+## Under the tower the frame backs off and leans north, so the lamp room —
+## the thing the whole game is about — is in the picture (v4; the closer
+## camera had been cutting it off).
+const TOWER_AT := Vector2(47.0, 5.0)
+
+func _frame_the_tower() -> void:
+	var cam := get_viewport().get_camera_3d()
+	if cam == null or not PaintedLook.on() or not ("focus_lean" in cam):
+		return
+	var farthest := -1.0       # BOTH keepers must be under it, or the lean would lose the other one (M13)
+	for slot in [Command.SLOT_A, Command.SLOT_B]:
+		var keeper := keeper_for(slot)
+		if keeper != null:
+			farthest = maxf(farthest, keeper.plane_position().distance_to(TOWER_AT))
+	var under := 0.0 if farthest < 0.0 else 1.0 - smoothstep(6.0, 13.0, farthest)
+	cam.set("near_size", lerpf(10.5, 15.5, under))
+	cam.set("focus_lean", Vector3(0.0, 0.0, -7.5 * under))
+
 func _physics_process(delta: float) -> void:
 	super(delta)
+	_frame_the_tower()
 	var line := flood_line()
 	var bar := float(flood_lines.get("MID", 11.0)) + surge()
 	for slot in [Command.SLOT_A, Command.SLOT_B]:

@@ -510,9 +510,15 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   (2026-12-15).** After them: art check 6/6, M13 18, M5 13, M17 26, M18 18,
   M15-act1 26, Act 1 in 3D 15, all 0 failures `[VERIFIED 2026-12-15]`.
   `painted_table` is built and not yet placed anywhere.
+- **The camera frames the whole tower (2026-12-15).** When BOTH keepers are
+  within about 13 m of the tower the frame backs off (10.5 → 15.5 m) and leans
+  north past the room's edge, so the lamp room is in the picture. The first
+  version leaned for one keeper and M13 caught it losing the other (473 of
+  5766 rows off-frame); fixed. After the fix: M1 10, M13 18, M14 16; before
+  it, with the lean already in: M12 15, M15 21, storm night 25, M15-act1 26,
+  Act 1 in 3D 15 — all 0 failures `[VERIFIED 2026-12-15]`. A by-eye value.
 - **Painted look, known faults (2026-12-15):** the tower's central lamp frame is an old shape with paint on; decorative beach tide pools are
-  flat; the lit lamp is cut off by the
-  closer camera; the sea test room and the feel room are not painted; scale
+  flat; the sea test room and the feel room are not painted; scale
   and camera distance are the lead's by-eye values, not a playtest's.
 
 - **No human has played the 3D room.** Everything about how it feels and

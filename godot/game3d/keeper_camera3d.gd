@@ -17,6 +17,10 @@ const FAR_SIZE := 27.0
 ## A room may ask to be framed closer: an interior is a few metres across.
 var near_size := NEAR_SIZE
 var far_size := FAR_SIZE
+## A room may lean the frame (metres on the ground) — the island does, to keep
+## the lamp room in the picture when a keeper stands under the tower.
+var focus_lean := Vector3.ZERO
+var _lean := Vector3.ZERO
 ## Keep keepers off the very edge of the frame when fitting them (metres).
 const FIT_MARGIN := Vector2(9.0, 6.0)
 const ZOOM_SMOOTH := 3.0
@@ -74,7 +78,8 @@ func _track(delta: float) -> void:
 		_focus = _focus.lerp(desired_focus, clampf(delta * follow, 0.0, 1.0))
 		_size = lerpf(_size, desired_size, clampf(delta * ZOOM_SMOOTH, 0.0, 1.0))
 	size = _size
-	var shown := _clamp_to_room(_focus)
+	_lean = _lean.lerp(focus_lean, clampf(delta * ZOOM_SMOOTH, 0.0, 1.0))
+	var shown := _clamp_to_room(_focus) + _lean   # the lean may look past the room's edge: a tower is taller than its floor
 	global_position = shown + global_transform.basis.z * DISTANCE
 
 func _midpoint(live: Array[Node3D]) -> Vector3:
