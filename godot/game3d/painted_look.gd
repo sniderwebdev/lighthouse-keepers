@@ -27,7 +27,7 @@ static func mat(tex: String, tint: Color, world: bool, scale := 0.45) -> Standar
 ## seconds (2026-12-15). So they are asked for on worker threads as the game
 ## starts — the title screen is on by then — and collected here when wanted.
 const WARM: PackedStringArray = [
-	"textures/ground_painted.jpg", "textures/wood_painted.jpg", "textures/rock_painted.jpg", "textures/grass_tuft.png",
+	"textures/ground_painted.jpg", "textures/wood_painted.jpg", "textures/rock_painted.jpg", "textures/grass_tuft.png", "textures/sand_painted.jpg", "textures/turf_painted.jpg",
 	"models/painted_cottage.glb", "models/painted_tower.glb", "models/painted_jetty.glb", "models/painted_store.glb",
 	"models/painted_crate.glb", "models/painted_driftwood.glb", "models/painted_kelp.glb", "models/painted_rock.glb",
 	"models/painted_fence.glb", "models/painted_chest.glb", "models/painted_skiff.glb", "models/painted_wreck.glb",
@@ -144,6 +144,29 @@ static func paint_leftovers(root: Node, floor_names: PackedStringArray = []) -> 
 				mi.set_surface_override_material(i, mat("rock_painted", Color(1, 1, 1).lerp(c, 0.25) * (0.75 + c.v), true))
 			else:
 				mi.set_surface_override_material(i, mat("wood_painted", Color(1.05, 0.98, 0.94), true))
+
+## A ground that was not baked (the test sea): turf where it was green, sand
+## everywhere else, painted, laid by the world's own metres.
+static func paint_ground(ground: MeshInstance3D) -> void:
+	if ground == null or ground.mesh == null:
+		return
+	for i in ground.mesh.get_surface_count():
+		var m := ground.get_active_material(i) as StandardMaterial3D
+		if m == null:
+			continue
+		var c := m.albedo_color
+		if c.g > c.r * 1.08 and c.g > c.b:
+			ground.set_surface_override_material(i, mat("turf_painted", Color(0.5, 0.6, 0.5), true, 1.0 / 14.0))
+		else:
+			ground.set_surface_override_material(i, mat("sand_painted", Color(0.62, 0.62, 0.64).lerp(Color(0.5, 0.47, 0.5), clampf((0.62 - c.v) * 3.0, 0.0, 1.0)), true, 1.0 / 18.0))
+
+## The sea, told to draw itself in the painted hand.
+static func paint_sea(root: Node) -> void:
+	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for m in [mi.material_override, mi.get_active_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null]:
+			var shaded := m as ShaderMaterial
+			if shaded != null and shaded.shader != null and shaded.shader.resource_path.ends_with("sea.gdshader"):
+				shaded.set_shader_parameter("painted", 1.0)
 
 ## The ink line on everything and the paper over the picture.
 static func dress(world: Node, cam: Camera3D) -> void:

@@ -526,9 +526,14 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   last four digits of the clock, so they repeat every 2 h 47 min, and worlds
   persist. One run today got a world an earlier run had lit the lamp in and
   failed two lamp checks; the re-run passed 18/18 with no change.
+- **The sea test room and the feel room are painted (2026-12-15)** — painted
+  sand and turf (new `sand_painted`, `turf_painted` textures), painted wood
+  and stone, the painted skiff, the painted sea, the ink line. Rougher than
+  the island: their grass is still cones and the feel room's crates are old
+  boxes with paint on. After it: art check 6/6, M9 19, M12 15, M13 18, M14 16,
+  M17 26, drop-in 13, all 0 failures `[VERIFIED 2026-12-15]`.
 - **Painted look, known faults (2026-12-15):** the tower's central lamp frame
-  is an old shape with paint on; the sea test room and the feel room are not
-  painted; `painted_table` is built and unplaced; the painted models are still
+  is an old shape with paint on; `painted_table` is built and unplaced; the painted models are still
   run-time stand-ins, not folded into the scenes; scale and camera distance
   are the lead's by-eye values, not a playtest's.
 

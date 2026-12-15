@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """textures — the small painted textures: wood, stone, and the grass tuft.
 
-    python3 art/painted/textures.py     ->  godot/assets/textures/{wood,rock}_painted.jpg, grass_tuft.png
+    python3 art/painted/textures.py     ->  godot/assets/textures/{wood,rock,sand,turf}_painted.jpg, grass_tuft.png
 """
 import os
 import numpy as np
@@ -12,6 +12,15 @@ OUT = os.path.join(HERE, "..", "..", "godot", "assets", "textures")
 
 Image.open(os.path.join(SRC, "tex_wood.png")).convert("RGB").save(os.path.join(OUT, "wood_painted.jpg"), quality=92)
 Image.open(os.path.join(SRC, "tex_rock.png")).convert("RGB").save(os.path.join(OUT, "rock_painted.jpg"), quality=92)
+
+# Sand and turf on their own, for rooms whose ground is not baked (the test
+# sea). Mirrored so they tile without a seam; tinted in the game.
+for src, out in (("tex_sand.png", "sand_painted.jpg"), ("tex_grass.png", "turf_painted.jpg")):
+    t = Image.open(os.path.join(SRC, src)).convert("RGB").resize((512, 512), Image.LANCZOS)
+    m = Image.new("RGB", (1024, 1024))
+    m.paste(t, (0, 0)); m.paste(t.transpose(Image.FLIP_LEFT_RIGHT), (512, 0))
+    m.paste(t.transpose(Image.FLIP_TOP_BOTTOM), (0, 512)); m.paste(t.transpose(Image.ROTATE_180), (512, 512))
+    m.save(os.path.join(OUT, out), quality=92)
 
 # The tuft sheet was drawn on magenta; the first tuft (top left) is the one used.
 a = np.asarray(Image.open(os.path.join(SRC, "spr_grass.png")).convert("RGB"), dtype="int32")

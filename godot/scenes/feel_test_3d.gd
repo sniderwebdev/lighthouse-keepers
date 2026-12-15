@@ -18,6 +18,8 @@ func _ready() -> void:
 	# TideClock states its ambient in its own _ready, before anything here could
 	# connect, so the keepers' lanterns are told the opening value explicitly.
 	EventBus.ambient_changed.emit(DuskRamp.ambient_for(_tide.t))
+	if PaintedLook.on():
+		_painted_look.call_deferred()
 	print("%.3f [feeltest] room open · 3d · %s" % [
 		Time.get_unix_time_from_system(), Tuning.summary(),
 	])
@@ -34,3 +36,10 @@ func _on_phase_changed(phase: String) -> void:
 		Time.get_unix_time_from_system(), phase, _tide.t, ", ".join(closed),
 		_tide.water_level * tide_rise,
 	])
+
+## DESIGN §6 v4: the feel room is drawn in the same hand as the island.
+func _painted_look() -> void:
+	PaintedLook.paint_ground(find_child("ground", true, false) as MeshInstance3D)
+	PaintedLook.paint_leftovers(self)
+	PaintedLook.paint_sea(self)
+	PaintedLook.dress(self, get_viewport().get_camera_3d())
