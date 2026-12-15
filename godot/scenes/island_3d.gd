@@ -168,6 +168,16 @@ func _painted_look() -> void:
 			s.global_position.y = ground_y(g.x, g.z) - 0.05
 			done.append(s)
 		done.append(slip)
+	# 2d. the beach's own tide pools: a painted pool at each place the island names
+	var pool_scene := PaintedLook.res("res://assets/models/painted_tidepool.glb") as PackedScene
+	if pool_scene != null:
+		for p: Array in pools:
+			var made := pool_scene.instantiate() as Node3D
+			add_child(made)
+			made.scale = Vector3.ONE * float(p[2]) * 2.3
+			made.position = Vector3(float(p[0]), ground_y(float(p[0]), float(p[1])) - 0.05, float(p[1]))
+			made.rotation.y = float(p[0]) * 1.7
+			made.set_meta("painted", true)
 	# 2c. the hull on the slip, one painted model per stage, each under its own part
 	if slip != null:
 		for stage: Array in [["hull_old", "painted_hull_old"], ["hull_keel", "painted_hull_keel"], ["hull_planked", "painted_hull_planked"], ["hull_pitched", "painted_hull_pitched"], ["hull_oared", "painted_skiff"]]:

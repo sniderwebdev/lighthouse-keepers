@@ -517,8 +517,16 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   5766 rows off-frame); fixed. After the fix: M1 10, M13 18, M14 16; before
   it, with the lean already in: M12 15, M15 21, storm night 25, M15-act1 26,
   Act 1 in 3D 15 — all 0 failures `[VERIFIED 2026-12-15]`. A by-eye value.
-- **Painted look, known faults (2026-12-15):** the tower's central lamp frame is an old shape with paint on; decorative beach tide pools are
-  flat; the sea test room and the feel room are not painted; scale
+- **The beach's decorative tide pools are painted (2026-12-15).** The island
+  build exports where they are (`island.json` "pools"); the game stands a
+  painted pool at each. After it: art check 6/6, M3 15, M13 18, M14 16,
+  M15 21, M15-act1 26, Act 1 in 3D 15, M16 43, all 0 failures
+  `[VERIFIED 2026-12-15]`.
+- **A flake in `verify_m13.sh`, not fixed:** its world codes come from the
+  last four digits of the clock, so they repeat every 2 h 47 min, and worlds
+  persist. One run today got a world an earlier run had lit the lamp in and
+  failed two lamp checks; the re-run passed 18/18 with no change.
+- **Painted look, known faults (2026-12-15):** the tower's central lamp frame is an old shape with paint on; the sea test room and the feel room are not painted; scale
   and camera distance are the lead's by-eye values, not a playtest's.
 
 - **No human has played the 3D room.** Everything about how it feels and

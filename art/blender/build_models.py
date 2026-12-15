@@ -764,8 +764,13 @@ def island():
     scatter(120, 20.6, 24.0, marram)
     scatter(420, 23.3, 60.0, lambda x, z: blade(x, z, 0.16, random.uniform(0.25, 0.55), 0.09, 1))
 
+    pools = []     # painted look: the game stands a painted pool at each of these (island.json)
+
     def pool(x, z):
         r = random.uniform(0.6, 1.1)
+        if PAINTED:
+            pools.append([round(x, 2), round(z, 2), round(r, 2)])
+            return
         o = cyl(r, 0.03, at(x, z, 0.06), mat(SEA1, rough=0.2), verts=12)
         o.scale = (1, 0.75, 1)
         decor.append(o)
@@ -816,7 +821,7 @@ def island():
             "flood": {"MID": 11.0, "HIGH": 22.0},
             "decks": [[PIER_X - 0.8, PIER_Z0, PIER_X + 0.8, PIER_Z0 + PIER_LEN, PIER_Y]],
             "places": {"tower": list(TOWER_AT), "cottage": list(COTTAGE_AT), "pier": [PIER_X, PIER_Z0, PIER_Y]},
-            "blades": blades, "blade_colors": [GRASS1, GRASS2]}
+            "blades": blades, "blade_colors": [GRASS1, GRASS2], "pools": pools}
     path = os.path.join(lk.OUT_DIR, "island.json")
     with open(path, "w") as f:
         json.dump(meta, f)

@@ -25,6 +25,8 @@ class_name PlayableWorld3D
 ## weather plants and leans it (weather_rig.gd).
 var blades: Array = []
 var blade_colors: Array = []
+## Decorative tide pools on the beach: [x, z, radius] each (painted look).
+var pools: Array = []
 ## Rocks lying under the surface, [x, z, radius], and how high their tops are.
 ## What a boat strikes when the water over them is thin (Boat3D).
 var rocks: Array = []
@@ -128,6 +130,7 @@ func _load_terrain() -> void:
 	rock_top = float(data.get("rock_top", 0.0))
 	blades = data.get("blades", [])
 	blade_colors = data.get("blade_colors", [])
+	pools = data.get("pools", [])
 	var grid: Dictionary = data.get("grid", {})
 	if not grid.is_empty():
 		_grid_step = float(grid["step"])
