@@ -506,9 +506,12 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   is logged every run). After it: M0 9, M1 10, M2 16, M5 13, M7 18, drop-in 13,
   M13 18, M14 16, M15-act1 26, Act 1 in 3D 15, M16 43, M18 18, all 0 failures
   `[VERIFIED 2026-12-15]`. Not measured in a built binary.
-- **Painted look, known faults (2026-12-15):** the slip's sections repeat one rope coil and mallet;
-  the tower's crank frame and table are old shapes with paint on; decorative beach tide pools are
-  flat; the pier is one section repeated; the lit lamp is cut off by the
+- **Painted crank in the tower, a second pier section, plain slip sections
+  (2026-12-15).** After them: art check 6/6, M13 18, M5 13, M17 26, M18 18,
+  M15-act1 26, Act 1 in 3D 15, all 0 failures `[VERIFIED 2026-12-15]`.
+  `painted_table` is built and not yet placed anywhere.
+- **Painted look, known faults (2026-12-15):** the tower's central lamp frame is an old shape with paint on; decorative beach tide pools are
+  flat; the lit lamp is cut off by the
   closer camera; the sea test room and the feel room are not painted; scale
   and camera distance are the lead's by-eye values, not a playtest's.
 

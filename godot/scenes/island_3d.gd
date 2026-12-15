@@ -118,8 +118,9 @@ func _painted_look() -> void:
 		var wide := 2.1 / sb.size.x
 		var n := int(round(box.size.z / (sb.size.z * wide)))
 		var each := box.size.z / float(n)
+		var section_b := PaintedLook.res("res://assets/models/painted_jetty_b.glb") as PackedScene
 		for i in n:
-			var s := section.instantiate() as Node3D
+			var s := ((section_b if i % 2 == 1 and section_b != null else section) as PackedScene).instantiate() as Node3D
 			pier.add_child(s)
 			s.scale = Vector3(wide, wide * 1.7, each / sb.size.z * 1.03)
 			s.rotation.y = PI if i % 2 == 1 else 0.0
@@ -144,10 +145,21 @@ func _painted_look() -> void:
 		var n := maxi(1, int(round(length / (sb.size.z * k))))
 		var each := length / float(n)
 		print("[painted] slip box %s, %d sections of %.2f m, k %.2f" % [box, n, each, k])
-		for i in n:
-			var s := cradle.instantiate() as Node3D
+		var plain := PaintedLook.res("res://assets/models/painted_slipway_plain.glb") as PackedScene
+		for i in n:   # the rope and mallet lie on the top section only
+			var s := ((plain if i > 0 and plain != null else cradle) as PackedScene).instantiate() as Node3D
 			slip.add_child(s)
 			s.scale = Vector3(k, k * 0.7, each / sb.size.z)
+			if i > 0 and plain != null:      # its own proportions, and weathered down to the top section's wood
+				var pb := _local_box(s)
+				s.scale = Vector3(2.7 / pb.size.x, k * 0.7, each / pb.size.z)
+				for mi: MeshInstance3D in s.find_children("*", "MeshInstance3D", true, false):
+					for si in (mi.mesh.get_surface_count() if mi.mesh != null else 0):
+						var bm := mi.get_active_material(si) as BaseMaterial3D
+						if bm != null:
+							var worn := bm.duplicate() as BaseMaterial3D
+							worn.albedo_color = Color(0.74, 0.7, 0.7)
+							mi.set_surface_override_material(si, worn)
 			var d := -length * 0.5 + (float(i) + 0.5) * each
 			var c := box.get_center()
 			s.position = Vector3(c.x, 0.0, c.z + d) if along_z else Vector3(c.x + d, 0.0, c.z)

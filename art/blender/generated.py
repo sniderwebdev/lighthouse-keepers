@@ -51,6 +51,8 @@ MODELS = {
     "painted_wreck": {"unit": True},
     "painted_hearth": {"unit": True},
     "painted_bed": {"unit": True},
+    "painted_crank": {"unit": True}, "painted_table": {"unit": True},
+    "painted_slipway_plain": {"unit": True, "long": "y"}, "painted_jetty_b": {"unit": True, "long": "y"},
     "painted_board": {"unit": True}, "painted_stairs": {"unit": True}, "painted_stairs_broken": {"unit": True},
     "painted_hull_old": {"unit": True}, "painted_hull_keel": {"unit": True},
     "painted_hull_planked": {"unit": True}, "painted_hull_pitched": {"unit": True},

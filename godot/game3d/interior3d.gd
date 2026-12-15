@@ -166,6 +166,9 @@ func _painted_look() -> void:
 			var made := PaintedLook.stand_in_child(state_part, String(spec[1]), float(spec[2]), deg_to_rad(float(OS.get_environment("TURN_" + String(spec[0]).to_upper()))))
 			if made != null and String(spec[0]).begins_with("stairs"):
 				made.position.z -= 2.1    # up against the north-east wall, clear of the bed
+	var crank := get_node_or_null("Actors/crank/Model") as Node3D
+	if crank != null:
+		PaintedLook.stand_in_child(crank, "painted_crank", 2.0, deg_to_rad(float(OS.get_environment("TURN_CRANK"))))
 	PaintedLook.paint_leftovers(self)
 	PaintedLook.dress(self, _camera)
 	_camera.near_size = 9.0

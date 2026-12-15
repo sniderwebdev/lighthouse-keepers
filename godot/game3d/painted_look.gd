@@ -34,7 +34,7 @@ const WARM: PackedStringArray = [
 	"models/painted_tidepool.glb", "models/painted_slipway.glb", "models/painted_hull_old.glb",
 	"models/painted_hull_keel.glb", "models/painted_hull_planked.glb", "models/painted_hull_pitched.glb",
 	"models/painted_hearth.glb", "models/painted_bed.glb", "models/painted_stove.glb", "models/painted_workbench.glb",
-	"models/painted_board.glb", "models/painted_stairs.glb", "models/painted_stairs_broken.glb",
+	"models/painted_board.glb", "models/painted_crank.glb", "models/painted_slipway_plain.glb", "models/painted_jetty_b.glb", "models/painted_stairs.glb", "models/painted_stairs_broken.glb",
 ]
 static var _asked: Dictionary = {}
 static var _got: Dictionary = {}
