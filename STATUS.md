@@ -532,6 +532,11 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   the island: their grass is still cones and the feel room's crates are old
   boxes with paint on. After it: art check 6/6, M9 19, M12 15, M13 18, M14 16,
   M17 26, drop-in 13, all 0 failures `[VERIFIED 2026-12-15]`.
+- **Binaries rebuilt from `363b0e4` (2026-12-15)**, both platforms,
+  `tools/build.sh` exit 0. M10 14/14; M8 15/16 against them, the one failure
+  being "at least one playtest is logged" — the human gate
+  `[VERIFIED 2026-12-15]`. `build/` now carries the painted look and
+  everything above.
 - **Painted look, known faults (2026-12-15):** the tower's central lamp frame
   is an old shape with paint on; `painted_table` is built and unplaced; the painted models are still
   run-time stand-ins, not folded into the scenes; scale and camera distance
