@@ -638,10 +638,36 @@ Feel first, then place, then story — the order Act 1's 3D rebuild took.
     hour of gathering.
   - Not done: on the island the sea inside the room is a few metres wide, so
     she can be boarded but there is nowhere to row. Rowing out is M19.
-- **M19 — Crossing the shoal.** The channel and its tide window; `ENTER_ZONE`
-  (opcode 12) for who rows and who lights; grounding sets the boat back at the
-  pier with its cargo; mist takes two, a gale closes the sea; the beam as the
-  way home.
+- **M19 — Crossing the shoal. SLICE 1 BUILT 2026-12-15**
+  (`tools/verify_m19.sh`, 26 checks). Planned: the channel and its tide
+  window; `ENTER_ZONE` (opcode 12); grounding sets the boat back at the pier
+  with its cargo; mist takes two, a gale closes the sea; the beam as the way
+  home.
+  - Built: a second place, `shoal3d` (`scenes/shoal_3d.tscn`, model
+    `shoal_room`): a sand bar that dries at low water, one winding channel
+    through it, sixteen rocks on its flanks, the wreck at the west end (seen,
+    not landed on — that is M20).
+  - A boat can lie in more than one place (`BoatRest.r`) and has `passages`.
+    Rowing south off the island's pier end takes her to the shoal; rowing east
+    off the shoal brings her to her berth. No button: she is rowed the way it
+    leads. `ENTER_ZONE` is sent by the rower's client and validated by the
+    server (at the oars, at the passage, sea open to this crew).
+  - The author's rule is `passageRefusal` on the server and is told to the
+    keepers at the pier: alone in fair daylight; two in mist or at night
+    (HIGH water); nobody in a gale.
+  - The screen goes with the boat (the whole screen on one machine; each
+    machine with its own keeper online). Lead's call: on one screen she will
+    not put out with only one of two local keepers aboard.
+  - The tide window: at LOW the bar is dry and only the channel carries her;
+    from about mid-tide she goes over the bar anywhere.
+  - Never lost: a boat left empty where nobody can walk to her comes home on
+    the tide (server), and is at her berth when they next look.
+  - NOT built (slice 2): grounding sets nothing back yet — she just stops;
+    the weather does not turn while you are out (a gale arriving mid-crossing
+    changes nothing); the dark sea does not hide the rocks, so the bow light
+    still has no real job; the beam is not yet the way home; nothing to carry.
+  - Feel values (the bar's height, the channel's width, the 22 m frame at
+    sea) are the lead's first guesses.
 - **M20 — The wreck.** A third place, reached by boat: foredeck, deckhouse,
   hold, each with its tide zone; the camp; the three wreck pages (author's
   edit first); salvage; the catalogue shelf in the tower.

@@ -537,6 +537,14 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   being "at least one playtest is logged" — the human gate
   `[VERIFIED 2026-12-15]`. `build/` now carries the painted look and
   everything above.
+- **M19 slice 1 — crossing the shoal — is built (2026-12-15).** See PLAN.md
+  M19 for what it is and what it is not yet. `verify_m19.sh` 26/26. After
+  it: art check 6/6, M0 9, M13 18, M14 16, M15 21, M17 26, M18 18, Act 1 in
+  3D 15, storm night 25, drop-in 13, all 0 failures `[VERIFIED 2026-12-15]`.
+  M17 and M18 first failed four checks because a log line they read had
+  gained a word; the line was put back as it was (the place is on a second
+  line) and neither verifier was edited. Not re-run after M19: M1–M7, M9,
+  M12, M16, M15-act1, M10, M8. The binaries in `build/` predate M19.
 - **Painted look, known faults (2026-12-15):** the tower's central lamp frame
   is an old shape with paint on; `painted_table` is built and unplaced; the painted models are still
   run-time stand-ins, not folded into the scenes; scale and camera distance

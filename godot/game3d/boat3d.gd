@@ -42,6 +42,8 @@ var _touched := false
 var _settled := false
 var _log_clock := 0.0
 var _light_holder := ""
+var _asked_passage := 0.0
+var _refused := ""
 
 func _ready() -> void:
 	super()
@@ -79,9 +81,15 @@ func seat_of(slot: String) -> String:
 		return "bow"
 	return ""
 
-## A boat that is not in the water yet is not there to be boarded.
+## A boat that is not in the water yet is not there to be boarded — nor is one
+## that lies in some other place (M19: she can be rowed out of this one).
 func can_interact() -> bool:
-	return is_visible_in_tree()
+	return is_visible_in_tree() and _here()
+
+func _here() -> bool:
+	if _world == null:
+		return false
+	return String(_state().get("r", _world.room_id)) == _world.room_id
 
 func plane_position() -> Vector2:
 	return Vector2(global_position.x, global_position.z)
@@ -110,11 +118,83 @@ func _offer(keeper: Keeper3D) -> String:
 	return ""
 
 func prompt_for(keeper: Keeper3D) -> String:
+	var way := _passage_hint(keeper)
 	match _offer(keeper):
 		"oars": return ButtonGlyphs.prompt("interact", "Take the oars")
 		"bow": return ButtonGlyphs.prompt("interact", "Sit in the bow")
-		"ashore": return ButtonGlyphs.prompt("interact", "Step ashore")
+		"ashore": return ButtonGlyphs.prompt("interact", "Step ashore") + ("\n" + way if way != "" else "")
+	return way
+
+# --- the way out of here by water (PLAN M19) ---
+
+## The passage she lies at, if any.
+func _passage() -> Marker3D:
+	if _world == null:
+		return null
+	for node in get_tree().get_nodes_in_group("passage"):
+		var m := node as Marker3D
+		if m != null and _world.is_ancestor_of(m) \
+				and Vector2(m.global_position.x, m.global_position.z).distance_to(plane_position()) <= float(m.get_meta("radius", 4.0)):
+			return m
+	return null
+
+## Why this crew may not put out now; "" if they may. The same rule the server
+## applies (match_handler.ts passageRefusal) — said here so the keepers are
+## told why, and one more of the screen's own: on one screen, nobody is left
+## standing on the pier.
+func _passage_refusal() -> String:
+	var s := _state()
+	var two := String(s.get("oars", "")) != "" and String(s.get("bow", "")) != ""
+	var weather := String(WorldState.weather.get("kind", "clear"))
+	if weather == "gale":
+		return "A gale. The sea is closed."
+	if weather == "mist" and not two:
+		return "Mist. It takes two to cross."
+	if String(WorldState.tide.get("phase", "LOW")) == "HIGH" and not two:
+		return "Night. It takes two to cross."
+	if not two:
+		for slot in SLOTS:
+			var other := _world.keeper_for(slot)
+			if other != null and other.is_local and seat_of(slot) == "":
+				return "Both aboard to put out."
 	return ""
+
+func _passage_hint(keeper: Keeper3D) -> String:
+	if seat_of(keeper.slot) == "":
+		return ""
+	var gate := _passage()
+	if gate == null:
+		return ""
+	var no := _passage_refusal()
+	return no if no != "" else String(gate.get_meta("label", "Row on for the open sea"))
+
+## Rowing out through a passage: no button — she is rowed the way it leads.
+func _try_passage() -> void:
+	var gate := _passage()
+	if gate == null:
+		_refused = ""
+		return
+	var outward: Vector2 = gate.get_meta("outward", Vector2.ZERO)
+	if _speed < 0.5 or _dir.dot(outward.normalized()) < 0.5:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _asked_passage < 1.0:
+		return
+	_asked_passage = now
+	var no := _passage_refusal()
+	if no != "":
+		if no != _refused:
+			_refused = no
+			print("%.3f [boat] %s passage refused: %s" % [Time.get_unix_time_from_system(), boat_id, no])
+		# LK_ASK_ANYWAY: the verifier's way to prove the SERVER refuses too.
+		if OS.get_environment("LK_ASK_ANYWAY") == "":
+			return
+	var rower := _keeper_in("oars")
+	if rower == null:
+		return
+	var zone := String(gate.get_meta("zone", ""))
+	Net.send_command(Command.enter_zone(boat_id, rower.slot, zone))
+	print("%.3f [boat] %s asks passage to %s" % [Time.get_unix_time_from_system(), boat_id, zone])
 
 func interact(keeper: Keeper3D) -> void:
 	var seat := _offer(keeper)
@@ -149,6 +229,33 @@ func _on_boat_changed(p_id: String) -> void:
 		Time.get_unix_time_from_system(), boat_id, float(s.get("x", 0.0)), float(s.get("z", 0.0)),
 		String(s.get("oars", "")), String(s.get("bow", "")),
 	])
+	# The same, with the place she is in (M19). A second line, so what M17 and
+	# M18 read is exactly what they have always read.
+	print("%.3f [boat] %s lies at %.2f,%.2f in %s oars=%s bow=%s" % [
+		Time.get_unix_time_from_system(), boat_id, float(s.get("x", 0.0)), float(s.get("z", 0.0)),
+		String(s.get("r", _world.room_id)), String(s.get("oars", "")), String(s.get("bow", "")),
+	])
+	# She has gone to another place. If one of ours is aboard, this screen goes
+	# with her; if not, she is simply not here any more.
+	if not _here():
+		for slot in SLOTS:
+			var k := _world.keeper_for(slot)
+			if k != null and k.is_local and seat_of(slot) != "":
+				print("%.3f [boat] %s carries %s to %s" % [
+					Time.get_unix_time_from_system(), boat_id, slot, String(s.get("r", "")),
+				])
+				EventBus.room_change_requested.emit.call_deferred(String(s.get("r", "")))
+				break
+		return
+	_sync_crew()
+	if not _settled:
+		_settled = true
+		global_position = Vector3(float(s.get("x", 0.0)), _water_y(), float(s.get("z", 0.0)))
+
+## Who sits where, applied to the keepers we have. Run on every change and on
+## every tick: a keeper who arrives in this place already aboard (she was
+## rowed in) is not there yet when the first change is heard.
+func _sync_crew() -> void:
 	for slot in SLOTS:
 		var keeper := _world.keeper_for(slot)
 		if keeper == null:
@@ -165,9 +272,6 @@ func _on_boat_changed(p_id: String) -> void:
 			keeper.lantern_at(null)
 			if keeper.is_local:
 				_put_ashore(keeper)
-	if not _settled:
-		_settled = true
-		global_position = Vector3(float(s.get("x", 0.0)), _water_y(), float(s.get("z", 0.0)))
 
 func _put_ashore(keeper: Keeper3D) -> void:
 	var landing := _landing()
@@ -189,11 +293,17 @@ func _physics_process(delta: float) -> void:
 	var s := _state()
 	if s.is_empty() or _world == null or not is_visible_in_tree():
 		return
+	if _model != null:
+		_model.visible = _here()
+	if not _here():
+		return
+	_sync_crew()
 	var rower := _keeper_in("oars")
 	var bow := _keeper_in("bow")
 	var centre := plane_position()
 	if rower != null and rower.is_local:
 		centre = _row(rower, bow, centre, delta)
+		_try_passage()
 	elif rower != null:
 		# Somebody else's hands: she is under the rower we are shown.
 		var to := rower.mirror_at if rower.mirror_at != Vector2.ZERO else centre

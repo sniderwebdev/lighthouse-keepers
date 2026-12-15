@@ -30,10 +30,10 @@ const OP = {
 
   BOAT: 14,        // the boat: { boat_id, slot, seat: "oars" | "bow" | "ashore" }
 
-  // 12 is RESERVED for Act 2's ENTER_ZONE (PLAN.md "Act 2 pre-decisions"). That
-  // plan originally called it opcode 9, which 9/10/11 had already been spent on
-  // by the time the slice shipped. Reserved rather than declared: it is not a
-  // command until the shoal crossing (M19) needs it. Next free opcode is 15.
+  // The shoal crossing (M19): { slot, boat_id, zone } — the rower takes the
+  // boat through a passage into another place. Planned as opcode 9, which
+  // 9/10/11 had been spent on by then. Next free opcode is 15.
+  ENTER_ZONE: 12,
 
   // Not commands. Where a keeper APPEARS to be is presentation, not authoritative
   // shared state (PLAN.md M1): never validated against the world, never persisted,
@@ -193,8 +193,13 @@ interface BoatDef {
   landings: [number, number][];  // where you may step ashore
   landing_radius: number;        // how near a landing the boat must lie
   requires_flag?: string;        // she is not in the water until the world has this
+  // Ways out of a place by water, keyed by the place she is in: row to within
+  // `radius` of `at` and she may pass to `to`, arriving at `arrive`.
+  passages?: { [from: string]: BoatPassage };
+  away_landings?: { [room: string]: [number, number][] };   // landings in places other than `room`
 }
-interface BoatRest { x: number; z: number }
+interface BoatPassage { to: string; at: [number, number]; radius: number; arrive: [number, number] }
+interface BoatRest { x: number; z: number; r?: string }       // r: the place she lies in, if not her home
 interface BoatCrew { oars?: Slot; bow?: Slot }
 
 const BOATS: { [id: string]: BoatDef } = {
@@ -206,25 +211,48 @@ const BOATS: { [id: string]: BoatDef } = {
   elios_boat: {
     room: "island3d", home: [28.4, 38.2], reach: 3.6, landings: [[30.5, 37.4]], landing_radius: 3.8,
     requires_flag: "boat_launched",
+    passages: {
+      island3d: { to: "shoal3d", at: [28.4, 39.0], radius: 4.5, arrive: [88.0, 20.0] },
+      shoal3d: { to: "island3d", at: [93.0, 20.0], radius: 6.0, arrive: [28.4, 38.2] },
+    },
   },
 };
 
+/// Pure: which place a boat is in.
+function boatRoomOf(def: BoatDef, rest: BoatRest): string {
+  return rest.r || def.room;
+}
+
+/// Pure: may this crew take the boat through a passage now? "" if so, else why
+/// not. The author's rule (2026-12-12): one keeper may cross alone in fair
+/// daylight; night and mist take two; a gale closes the sea.
+function passageRefusal(crew: BoatCrew, phase: string, weather: string): string {
+  if (weather === "gale") return "gale";
+  const two = !!crew.oars && !!crew.bow;
+  if (weather === "mist" && !two) return "mist";
+  if (phase === "HIGH" && !two) return "night";
+  return "";
+}
+
 /// Pure: where the boat is right now — under the rower, or where she was left.
 function boatAt(rest: BoatRest, rower: Pose | undefined, def: BoatDef): BoatRest {
-  if (rower && rower.r === def.room) return { x: rower.x, z: rower.y };
-  return rest;
+  const room = boatRoomOf(def, rest);
+  if (rower && rower.r === room) return { x: rower.x, z: rower.y, r: room };
+  return { x: rest.x, z: rest.z, r: room };
 }
 
 /// Pure: may a keeper standing at `pose` step aboard a boat lying at `at`?
 function boatCanBoard(def: BoatDef, pose: Pose | undefined, at: BoatRest): boolean {
-  if (!pose || pose.r !== def.room) return false;
+  if (!pose || pose.r !== boatRoomOf(def, at)) return false;
   return planeDist(pose.x, pose.y, at.x, at.z) <= def.reach;
 }
 
 /// Pure: is a boat lying at `at` close enough to a landing to step off?
 function boatCanLand(def: BoatDef, at: BoatRest): boolean {
-  for (let i = 0; i < def.landings.length; i++) {
-    if (planeDist(at.x, at.z, def.landings[i][0], def.landings[i][1]) <= def.landing_radius) return true;
+  const room = boatRoomOf(def, at);
+  const landings = room === def.room ? def.landings : ((def.away_landings || {})[room] || []);
+  for (let i = 0; i < landings.length; i++) {
+    if (planeDist(at.x, at.z, landings[i][0], landings[i][1]) <= def.landing_radius) return true;
   }
   return false;
 }
@@ -715,7 +743,7 @@ function boatRest(w: WorldState, id: string): BoatRest {
 function boatState(s: MatchState, id: string): { [k: string]: any } {
   const crew = s.crews[id] || {};
   const at = boatAt(boatRest(s.world, id), crew.oars ? s.poses[crew.oars] : undefined, BOATS[id]);
-  return { x: at.x, z: at.z, oars: crew.oars || "", bow: crew.bow || "" };
+  return { x: at.x, z: at.z, r: at.r || BOATS[id].room, oars: crew.oars || "", bow: crew.bow || "" };
 }
 
 function boatStates(s: MatchState): { [id: string]: any } {
@@ -742,11 +770,19 @@ function boatVacate(
   if (seat === "oars") {
     const at = boatAt(boatRest(s.world, id), s.poses[slot], BOATS[id]);
     if (!s.world.boats) s.world.boats = {};
-    s.world.boats[id] = { x: at.x, z: at.z };
+    s.world.boats[id] = { x: at.x, z: at.z, r: at.r };
     s.dirty = true;
     delete crew.oars;
   } else {
     delete crew.bow;
+  }
+  // Never lost (DESIGN §5): a boat left empty somewhere she cannot be walked
+  // to comes home on the tide, and is at her berth when they next look.
+  const left = boatRest(s.world, id);
+  if (!crew.oars && !crew.bow && boatRoomOf(BOATS[id], left) !== BOATS[id].room && !boatCanLand(BOATS[id], left)) {
+    delete s.world.boats![id];
+    s.dirty = true;
+    logger.info("boat %s: left empty at sea, came home on the tide in %s", id, s.worldId);
   }
   logger.info("boat %s: %s left the %s (%s) in %s", id, slot, seat, why, s.worldId);
   broadcastBoat(dispatcher, s, id);
@@ -1390,6 +1426,41 @@ function handleCommand(
         logger.info("boat %s: %s took the %s in %s", boatId, slot, seat, s.worldId);
         broadcastBoat(dispatcher, s, boatId);
       }
+      break;
+    }
+    case OP.ENTER_ZONE: {
+      // The rower takes the boat through a passage. Validated: you are at her
+      // oars, she lies at a passage out of where she is, and the sea is open
+      // to this crew (passageRefusal).
+      const boatId: string = String(data.boat_id || "");
+      const def = BOATS[boatId];
+      if (!def || !def.passages) return;
+      const slot = resolveSlot(s, sessionId, data.slot);
+      if (!slot) return;
+      const crew = s.crews[boatId] || {};
+      if (crew.oars !== slot) return;                         // only the one rowing takes her through
+      const at = boatAt(boatRest(w, boatId), s.poses[slot], def);
+      const from = boatRoomOf(def, at);
+      const pass = def.passages[from];
+      if (!pass || pass.to !== String(data.zone || "")) return;
+      if (planeDist(at.x, at.z, pass.at[0], pass.at[1]) > pass.radius) return;
+      const why = passageRefusal(crew, w.tide.phase, w.weather.kind);
+      if (why !== "") {
+        logger.info("boat %s: passage %s -> %s refused (%s) in %s", boatId, from, pass.to, why, s.worldId);
+        return;
+      }
+      if (!w.boats) w.boats = {};
+      w.boats[boatId] = { x: pass.arrive[0], z: pass.arrive[1], r: pass.to };
+      const aboard: Slot[] = [];
+      if (crew.oars) aboard.push(crew.oars);
+      if (crew.bow) aboard.push(crew.bow);
+      for (let i = 0; i < aboard.length; i++) {
+        const p = s.poses[aboard[i]];
+        if (p) { p.x = pass.arrive[0]; p.y = pass.arrive[1]; p.r = pass.to; }
+      }
+      s.dirty = true;
+      logger.info("boat %s: %s took her %s -> %s (crew %d) in %s", boatId, slot, from, pass.to, aboard.length, s.worldId);
+      broadcastBoat(dispatcher, s, boatId);
       break;
     }
     case OP.POSE: {

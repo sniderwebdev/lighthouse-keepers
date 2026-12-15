@@ -1,0 +1,150 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shoal_3d.gd" id="1"]
+[ext_resource type="Script" path="res://game3d/keeper_camera3d.gd" id="2"]
+[ext_resource type="Script" path="res://game/tide_clock.gd" id="3"]
+[ext_resource type="Script" path="res://game3d/tide_sky.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/shoal_room.glb" id="5"]
+[ext_resource type="Script" path="res://game3d/boat3d.gd" id="6"]
+[ext_resource type="Script" path="res://game3d/test_marker3d.gd" id="7"]
+[ext_resource type="PackedScene" path="res://assets/models/wreck.glb" id="8"]
+
+[node name="Shoal3D" type="Node3D"]
+script = ExtResource("1")
+room_id = "shoal3d"
+terrain_data = "res://assets/models/shoal_room.json"
+
+[node name="TideClock" type="Node" parent="."]
+unique_name_in_owner = true
+script = ExtResource("3")
+
+[node name="Sky" type="Node3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("4")
+tide_clock = NodePath("../TideClock")
+
+[node name="Terrain" parent="." instance=ExtResource("5")]
+
+[node name="Wreck" parent="." instance=ExtResource("8")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.0, -0.3, 20.0)
+
+[node name="SpawnA" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.0, 0, 20.0)
+
+[node name="SpawnB" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.0, 0, 20.6)
+
+[node name="SafeReturn" type="Marker3D" parent="."]
+unique_name_in_owner = true
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.0, 0, 20.0)
+
+[node name="PassageHome" type="Marker3D" parent="." groups=["passage"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.0, 0, 20.0)
+metadata/radius = 6.0
+metadata/zone = "island3d"
+metadata/outward = Vector2(1, 0)
+metadata/label = "Row on east for home"
+
+[node name="EliosBoat" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.0, 0, 20.0)
+script = ExtResource("6")
+boat_id = "elios_boat"
+
+[node name="Actors" type="Node3D" parent="."]
+unique_name_in_owner = true
+
+[node name="Camera" type="Camera3D" parent="."]
+unique_name_in_owner = true
+script = ExtResource("2")
+
+[node name="tm_shoal_gate" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.5, 0, 20.0)
+script = ExtResource("7")
+marker_id = "shoal_gate"
+radius = 1.5
+
+[node name="tm_shoal_arrive" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.0, 0, 20.0)
+script = ExtResource("7")
+marker_id = "shoal_arrive"
+radius = 2.0
+
+[node name="tm_shoal_east" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.0, 0, 11.7)
+script = ExtResource("7")
+marker_id = "shoal_east"
+radius = 1.6
+
+[node name="tm_shoal_ch0" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 62.0, 0, 11.7)
+script = ExtResource("7")
+marker_id = "shoal_ch0"
+radius = 1.3
+
+[node name="tm_shoal_ch1" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 58.8, 0, 11.2)
+script = ExtResource("7")
+marker_id = "shoal_ch1"
+radius = 1.3
+
+[node name="tm_shoal_ch2" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.5, 0, 13.6)
+script = ExtResource("7")
+marker_id = "shoal_ch2"
+radius = 1.3
+
+[node name="tm_shoal_ch3" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52.2, 0, 18.2)
+script = ExtResource("7")
+marker_id = "shoal_ch3"
+radius = 1.3
+
+[node name="tm_shoal_ch4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.0, 0, 23.4)
+script = ExtResource("7")
+marker_id = "shoal_ch4"
+radius = 1.3
+
+[node name="tm_shoal_ch5" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.8, 0, 27.4)
+script = ExtResource("7")
+marker_id = "shoal_ch5"
+radius = 1.3
+
+[node name="tm_shoal_ch6" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.5, 0, 29.0)
+script = ExtResource("7")
+marker_id = "shoal_ch6"
+radius = 1.3
+
+[node name="tm_shoal_ch7" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39.2, 0, 27.5)
+script = ExtResource("7")
+marker_id = "shoal_ch7"
+radius = 1.3
+
+[node name="tm_shoal_ch8" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 36.0, 0, 23.5)
+script = ExtResource("7")
+marker_id = "shoal_ch8"
+radius = 1.3
+
+[node name="tm_shoal_west" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.0, 0, 23.5)
+script = ExtResource("7")
+marker_id = "shoal_west"
+radius = 1.6
+
+[node name="tm_shoal_wreck" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 0, 20.0)
+script = ExtResource("7")
+marker_id = "shoal_wreck"
+radius = 2.0
+
+[node name="tm_shoal_bar" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 49.0, 0, 8.0)
+script = ExtResource("7")
+marker_id = "shoal_bar"
+radius = 1.5

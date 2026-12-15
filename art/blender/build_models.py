@@ -1179,6 +1179,116 @@ def lantern():
     lk.export("lantern")
 
 
+# --- the shoal (PLAN M19): the water between the island and the wreck --------
+# East is home; west is the wreck. Between them a sand bar that dries at low
+# water, with one winding channel through it and rocks along its flanks. At
+# low water the channel is the only way; with the tide up she goes anywhere.
+SHOAL_W, SHOAL_D = 96.0, 40.0
+SHOAL_BAR = (36.0, 62.0)            # where the bar lies, west to east
+SHOAL_BAR_TOP = 0.25                # above low water: she needs the tide to cross it
+SHOAL_DEEP = -2.4
+SHOAL_CHANNEL_HALF = 3.4            # half the channel's width
+SHOAL_ROCK_TOP = -0.18
+
+
+def shoal_channel_z(x):
+    """Where the channel's middle lies, by x: an S through the bar."""
+    t = (x - SHOAL_BAR[0]) / (SHOAL_BAR[1] - SHOAL_BAR[0])
+    return 20.0 + 9.0 * math.sin(t * math.pi * 1.5 + 0.4)
+
+
+def shoal_h(x, z):
+    x0, x1 = SHOAL_BAR
+    def ss(a, b, v):
+        t = max(0.0, min(1.0, (v - a) / (b - a)))
+        return t * t * (3 - 2 * t)
+    bar = ss(x0 - 6.0, x0 + 3.0, x) * (1.0 - ss(x1 - 3.0, x1 + 6.0, x))
+    away = abs(z - shoal_channel_z(max(x0, min(x1, x))))
+    cut = 1.0 - ss(SHOAL_CHANNEL_HALF * 0.55, SHOAL_CHANNEL_HALF * 1.5, away)
+    top = SHOAL_BAR_TOP + 0.05 * math.sin(x * 0.23) * math.cos(z * 0.19)
+    return SHOAL_DEEP + (top - SHOAL_DEEP) * bar * (1.0 - cut * 0.82)
+
+
+def shoal_rocks():
+    random.seed(41)
+    out = []
+    x0, x1 = SHOAL_BAR
+    tries = 0
+    while len(out) < 16 and tries < 4000:
+        tries += 1
+        x, z = random.uniform(x0 - 8.0, x1 + 8.0), random.uniform(3.0, SHOAL_D - 3.0)
+        away = abs(z - shoal_channel_z(max(x0, min(x1, x))))
+        if away < SHOAL_CHANNEL_HALF + 2.2 or away > SHOAL_CHANNEL_HALF + 9.0:
+            continue        # none in the channel; most of them along its flanks
+        r = random.uniform(1.0, 1.7)
+        if any(math.hypot(x - a, z - b) < r + c + 2.0 for a, b, c in out):
+            continue
+        out.append((round(x, 1), round(z, 1), round(r, 2)))
+    return out
+
+
+def shoal_room():
+    import bpy
+    lk.reset(seed=29)
+    rocks_at = shoal_rocks()
+    m = 4.0
+    xs = [float(k) for k in range(-int(m), int(SHOAL_W + m) + 1, 1)]
+    zs = [float(k) for k in range(-int(m), int(SHOAL_D + m) + 1, 1)]
+    verts, index = [], {}
+    for i, x in enumerate(xs):
+        for j, z in enumerate(zs):
+            index[(i, j)] = len(verts)
+            verts.append((x, -z, shoal_h(x, z)))
+    by_band = {ROCK1: [], lk.SAND_DRY[1]: []}
+    for j in range(len(zs) - 1):
+        for i in range(len(xs) - 1):
+            cx, cz = (xs[i] + xs[i + 1]) / 2, (zs[j] + zs[j + 1]) / 2
+            band = lk.SAND_DRY[1] if shoal_h(cx, cz) > -1.2 else ROCK1
+            q = [index[(i, j)], index[(i, j + 1)], index[(i + 1, j + 1)], index[(i + 1, j)]]
+            by_band[band] += [(q[0], q[1], q[2]), (q[0], q[2], q[3])]
+    strips = []
+    for band, faces in by_band.items():
+        mesh = bpy.data.meshes.new("band")
+        mesh.from_pydata(verts, [], faces)
+        o = bpy.data.objects.new("band", mesh)
+        bpy.context.scene.collection.objects.link(o)
+        o.data.materials.append(mat(band))
+        strips.append(o)
+    lk.join("ground", strips)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.delete_loose()
+    bpy.ops.object.mode_set(mode="OBJECT")
+    bpy.ops.object.shade_smooth()
+
+    decor = []
+    for x, z, r in rocks_at:
+        o = rock(r * 1.15, (x, -z, SHOAL_ROCK_TOP - r * 0.75 + max(0.0, shoal_h(x, z) + 0.3)), mat(ROCK1))
+        o.scale = (1.0, random.uniform(0.8, 1.0), 0.8)
+        decor.append(o)
+        for k in range(3):
+            a = k * 2.1 + x
+            decor.append(rock(r * 0.45, (x + math.cos(a) * r * 0.8, -(z + math.sin(a) * r * 0.8),
+                                         SHOAL_ROCK_TOP - r * 0.5 + max(0.0, shoal_h(x, z) + 0.3)), mat(ROCK2)))
+    lk.join("decor", decor)
+    lk.export("shoal_room")
+
+    nx, nz = int(SHOAL_W) + 1, int(SHOAL_D) + 1
+    x0, x1 = SHOAL_BAR
+    meta = {"room": [SHOAL_W, SHOAL_D], "tide_rise": TIDE_RISE,
+            "grid": {"step": 1.0, "nx": nx, "nz": nz,
+                     "h": [round(shoal_h(float(i), float(j)), 3) for j in range(nz) for i in range(nx)],
+                     "u": [-20.0 for j in range(nz) for i in range(nx)]},
+            "decks": [],
+            "rocks": [list(r) for r in rocks_at], "rock_top": SHOAL_ROCK_TOP,
+            "channel": [[round(x, 1), round(shoal_channel_z(x), 2)] for x in
+                        [x0 + k * (x1 - x0) / 8.0 for k in range(9)]]}
+    path = os.path.join(lk.OUT_DIR, "shoal_room.json")
+    with open(path, "w") as f:
+        json.dump(meta, f)
+    print("LK_EXPORTED %s" % path)
+
+
 if __name__ == "__main__" and os.environ.get("LK_ONLY"):
     # One model, by name: `LK_ONLY=island tools/build_models.sh`.
     for name in os.environ["LK_ONLY"].split(","):
@@ -1213,6 +1323,7 @@ elif __name__ == "__main__":
     oil_pump()
     bell_rope()
     sea_room()
+    shoal_room()
     skiff()
     slip()
     print("LK_BUILD_OK")

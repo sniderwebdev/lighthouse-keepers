@@ -47,6 +47,7 @@ const SCENES := {
 	"cottage3d": "res://scenes/cottage_3d.tscn",
 	# The test sea: story-free, where the boat is tuned (PLAN M17).
 	"sea3d": "res://scenes/sea_test_3d.tscn",
+	"shoal3d": "res://scenes/shoal_3d.tscn",
 }
 ## Where somebody who starts from the title screen begins: the 3D island.
 ## Sessions started by flags keep DEFAULT_SCENE, which the M0-M10 verifiers are

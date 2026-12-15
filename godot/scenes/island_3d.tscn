@@ -696,6 +696,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 0, 38.2)
 script = ExtResource("63")
 boat_id = "elios_boat"
 
+[node name="PassageOut" type="Marker3D" parent="." groups=["passage"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 0, 39.0)
+metadata/radius = 4.5
+metadata/zone = "shoal3d"
+metadata/outward = Vector2(0, 1)
+metadata/label = "Row on south for the open sea"
+
+[node name="tm_isle_sea" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.4, 0, 43.0)
+script = ExtResource("99")
+marker_id = "isle_sea"
+radius = 1.0
+
 [node name="PierHeadLanding" type="Marker3D" parent="." groups=["grounded", "landing"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30.5, 0, 37.4)
 metadata/radius = 3.8

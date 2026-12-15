@@ -22,11 +22,7 @@ enum Op {
 	CLAIM        = 11,  # { "slot": String } -> a second player joins mid-session
 	STORM        = 13,  # { "slot": String, "act": "can"|"pour"|"pump" } -> storm night
 	BOAT         = 14,  # { "boat_id": String, "slot": String, "seat": "oars"|"bow"|"ashore" }
-	# 12 is RESERVED for Act 2's ENTER_ZONE (PLAN.md "Act 2 pre-decisions"). That
-	# plan originally called it opcode 9, which 9/10/11 had already been spent on
-	# by the time the slice shipped. Reserved rather than declared: it is not a
-	# command until the shoal crossing (M19) needs it, and an opcode the server
-	# does not handle is worse than no opcode at all. Next free opcode is 15.
+	ENTER_ZONE   = 12,  # { "slot": String, "boat_id": String, "zone": String } -> the rower takes the boat through a passage (M19)
 }
 
 ## Non-command opcodes. These are not intents and the server does not validate,
@@ -88,6 +84,9 @@ static func storm(slot: String, act: String) -> Dictionary:
 
 ## The boat: take a seat ("oars" or "bow") or step off ("ashore"). The world
 ## decides whether you were near enough, and whether she lies at a landing.
+static func enter_zone(boat_id: String, slot: String, zone: String) -> Dictionary:
+	return make(Op.ENTER_ZONE, { "boat_id": boat_id, "slot": slot, "zone": zone })
+
 static func boat(boat_id: String, slot: String, seat: String) -> Dictionary:
 	return make(Op.BOAT, { "boat_id": boat_id, "slot": slot, "seat": seat })
 
