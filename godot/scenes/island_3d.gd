@@ -60,7 +60,7 @@ func _paint_mat(tex: String, tint: Color, world: bool) -> StandardMaterial3D:
 	var key := "%s %s %s" % [tex, tint, world]
 	if not _paint_mats.has(key):
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://assets/textures/%s.jpg" % tex)
+		m.albedo_texture = PaintedLook.res("res://assets/textures/%s.jpg" % tex)
 		m.albedo_color = tint
 		m.roughness = 1.0
 		m.uv1_triplanar = true
@@ -70,10 +70,11 @@ func _paint_mat(tex: String, tint: Color, world: bool) -> StandardMaterial3D:
 	return _paint_mats[key]
 
 func _painted_look() -> void:
+	var began := Time.get_ticks_msec()
 	var ground := find_child("ground", true, false) as MeshInstance3D
 	if ground != null:
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://assets/textures/ground_painted.jpg")
+		m.albedo_texture = PaintedLook.res("res://assets/textures/ground_painted.jpg")
 		m.roughness = 1.0
 		ground.material_override = m
 	var done: Array[Node] = []
@@ -82,7 +83,7 @@ func _painted_look() -> void:
 		var key := node.scene_file_path.get_file().get_basename()
 		if not node.scene_file_path.begins_with("res://assets/models/") or not PAINT_SWAPS.has(key):
 			continue
-		var scene := load("res://assets/models/%s.glb" % PAINT_SWAPS[key][0]) as PackedScene
+		var scene := PaintedLook.res("res://assets/models/%s.glb" % PAINT_SWAPS[key][0]) as PackedScene
 		if scene == null:
 			continue
 		var box := _local_box(node, true)
@@ -105,7 +106,7 @@ func _painted_look() -> void:
 		done.append(node)
 	# 2. the pier, in sections
 	var pier := get_node_or_null("Pier") as Node3D
-	var section := load("res://assets/models/painted_jetty.glb") as PackedScene
+	var section := PaintedLook.res("res://assets/models/painted_jetty.glb") as PackedScene
 	if pier != null and section != null:
 		var box := _local_box(pier)
 		for mi: MeshInstance3D in pier.find_children("*", "MeshInstance3D", true, false):
@@ -127,7 +128,7 @@ func _painted_look() -> void:
 		done.append(pier)
 	# 2b. Elio's slip, in sections laid on the ground; the hull on it stays the game's
 	var slip := get_node_or_null("Slip") as Node3D
-	var cradle := load("res://assets/models/painted_slipway.glb") as PackedScene
+	var cradle := PaintedLook.res("res://assets/models/painted_slipway.glb") as PackedScene
 	if slip != null and cradle != null:
 		var box := _local_box(slip, true)
 		for mi: MeshInstance3D in slip.find_children("*", "MeshInstance3D", true, false):
@@ -162,7 +163,7 @@ func _painted_look() -> void:
 			if hull != null:
 				PaintedLook.stand_in_child(hull, String(stage[1]), 1.0, deg_to_rad(float(OS.get_environment("TURN_HULL"))))
 	# 3. the fence by the bank
-	var rail := load("res://assets/models/painted_fence.glb") as PackedScene
+	var rail := PaintedLook.res("res://assets/models/painted_fence.glb") as PackedScene
 	if rail != null:
 		for k in 4:
 			var a := Vector2(33.0 + 2 * k * 1.1, 12.2 + 0.5 * sin(2 * k * 0.8))
@@ -263,6 +264,7 @@ func _painted_look() -> void:
 		quad.extra_cull_margin = 16384.0
 		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		cam.add_child(quad)
+	print("[look] island painted in %d ms" % (Time.get_ticks_msec() - began))
 
 func _on_flag_changed(_flag: String, _value: bool) -> void:
 	_budget_lights.call_deferred()

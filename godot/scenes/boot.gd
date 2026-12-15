@@ -86,6 +86,7 @@ var _world: Node = null
 
 func _ready() -> void:
 	_parse_flags()
+	PaintedLook.warm()
 	EventBus.net_status_changed.connect(_on_status_changed)
 	EventBus.net_slots_claimed.connect(_on_slots_claimed)
 	EventBus.net_error.connect(_on_net_error)

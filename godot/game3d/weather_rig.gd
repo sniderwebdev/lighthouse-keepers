@@ -558,7 +558,7 @@ func _find_grass() -> void:
 		var card := ArrayMesh.new()
 		card.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 		_grass_mm.mesh = card
-		_grass_mat.albedo_texture = load("res://assets/textures/grass_tuft.png")
+		_grass_mat.albedo_texture = PaintedLook.res("res://assets/textures/grass_tuft.png")
 		_grass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
 		_grass_mat.alpha_scissor_threshold = 0.5
 		_grass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED

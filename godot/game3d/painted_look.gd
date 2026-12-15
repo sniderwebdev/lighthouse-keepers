@@ -13,7 +13,7 @@ static func mat(tex: String, tint: Color, world: bool, scale := 0.45) -> Standar
 	var key := "%s %s %s %s" % [tex, tint, world, scale]
 	if not _mats.has(key):
 		var m := StandardMaterial3D.new()
-		m.albedo_texture = load("res://assets/textures/%s.jpg" % tex)
+		m.albedo_texture = res("res://assets/textures/%s.jpg" % tex)
 		m.albedo_color = tint
 		m.roughness = 1.0
 		m.uv1_triplanar = true
@@ -23,6 +23,38 @@ static func mat(tex: String, tint: Color, world: bool, scale := 0.45) -> Standar
 	return _mats[key]
 
 ## The box, in `root`'s own space, of the meshes under the nodes given.
+## Loading the painted models when the island opens stalled it for about three
+## seconds (2026-12-15). So they are asked for on worker threads as the game
+## starts — the title screen is on by then — and collected here when wanted.
+const WARM: PackedStringArray = [
+	"textures/ground_painted.jpg", "textures/wood_painted.jpg", "textures/rock_painted.jpg", "textures/grass_tuft.png",
+	"models/painted_cottage.glb", "models/painted_tower.glb", "models/painted_jetty.glb", "models/painted_store.glb",
+	"models/painted_crate.glb", "models/painted_driftwood.glb", "models/painted_kelp.glb", "models/painted_rock.glb",
+	"models/painted_fence.glb", "models/painted_chest.glb", "models/painted_skiff.glb", "models/painted_wreck.glb",
+	"models/painted_tidepool.glb", "models/painted_slipway.glb", "models/painted_hull_old.glb",
+	"models/painted_hull_keel.glb", "models/painted_hull_planked.glb", "models/painted_hull_pitched.glb",
+	"models/painted_hearth.glb", "models/painted_bed.glb", "models/painted_stove.glb", "models/painted_workbench.glb",
+	"models/painted_board.glb", "models/painted_stairs.glb", "models/painted_stairs_broken.glb",
+]
+static var _asked: Dictionary = {}
+static var _got: Dictionary = {}
+
+static func warm() -> void:
+	if not on() or OS.get_environment("LK_NOWARM") != "":
+		return
+	for rel in WARM:
+		var path := "res://assets/" + rel
+		if not _asked.has(path) and ResourceLoader.load_threaded_request(path) == OK:
+			_asked[path] = true
+
+## A painted model or texture: the warmed one if it was asked for, else loaded now.
+static func res(path: String) -> Resource:
+	if _got.has(path):
+		return _got[path]
+	var r: Resource = ResourceLoader.load_threaded_get(path) if _asked.has(path) else load(path)
+	_got[path] = r
+	return r
+
 static func box_of(root: Node3D, parts: Array) -> AABB:
 	var box := AABB()
 	var first := true
@@ -43,7 +75,7 @@ static func box_of(root: Node3D, parts: Array) -> AABB:
 ## and take the old parts out of every camera (layers, not `visible`, so the
 ## game's own show/hide of those parts goes on meaning what it meant).
 static func stand_in(root: Node3D, parts: Array, model: String, fit: float, turn := 0.0, lift := 0.0) -> Node3D:
-	var scene := load("res://assets/models/%s.glb" % model) as PackedScene
+	var scene := res("res://assets/models/%s.glb" % model) as PackedScene
 	if scene == null or parts.is_empty():
 		return null
 	var box := box_of(root, parts)
@@ -70,7 +102,7 @@ static func stand_in(root: Node3D, parts: Array, model: String, fit: float, turn
 ## mended, the hull at each stage): the painted model goes UNDER the part, so
 ## the part's own `visible` still decides whether it is seen.
 static func stand_in_child(part: Node3D, model: String, fit: float, turn := 0.0, lift := 0.0) -> Node3D:
-	var scene := load("res://assets/models/%s.glb" % model) as PackedScene
+	var scene := res("res://assets/models/%s.glb" % model) as PackedScene
 	if scene == null or part == null:
 		return null
 	var box := box_of(part, [part])
