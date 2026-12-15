@@ -625,6 +625,7 @@ def island():
 
     # Half-metre facets: the beach is most of the screen, and at a metre each
     # it read as one flat sheet with a few creases in it.
+    PAINTED = os.environ.get("LK_LOOK") != "flat"     # one smooth painted ground
     m = 8.0
     cell = 0.5
     xs = [-m + k * cell for k in range(int((ISLE_W + 2 * m) / cell) + 1)]
@@ -633,8 +634,11 @@ def island():
     for i, x in enumerate(xs):
         for j, z in enumerate(zs):
             jx, jz = random.uniform(-0.16, 0.16), random.uniform(-0.16, 0.16)
+            jy = random.uniform(-0.04, 0.04)
+            if PAINTED:
+                jx = jz = jy = 0.0
             index[(i, j)] = len(verts)
-            verts.append((x + jx, -(z + jz), isle_h(x + jx, z + jz) + random.uniform(-0.04, 0.04)))
+            verts.append((x + jx, -(z + jz), isle_h(x + jx, z + jz) + jy))
     # Dry sand: its own two steps when the palette has them (lk.SAND_DRY), the
     # ground ramp's highlights when it does not. LK_SAND="#shade,#pale" tries a
     # pair without adding it to the palette — for look-dev only.
@@ -674,6 +678,8 @@ def island():
             dx, dz = cx - TOWER_AT[0], cz - TOWER_AT[1]
             if dx * dx + dz * dz < 3.3 * 3.3 + random.uniform(-2, 2):
                 band = ROCK3            # the tower's rock shows through the turf
+            if PAINTED:
+                band = bands[0]
             q = [index[(i, j)], index[(i, j + 1)], index[(i + 1, j + 1)], index[(i + 1, j)]]
             by_band[band] += [(q[0], q[1], q[2]), (q[0], q[2], q[3])] if random.random() < 0.5 else \
                              [(q[0], q[1], q[3]), (q[1], q[2], q[3])]
@@ -692,6 +698,14 @@ def island():
     bpy.ops.mesh.select_all(action="SELECT")
     bpy.ops.mesh.delete_loose()
     bpy.ops.object.mode_set(mode="OBJECT")
+    if PAINTED:
+        g = bpy.context.view_layer.objects.active.data
+        uv = g.uv_layers.new(name="UVMap")
+        for lp in g.loops:
+            co = g.vertices[lp.vertex_index].co
+            uv.data[lp.index].uv = ((co.x + 8.0) / 80.0, 1.0 - (-co.y + 8.0) / 56.0)
+        for poly in g.polygons:
+            poly.use_smooth = True
 
     decor = []
 
@@ -728,8 +742,9 @@ def island():
             o = cyl(0.035, random.uniform(0.4, 0.9), at(x, z, 0.05), mat(CREAM), verts=5,
                     rot=(R(90), 0, random.uniform(0, 3.1)))
         decor.append(o)
-    scatter(230, 21.5, 22.7, wrack)
-    scatter(110, 10.6, 11.5, wrack)
+    if not PAINTED:          # painted look: the wrack lines are painted into the ground
+        scatter(230, 21.5, 22.7, wrack)
+        scatter(110, 10.6, 11.5, wrack)
 
     # marram grass where the sand gives way to turf. Grass is not modelled blade
     # by blade into the island: the island carries ONE blade (`blade`, a unit
@@ -761,13 +776,13 @@ def island():
     # the path home: stepping stones from the pier head to the cottage door and on to the tower
     path = [(PIER_X, PIER_Z0 - 0.6), (32.5, 9.6), (34.6, 8.9), (36.2, 8.6), (38.0, 8.9), (40.0, 9.0),
             (42.0, 8.4), (43.8, 7.6), (45.4, 7.4)]
-    for x, z in path:
+    for x, z in ([] if PAINTED else path):
         o = cyl(0.42, 0.1, at(x, z, 0.03), mat(ROCK3), verts=7)
         o.scale = (1, 0.8, 1)
         o.rotation_euler = (0, 0, random.uniform(0, 3))
         decor.append(o)
     # a low fence along the bank by the cottage
-    for k in range(9):
+    for k in range(0 if PAINTED else 9):
         x = 33.0 + k * 1.1
         z = 12.2 + 0.5 * math.sin(k * 0.8)
         decor.append(box((0.1, 0.1, 0.7), at(x, z, 0.3), mat(DARK2)))
@@ -785,7 +800,10 @@ def island():
     # skerries out in the water
     for x, z, r in [(2.0, 8.0, 1.3), (1.0, 22.0, 0.9), (12.0, 39.5, 1.1), (50.0, 40.5, 1.5), (58.0, 38.5, 0.8), (3.5, 33.0, 1.6)]:
         decor.append(rock(r, (x, -z, -0.1), mat(ROCK1)))
-    lk.join("decor", decor)
+    dec = lk.join("decor", decor)
+    if PAINTED:
+        for poly in dec.data.polygons:
+            poly.use_smooth = True
     lk.join("blade", [cone(1.0, 0.0, 1.0, (0, 0, 0.5), mat(GRASS2), verts=5)], (0, 0, 0))
     lk.export("island")
 

@@ -51,6 +51,7 @@ var weather: WeatherRig
 var _clock: TideClock
 var _sun: DirectionalLight3D
 var _env: Environment
+var _painted_lift := 1.6 if PaintedLook.on() else 1.0   # painted surfaces are darker than flat ones
 var _water: MeshInstance3D
 var _water_mat: ShaderMaterial
 var _world: PlayableWorld3D
@@ -230,7 +231,8 @@ func _apply() -> void:
 	# the same light, briefly, from everywhere.
 	var sun_color := C_MOON.lerp(C_SUN_DUSK, dusk).lerp(C_MOON, cloud * 0.7)
 	_sun.light_color = sun_color.lerp(C_FLASH, clampf(flash, 0.0, 1.0))
-	_sun.light_energy = lerpf(ENERGY_NIGHT, ENERGY_DUSK, dusk) * lerpf(1.0, 0.3, cloud) + flash * 5.0
+	_sun.light_energy = lerpf(ENERGY_NIGHT, ENERGY_DUSK, dusk) * lerpf(1.0, 0.3, cloud) * (1.15 if _painted_lift > 1.0 else 1.0) + flash * 5.0
+	_sun.shadow_opacity = 0.72 if _painted_lift > 1.0 else 1.0
 	# Softer under cloud, by blur. NOT by angular distance: the penumbra search it
 	# turns on timed the GPU out on this Mac (Metal, a sheet the size of the sea).
 	_sun.shadow_blur = lerpf(1.6, 3.6, cloud)
@@ -242,8 +244,11 @@ func _apply() -> void:
 	# go gold, shadows go violet. That split is the whole look — and cloud is
 	# what closes it, by greying both ends toward each other.
 	var sky := _sky_color(dusk * 0.55).lerp(veil, cloud * 0.7)
+	if _painted_lift > 1.0:                     # painted sand takes the sky's violet too literally
+		var grey := sky.get_luminance()
+		sky = sky.lerp(Color(grey * 1.06, grey * 1.0, grey * 0.98), 0.5)
 	_env.ambient_light_color = sky.lerp(C_FLASH, clampf(flash * 0.5, 0.0, 1.0))
-	_env.ambient_light_energy = lerpf(AMBIENT_NIGHT, AMBIENT_DUSK, dusk) * lerpf(1.0, 1.12, cloud) + flash * 1.4
+	_env.ambient_light_energy = lerpf(AMBIENT_NIGHT, AMBIENT_DUSK, dusk) * lerpf(1.0, 1.12, cloud) * lerpf(minf(_painted_lift, 1.2), _painted_lift, dusk) + flash * 1.4
 	_env.background_color = C_SEA_DEEP.darkened(lerpf(0.55, 0.1, dusk))
 	# The sky is the only tide readout there is, so say it out loud in a
 	# headless run — each time the tide has moved enough to see.

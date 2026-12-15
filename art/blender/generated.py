@@ -35,6 +35,25 @@ MODELS = {
     # at 1.5 m) and facing the way the game expects. It goes in untouched — a
     # round trip through Blender would only be a chance to break the skinning.
     # The ink outline is put on by the game (keeper3d.gd), on the skinned mesh.
+    # The painted set (DESIGN section 6, author 2026-12-15). Buildings are built
+    # at their game size; props and furniture are built one metre across and
+    # sized where they stand, because one model stands in many places.
+    "painted_cottage": {"fit": ("x", 3.6)}, "painted_tower": {"fit": ("z", 8.6)},
+    "painted_jetty": {"unit": True, "long": "y"}, "painted_slipway": {"unit": True, "long": "y"},
+    "painted_fence": {"unit": True, "long": "x"},
+    "painted_store": {"unit": True},
+    "painted_crate": {"unit": True},
+    "painted_driftwood": {"unit": True},
+    "painted_kelp": {"unit": True},
+    "painted_rock": {"unit": True},
+    "painted_chest": {"unit": True},
+    "painted_skiff": {"unit": True},
+    "painted_wreck": {"unit": True},
+    "painted_hearth": {"unit": True},
+    "painted_bed": {"unit": True},
+    "painted_stove": {"unit": True},
+    "painted_workbench": {"unit": True},
+    "painted_tidepool": {"unit": True},
     "keeper_a": {"rigged": True},
     "keeper_b": {"rigged": True},
 }
@@ -64,15 +83,22 @@ def build(name):
     for other in [x for x in bpy.context.scene.objects if x != o]:
         bpy.data.objects.remove(other, do_unlink=True)
 
-    axis = "xyz".index(cfg["fit"][0])
     co = [v.co.copy() for v in o.data.vertices]
     lo = Vector([min(c[i] for c in co) for i in range(3)])
     hi = Vector([max(c[i] for c in co) for i in range(3)])
-    s = cfg["fit"][1] / (hi[axis] - lo[axis])
+    degrees = cfg.get("turn", 0.0)
+    if cfg.get("unit"):
+        s = 1.0 / max(hi.x - lo.x, hi.y - lo.y)
+        long_x = (hi.x - lo.x) >= (hi.y - lo.y)
+        if (cfg.get("long") == "y" and long_x) or (cfg.get("long") == "x" and not long_x):
+            degrees += 90.0
+    else:
+        axis = "xyz".index(cfg["fit"][0])
+        s = cfg["fit"][1] / (hi[axis] - lo[axis])
     centre = Vector(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))
-    turn = Matrix.Rotation(math.radians(cfg["turn"]), 4, "Z")
+    turn = Matrix.Rotation(math.radians(degrees), 4, "Z")
     for v in o.data.vertices:
-        v.co = turn @ ((v.co - centre) * s) - Vector((0, 0, cfg["sink"]))
+        v.co = turn @ ((v.co - centre) * s) - Vector((0, 0, cfg.get("sink", 0.0)))
     o.data.update()
 
     # As delivered, except that nothing in this world is shiny.
@@ -85,9 +111,9 @@ def build(name):
                         for link in list(sock.links):
                             m.node_tree.links.remove(link)
                         sock.default_value = val
-    o.name = cfg["part"]
-    o.data.name = cfg["part"]
-    if cfg["ink"]:
+    o.name = cfg.get("part", name)
+    o.data.name = o.name
+    if cfg.get("ink"):
         lk.ink(o)
     root = lk.empty(name)
     for x in [x for x in bpy.context.scene.objects if x != root and x.parent is None]:

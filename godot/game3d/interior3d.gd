@@ -30,6 +30,8 @@ func _ready() -> void:
 	EventBus.flag_changed.connect(func(_f: String, _v: bool) -> void: _budget_lights.call_deferred())
 	EventBus.ambient_changed.emit(DuskRamp.ambient_for(_clock.t))
 	_budget_lights.call_deferred()
+	if PaintedLook.on():
+		_painted_look.call_deferred()
 	print("%.3f [%s] entered; %d/%d sealed" % [
 		Time.get_unix_time_from_system(), room_id,
 		MilestoneRegistry.sealed_count(), MilestoneRegistry.chain().size(),
@@ -135,6 +137,40 @@ func _set_pane_rain(amount: float) -> void:
 		print("%.3f [%s] rain on the glass: %.2f on %d panes" % [
 			Time.get_unix_time_from_system(), room_id, amount, _rain_panes.size(),
 		])
+
+## The painted look indoors (DESIGN §6). Furniture that has a painted twin is
+## stood in for; the shell and everything else gets painted wood and stone.
+const PAINT_FURNITURE := {
+	"bed": ["painted_bed", 1.0, 0.0], "workbench": ["painted_workbench", 1.0, 0.0],
+	"stove": ["painted_stove", 1.25, 0.0],
+}
+
+func _painted_look() -> void:
+	var model := get_node_or_null("Model") as Node3D
+	if model == null:
+		return
+	for key: String in PAINT_FURNITURE:
+		var part := model.find_child(key, true, false) as Node3D
+		if part != null:
+			var spec: Array = PAINT_FURNITURE[key]
+			PaintedLook.stand_in(model, [part], spec[0], spec[1], deg_to_rad(float(OS.get_environment("TURN_" + key.to_upper())) + spec[2]))
+	var cold := model.find_child("hearth_cold", true, false) as Node3D
+	var lit := model.find_child("hearth_lit", true, false) as Node3D
+	if cold != null and lit != null:
+		var h := PaintedLook.stand_in(model, [cold, lit], "painted_hearth", 1.0, deg_to_rad(float(OS.get_environment("TURN_HEARTH"))))
+		if h != null:
+			PaintedLook.ember(lit, h.global_position + Vector3(0, 0.45, 0.25), Vector2(0.7, 0.5))
+	PaintedLook.paint_leftovers(self)
+	PaintedLook.dress(self, _camera)
+	_camera.near_size = 9.0
+	_camera.far_size = 9.0
+	var env := (find_children("*", "WorldEnvironment", true, false)[0] as WorldEnvironment).environment
+	env.ambient_light_color = Color(0.66, 0.58, 0.62)
+	env.ambient_light_energy = 1.7
+	for l: DirectionalLight3D in find_children("*", "DirectionalLight3D", true, false):
+		l.light_color = Color(0.86, 0.78, 0.8)
+		l.light_energy = 1.3
+		l.shadow_opacity = 0.7
 
 ## The room's own fires first; then keeper A's lantern, then keeper B's, while
 ## there is room among the three.

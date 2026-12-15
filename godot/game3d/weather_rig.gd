@@ -548,6 +548,27 @@ func _find_grass() -> void:
 	_grass_mat.vertex_color_use_as_albedo = true
 	_grass_mat.vertex_color_is_srgb = true
 	_grass_mat.roughness = 0.9
+	if PaintedLook.on():       # painted tuft cards
+		var arrays := []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array([Vector3(-0.5, 0, 0), Vector3(0.5, 0, 0), Vector3(0.5, 1, 0), Vector3(-0.5, 1, 0)])
+		arrays[Mesh.ARRAY_NORMAL] = PackedVector3Array([Vector3.UP, Vector3.UP, Vector3.UP, Vector3.UP])   # lit like the ground it grows from
+		arrays[Mesh.ARRAY_TEX_UV] = PackedVector2Array([Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)])
+		arrays[Mesh.ARRAY_INDEX] = PackedInt32Array([0, 2, 1, 0, 3, 2])
+		var card := ArrayMesh.new()
+		card.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		_grass_mm.mesh = card
+		_grass_mat.albedo_texture = load("res://assets/textures/grass_tuft.png")
+		_grass_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		_grass_mat.alpha_scissor_threshold = 0.5
+		_grass_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_grass_mat.roughness = 1.0
+		for i in n:
+			var tall := (_grass_size[i].y * 0.9 + 0.3) if i % 3 != 0 else 0.001
+			_grass_at[i].y += _grass_size[i].y * 0.5 - 0.12
+			_grass_size[i] = Vector3(tall * _rng.randf_range(0.85, 1.25), tall, 1.0)
+			var v := _rng.randf_range(1.0, 1.25)
+			_grass_mm.set_instance_color(i, Color(v * 0.95, v, v * 0.85))
 	var field := MultiMeshInstance3D.new()
 	field.name = "Grass"
 	field.multimesh = _grass_mm

@@ -1,0 +1,26 @@
+{
+ "made": "2026-12-14",
+ "concept": {
+  "service": "FLUX (api.bfl.ai)",
+  "endpoint": "/v1/flux-2-pro",
+  "prompt": "A small open-fronted wooden lean-to shed with a slanted plank roof and two shelves holding brass oil cans. Stylised hand-painted 3D game asset: soft rounded chunky forms, hand-painted brushy textures with painted stone, wood and slate detail, muted earthy storybook palette, single object centred and fully visible, three-quarter view from above, soft even studio lighting, plain light grey background, no ground, no ground shadow, no text.",
+  "width": 1024,
+  "height": 1024,
+  "output_format": "png",
+  "seed": 5
+ },
+ "model": {
+  "service": "Meshy (api.meshy.ai)",
+  "endpoint": "/openapi/v2/image-to-3d",
+  "input": "concept.png",
+  "ai_model": "latest",
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "texture_resolution": "2k",
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 20000,
+  "task_id": "01a27815-f410-7446-874c-ce0b599527fa"
+ },
+ "note": "source.glb is what the service returned, unedited. art/blender/generated.py turns it into the game's model."
+}

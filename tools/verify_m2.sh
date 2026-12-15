@@ -151,7 +151,10 @@ echo "AC2 — sky tint progresses LOW->HIGH and reads as time passing"
 echo "=============================================================="
 launch m2_sky --couch-both --world=SKY001 >/dev/null
 await_world_live "$OUT/m2_sky.log"
-sleep 2
+# Wait until the sky is actually reporting (the painted island loads slower),
+# so the first tide change is not sent to a scene that is not up yet.
+for _i in $(seq 1 40); do grep -q "\[sky\] ambient" "$OUT/m2_sky.log" 2>/dev/null && break; sleep 0.5; done
+sleep 5   # the painted stand-ins load just after entry and stall the client ~3 s
 for T in 0.00 0.06 0.12 0.19 0.25 0.31 0.37 0.44 0.50; do
   set_tide SKY001 "$T" >/dev/null
   sleep 1.5
@@ -282,7 +285,10 @@ echo "AC4 — with no keepers connected, server tide t does not advance"
 echo "=============================================================="
 launch m2_idle --slot=keeper_a --world=IDLE01 >/dev/null
 await_world_live "$OUT/m2_idle.log"
-sleep 2
+# Wait for a tide reading, not for a fixed time: the painted island (2026-12-15)
+# loads slower, and a client stopped before its first HEARTBEAT leaves nothing
+# to compare against.
+for _i in $(seq 1 40); do grep -q "HEARTBEAT" "$OUT/m2_idle.log" 2>/dev/null && break; sleep 0.5; done
 kill_all
 echo "        (no keepers connected for 30s...)"
 sleep 30

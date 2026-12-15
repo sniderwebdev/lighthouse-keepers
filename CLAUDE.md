@@ -65,18 +65,24 @@ The move to 3D changes none of this: no camera stick, no aiming, no cursor.
   equivalent of 16px at 1080p; button glyphs come from one glyph helper so they
   can be re-skinned per platform later; no OS dialogs, no file pickers.
 
-## Rendering & art law (rewritten 2026-12-10 — 3D)
+## Rendering & art law (3D since 2026-12-10; hand-painted look since 2026-12-15)
 
 - **The world is 3D.** `Node3D` scenes, a fixed **orthographic top-down 3/4
   camera looking north**, no player camera control. Gameplay happens on the
   ground plane; a keeper's position on the wire is still two numbers.
-- **The look is DESIGN.md §6:** faceted low-poly, flat materials, real lights
-  and soft shadows, and a dark ink outline (#1f1b29) on **characters only**.
-  Reference renders live in `design/lookdev/`. Do not outline scenery.
-- **Sea, sky and weather are the realistic register (DESIGN.md §6a).** Models
-  stay faceted; water, rain, mist and light behave like the real thing. They
-  are built from shaders and noise made in code — still no photo textures — and
-  what is DRAWN is presentation only: which weather it is comes from
+- **The look is DESIGN.md §6 (v4, author 2026-12-15): one hand-painted
+  storybook picture.** Painted ground, painted generated buildings, props and
+  furniture, an ink line on **everything** (a screen pass; characters keep
+  their own heavier outline), a painted sea, paper over the page. Reference
+  captures live in `design/lookdev/painted/`. Nothing on screen is a flat
+  untextured colour unless it is a light, the sea, the sky or the UI.
+- **The odd-one-out test.** Before calling any new visible thing done, capture
+  it in the running game beside the cottage and a keeper. If it reads as a
+  different style, or its size is wrong against a keeper (doors a keeper fits,
+  waist-high crates), it is not done.
+- **Sea, sky and weather behave like the real thing (DESIGN.md §6a)** and are
+  drawn in the painted hand. They are built from shaders and noise made in
+  code, and what is DRAWN is presentation only: which weather it is comes from
   `WorldState.weather` (server-owned, like the tide), and every rule the
   weather has (the gale's surge, what rain and gales restock) lives in
   `match_handler.ts`. Nothing drawn decides anything. The weather adds no `Light3D`.
@@ -87,27 +93,33 @@ The move to 3D changes none of this: no camera stick, no aiming, no cursor.
   GPU on the same Mac about one run in eight (5 of 40 runs with it, 0 of 30
   without, 2026-12-12) — with or without shadows, with or without any vertex
   work. Custom shaders are for the transparent register (sea, mist, rain,
-  beam, glass). Solid things that move are moved from code: transforms,
+  beam, glass) and for screen passes drawn as transparent sheets (the ink
+  pass, the paper). Solid things that move are moved from code: transforms,
   `MultiMesh` instances, ordinary materials.
-- **Palette is locked — as material colours.** Every material's base colour
-  comes from the ramps in `DESIGN.md` §6. No photo textures (generated models
-  excepted — §6b). Screen pixels are
-  lit, so they are not expected to be on-ramp; materials are.
+- **The palette is the key, not a pixel check.** Lights, sea, sky, UI and any
+  remaining flat material take their colour from the ramps in `DESIGN.md` §6.
+  Painted textures and generated models are asked for in that family (muted,
+  earthy; cool world, warm people) but are images and are not held to exact
+  hexes. The 2D UI art still is.
 - **The warm/cool law applies to lights.** Every light source is warm and means
   something (lamp, lantern, window, hearth, story object). At most three per
   scene besides the sky. Never add a warm light for decoration.
 - **The sky is the tide UI.** Sun/moon, ambient and sea tint are derived from
   `WorldState.tide` via the dusk ramp, and the water plane rises with it — do
   not build a separate tide meter.
-- **Generated models are allowed, by recipe (DESIGN.md §6b, author
-  2026-12-12).** A living thing or a storied prop may be generated (concept
-  image → 3D service) and used as delivered, texture included. Its recipe —
+- **Generated models and textures, by recipe (DESIGN.md §6b, author
+  2026-12-12, widened 2026-12-15).** Characters, buildings, props, furniture
+  and the painted textures are generated (concept image → 3D service) and
+  used as delivered, texture included. New ones reuse the shared style line
+  in the existing recipes so they match. Its recipe —
   concept image, prompts and settings, the service's unedited file — is
   committed under `art/generated/<name>/`, and `art/blender/generated.py` is
   the only thing that turns it into `godot/assets/models/<name>.glb`. Never
   hand-edit one; change the recipe. Prompts sent to a service describe the
   model only — nothing about the author or the project. API keys are read from
   the author's own file at call time and never enter the repo or a log.
+- **Painted textures come from `art/painted/`** (`bake_ground.py`,
+  `textures.py`, sources and prompts in `src/`); never hand-save one.
 - **Everything else comes from scripts.** Every other model is produced by a Blender Python
   script under `art/blender/` and exported to glTF. A model that exists only as
   a hand-saved file is not in the repo. Animation is by rig or by code, never by

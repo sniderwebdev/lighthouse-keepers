@@ -26,6 +26,237 @@ func _ready() -> void:
 	_tide.phase_changed.connect(_say_flood_line)
 	_budget_lights.call_deferred()
 	_show_slip.call_deferred()
+	if PaintedLook.on():
+		_painted_look.call_deferred()
+
+## The hand-painted look (DESIGN §6) — one painted ground, generated
+## buildings and props, painted textures on what is left, an ink line on
+## everything, a closer camera.
+const PAINT_SWAPS := {
+	"tower": ["painted_tower", 0.0, 1.32, -1.1], "cottage": ["painted_cottage", 0.0, 1.45, -0.8],
+	"driftwood": ["painted_driftwood", 0.55], "kelp": ["painted_kelp", 1.2],
+	"rock_a": ["painted_rock", 1.25], "rock_b": ["painted_rock", 1.25], "rock_c": ["painted_rock", 1.25],
+	"crate": ["painted_crate", 0.82], "heavy_crate": ["painted_crate", 0.9], "oil_store": ["painted_store", 1.1],
+	"sea_chest": ["painted_chest", 1.05], "skiff": ["painted_skiff", 1.0],
+	"wreck": ["painted_wreck", 1.0], "tide_pool": ["painted_tidepool", 1.15],
+}
+var _paint_mats := {}
+
+const PAINT_KEEP := ["fish", "hull_old", "hull_keel", "hull_planked", "hull_pitched", "hull_oared"]
+
+func _local_box(root: Node3D, swapping := false) -> AABB:
+	var box := AABB()
+	var first := true
+	var inv := root.global_transform.affine_inverse()
+	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		if m.mesh == null or (swapping and PAINT_KEEP.has(String(m.name))):
+			continue
+		var b: AABB = (inv * m.global_transform) * m.get_aabb()
+		box = b if first else box.merge(b)
+		first = false
+	return box
+
+func _paint_mat(tex: String, tint: Color, world: bool) -> StandardMaterial3D:
+	var key := "%s %s %s" % [tex, tint, world]
+	if not _paint_mats.has(key):
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/textures/%s.jpg" % tex)
+		m.albedo_color = tint
+		m.roughness = 1.0
+		m.uv1_triplanar = true
+		m.uv1_world_triplanar = world
+		m.uv1_scale = Vector3(0.45, 0.45, 0.45)
+		_paint_mats[key] = m
+	return _paint_mats[key]
+
+func _painted_look() -> void:
+	var ground := find_child("ground", true, false) as MeshInstance3D
+	if ground != null:
+		var m := StandardMaterial3D.new()
+		m.albedo_texture = load("res://assets/textures/ground_painted.jpg")
+		m.roughness = 1.0
+		ground.material_override = m
+	var done: Array[Node] = []
+	# 1. models that have a painted twin
+	for node: Node3D in find_children("*", "Node3D", true, false):
+		var key := node.scene_file_path.get_file().get_basename()
+		if not node.scene_file_path.begins_with("res://assets/models/") or not PAINT_SWAPS.has(key):
+			continue
+		var scene := load("res://assets/models/%s.glb" % PAINT_SWAPS[key][0]) as PackedScene
+		if scene == null:
+			continue
+		var box := _local_box(node, true)
+		for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+			mi.visible = mi.owner == null or PAINT_KEEP.has(String(mi.name))   # what the model brought goes; what the game built (the beam) stays
+		var made := scene.instantiate() as Node3D
+		node.add_child(made)
+		var fit := float(PAINT_SWAPS[key][1])
+		if fit > 0.0:
+			made.scale = Vector3.ONE * maxf(box.size.x, box.size.z) * fit
+			made.position = Vector3(box.get_center().x, box.position.y, box.get_center().z)
+			if key in ["rock_a", "rock_b", "rock_c", "kelp", "driftwood"]:
+				made.rotation.y = fmod(absf(node.global_position.x * 7.3 + node.global_position.z * 3.1), TAU)
+			elif box.size.z > box.size.x:
+				made.rotation.y = PI * 0.5 + float(OS.get_environment("LK_FLIP")) * PI     # long things lie the way the old one lay
+		else:
+			made.scale = Vector3.ONE * float(PAINT_SWAPS[key][2])      # buildings sized to the keepers: a door a keeper fits
+			made.position.z = float(PAINT_SWAPS[key][3])
+		done.append(made)
+		done.append(node)
+	# 2. the pier, in sections
+	var pier := get_node_or_null("Pier") as Node3D
+	var section := load("res://assets/models/painted_jetty.glb") as PackedScene
+	if pier != null and section != null:
+		var box := _local_box(pier)
+		for mi: MeshInstance3D in pier.find_children("*", "MeshInstance3D", true, false):
+			mi.visible = false
+		var probe := section.instantiate() as Node3D
+		pier.add_child(probe)
+		var sb := _local_box(probe)
+		probe.queue_free()
+		var wide := 2.1 / sb.size.x
+		var n := int(round(box.size.z / (sb.size.z * wide)))
+		var each := box.size.z / float(n)
+		for i in n:
+			var s := section.instantiate() as Node3D
+			pier.add_child(s)
+			s.scale = Vector3(wide, wide * 1.7, each / sb.size.z * 1.03)
+			s.rotation.y = PI if i % 2 == 1 else 0.0
+			s.position = Vector3(box.get_center().x, box.end.y + 0.5 - sb.size.y * wide * 1.7, box.position.z + (float(i) + 0.5) * each)
+			done.append(s)
+		done.append(pier)
+	# 2b. Elio's slip, in sections laid on the ground; the hull on it stays the game's
+	var slip := get_node_or_null("Slip") as Node3D
+	var cradle := load("res://assets/models/painted_slipway.glb") as PackedScene
+	if slip != null and cradle != null:
+		var box := _local_box(slip, true)
+		for mi: MeshInstance3D in slip.find_children("*", "MeshInstance3D", true, false):
+			if not PAINT_KEEP.has(String(mi.name)):
+				mi.visible = false
+		var probe := cradle.instantiate() as Node3D
+		slip.add_child(probe)
+		var sb := _local_box(probe)
+		probe.queue_free()
+		var along_z := box.size.z >= box.size.x
+		var length := maxf(box.size.x, box.size.z)
+		var k := 2.7 / sb.size.x            # a cradle a little wider than the boat, not the old slab's full width
+		var n := maxi(1, int(round(length / (sb.size.z * k))))
+		var each := length / float(n)
+		print("[painted] slip box %s, %d sections of %.2f m, k %.2f" % [box, n, each, k])
+		for i in n:
+			var s := cradle.instantiate() as Node3D
+			slip.add_child(s)
+			s.scale = Vector3(k, k * 0.7, each / sb.size.z)
+			var d := -length * 0.5 + (float(i) + 0.5) * each
+			var c := box.get_center()
+			s.position = Vector3(c.x, 0.0, c.z + d) if along_z else Vector3(c.x + d, 0.0, c.z)
+			s.rotation.y = (0.0 if along_z else PI * 0.5) + (PI if i % 2 == 1 else 0.0)
+			var g := s.global_position
+			s.global_position.y = ground_y(g.x, g.z) - 0.05
+			done.append(s)
+		done.append(slip)
+	# 3. the fence by the bank
+	var rail := load("res://assets/models/painted_fence.glb") as PackedScene
+	if rail != null:
+		for k in 4:
+			var a := Vector2(33.0 + 2 * k * 1.1, 12.2 + 0.5 * sin(2 * k * 0.8))
+			var b := Vector2(33.0 + (2 * k + 2) * 1.1, 12.2 + 0.5 * sin((2 * k + 2) * 0.8))
+			var f := rail.instantiate() as Node3D
+			add_child(f)
+			var mid := (a + b) * 0.5
+			f.position = Vector3(mid.x, ground_y(mid.x, mid.y), mid.y)
+			f.rotation.y = -atan2(b.y - a.y, b.x - a.x)
+			f.scale = Vector3(2.3, 1.55, 1.7)
+			done.append(f)
+	# 4. everything still made of flat colour gets painted wood or painted stone
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		if mi == ground or mi.mesh == null or not mi.is_visible_in_tree() or mi.material_override != null:
+			continue
+		var skip := false
+		for d in done:
+			if d == mi or d.is_ancestor_of(mi):
+				skip = d.scene_file_path.contains("painted_")
+				if skip:
+					break
+		if skip:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var mat := mi.get_active_material(i) as StandardMaterial3D
+			if mat == null or mat.albedo_texture != null or mat.emission_enabled or mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				continue
+			var c := mat.albedo_color
+			var world := mi.name == "decor"
+			if c.s > 0.42 and not (c.v < 0.45 and c.h > 0.62 and c.h < 0.85):
+				continue                                   # a real colour: red, brass, sea, leaf
+			if c.v > 0.7:
+				mi.set_surface_override_material(i, _paint_mat("wood_painted", Color(1.75, 1.65, 1.5), world))
+			elif world or (c.v > 0.36 and c.v <= 0.7):
+				mi.set_surface_override_material(i, _paint_mat("rock_painted", Color(1.0, 1.0, 1.0).lerp(c, 0.25) * (0.75 + c.v), world))
+			else:
+				mi.set_surface_override_material(i, _paint_mat("wood_painted", Color(0.95, 0.9, 0.88), world))
+	for mi: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		for mat in [mi.material_override, mi.get_active_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null]:
+			var shaded := mat as ShaderMaterial
+			if shaded != null and shaded.shader != null and shaded.shader.resource_path.ends_with("sea.gdshader"):
+				shaded.set_shader_parameter("painted", 1.0)
+	var crab := get_node_or_null("Crab") as Node3D
+	if crab != null:
+		crab.scale = Vector3.ONE * 0.75
+	_window_light.position = Vector3(36.5, ground_y(36.5, 8.8) + 1.5, 8.8)
+	_window_light.omni_range = 5.5
+	_window_light.light_energy = 4.0
+	var pane := MeshInstance3D.new()                     # the lit glass itself
+	var pq := QuadMesh.new()
+	pq.size = Vector2(0.62, 0.56)
+	pane.mesh = pq
+	var glow := StandardMaterial3D.new()
+	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	glow.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	glow.albedo_color = Color(1.0, 0.72, 0.3) * 1.1
+	pane.material_override = glow
+	add_child(pane)
+	pane.position = Vector3(37.5 - 0.94, ground_y(36.5, 7.0) + 2.3, 8.02)
+	# the buildings grew: so do the walls you bump into, and the lamp climbs with its tower
+	var wt := get_node_or_null("Walls/Tower") as CollisionShape3D
+	if wt != null:
+		(wt.shape as CylinderShape3D).radius = 3.0
+		wt.position.z -= 1.1
+	var wc := get_node_or_null("Walls/Cottage") as CollisionShape3D
+	if wc != null:
+		(wc.shape as BoxShape3D).size = Vector3(5.0, 8, 4.5)
+		wc.position.z -= 0.8
+	for l: Node3D in _tower.find_children("*", "Light3D", true, false):
+		l.position += Vector3(0, 0.75, -1.1)
+	var lamp := _tower.find_child("lamp", true, false) as MeshInstance3D
+	if lamp != null:
+		lamp.visible = true
+		lamp.material_override = null
+		lamp.position += Vector3(0, 0.55, -1.1)
+		lamp.scale = Vector3.ONE * 0.82
+	var page := CanvasLayer.new()
+	page.layer = 0
+	var sheet := ColorRect.new()
+	sheet.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pm := ShaderMaterial.new()
+	pm.shader = load("res://game3d/paper.gdshader")
+	sheet.material = pm
+	page.add_child(sheet)
+	add_child(page)
+	var cam := get_viewport().get_camera_3d()
+	if cam != null:
+		cam.set("near_size", 10.5)
+		cam.set("far_size", 27.0)  # both keepers stay framed when they split up (M1)
+		var quad := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(2, 2)
+		quad.mesh = qm
+		var sm := ShaderMaterial.new()
+		sm.shader = load("res://game3d/ink_pass.gdshader")
+		quad.material_override = sm
+		quad.extra_cull_margin = 16384.0
+		quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cam.add_child(quad)
 
 func _on_flag_changed(_flag: String, _value: bool) -> void:
 	_budget_lights.call_deferred()

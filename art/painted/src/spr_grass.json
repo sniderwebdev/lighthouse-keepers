@@ -1,0 +1,9 @@
+{
+ "service": "FLUX (api.bfl.ai)",
+ "endpoint": "/v1/flux-2-pro",
+ "prompt": "Six separate small tufts of coastal grass arranged in a 3 by 2 grid, each tuft a clump of curved blades seen from the side, moss green and olive with darker bases, hand-painted gouache with a dark ink outline, on a perfectly flat pure magenta background, no shadows, no ground, no text.",
+ "width": 1024,
+ "height": 1024,
+ "output_format": "png",
+ "seed": 5
+}

@@ -1,0 +1,9 @@
+{
+ "service": "FLUX (api.bfl.ai)",
+ "endpoint": "/v1/flux-2-pro",
+ "prompt": "Wet dark beach sand, plum-grey with faint ripple marks and a subtle sheen. Seamless tileable hand-painted game ground texture seen from directly above, flat even lighting, no shadows, no objects, no horizon, soft brushy gouache strokes, low contrast, muted colours, fills the whole frame.",
+ "width": 1024,
+ "height": 1024,
+ "output_format": "png",
+ "seed": 5
+}

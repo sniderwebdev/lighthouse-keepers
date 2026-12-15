@@ -1,4 +1,4 @@
-# STATUS.md — handoff, 2026-12-11
+# STATUS.md — handoff, 2026-12-15
 
 Every claim below carries its provenance, per `CLAUDE.md` § "STATUS.md
 provenance":
@@ -9,6 +9,40 @@ provenance":
 
 Toolchain: Godot 4.6.3.stable.official, Nakama 3.21.1, Docker Compose,
 Blender 4.5.16 LTS (headless). `[VERIFIED 2026-12-10]`
+
+- **The look is hand-painted (2026-12-14/15) — DESIGN.md §6 is v4.** The
+  author on the faceted build: "this looks so silly … Things don't match
+  visually, the ground is completely mismatched". Shown two directions he
+  chose A (stay 3D, one hand-painted storybook picture), asked for three
+  iterations with scale as his worry, then: "Yes adopt it and continue".
+  - What changed: one baked painted ground; 18 generated painted models
+    (cottage, tower, jetty, oil store, crate, driftwood, kelp, rock, fence,
+    sea chest, skiff, slipway, wreck, hearth, bed, stove, workbench, tide
+    pool) by recipe under `art/generated/painted_*/`; painted textures from
+    `art/painted/`; an ink line on everything (screen pass); a painted sea;
+    paper vignette; buildings resized to the keepers; a closer camera
+    (10.5 m, pulling back to 27 m).
+  - It is the default. `LK_LOOK=flat` is the old look, kept only as a way back.
+  - How it is wired: the painted models are **stand-ins fitted at run time**
+    over the old scripted parts (`godot/game3d/painted_look.gd`), which stay
+    hidden so the game's show/hide logic is untouched. Folding them into the
+    scenes is owed (DESIGN §6b).
+  - Rebuild proof `[VERIFIED 2026-12-15]`: textures rebuilt from
+    `art/painted/` are byte-identical; all 18 models rebuilt from their
+    recipes at identical sizes.
+  - **Regression with the look on `[VERIFIED 2026-12-15]`:** art check 6/6;
+    M0 9, M1 10, M2 16, M3 15, M4 20, M5 13, M6 24, M7 18, M9 19, M10 14,
+    drop-in 13, M12 15, M13 18, M14 16, M15 21, M15-act1 26, Act 1 in 3D 15,
+    M16 43, storm night 25, M17 26, M18 18 — all 0 failures on their last
+    run. M1 and M2 failed first and were fixed (below). **M8 not run at the
+    time of this entry; see §3.**
+  - M1: the first camera (far limit 20 m) lost a keeper off screen at 36 m
+    apart. A real fault; the far limit is back to 27 m.
+  - M2: two timing waits in `verify_m2.sh` were fixed sleeps that the
+    slower-loading painted island outran (the client was stopped, or sent a
+    tide change, before it was reporting). They now wait for the client's
+    first reading. The assertions are unchanged; per the provenance rule the
+    two checks were re-run after the edit and pass.
 
 ---
 
@@ -381,7 +415,7 @@ The author set a new direction (2026-12-10) and it is now law:
 - `PLAN.md` has the V3 ladder (M12–M16). `NEXT.md` is queue 2026-12-11.1,
   written by the lead in this session at the author's instruction.
 
-## 2. Git state `[VERIFIED 2026-12-11]`
+## 2. Git state `[VERIFIED 2026-12-15]`
 
 - **Branch:** `direction/3d-and-challenge`, pushed to `origin`.
 - **`main` is unchanged at `5db62d2`.** Merging is the author's call.
@@ -457,6 +491,15 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
   are untouched.
 
 ## 5. Known gaps — read before trusting anything
+
+- **Painted look, known faults (2026-12-15):** entering the island stalls
+  about 3 s while the stand-in models load (seen headless; the cause of the
+  M2 timing misses); the slip's sections repeat one rope coil and mallet and
+  the hull stages on it are still flat slabs; interior stairs, crank, board,
+  table and rug are old shapes with paint on; decorative beach tide pools are
+  flat; the pier is one section repeated; the lit lamp is cut off by the
+  closer camera; the sea test room and the feel room are not painted; scale
+  and camera distance are the lead's by-eye values, not a playtest's.
 
 - **No human has played the 3D room.** Everything about how it feels and
   whether it looks good enough is unproven. M12 AC8 and M8 AC5 are the same

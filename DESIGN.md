@@ -170,33 +170,63 @@ axes incidentally.
 
 ---
 
-## 6. Art direction spec **[v3 — rewritten 2026-12-10; replaces the pixel-art spec]**
+## 6. Art direction spec **[v4 — the hand-painted look; author, 2026-12-15; replaces the faceted low-poly spec]**
 
-Reference renders: `design/lookdev/` (throwaway Blender spike; the look, not the
-assets). The author chose this look from three rendered alternatives.
+Reference captures: `design/lookdev/painted/` (in-engine, from the three
+iterations the author steered). The author's complaint about v3, verbatim:
+"this looks so silly … Things don't match visually, the ground is completely
+mismatched as not cohesive." The target he named is the hand-drawn storybook
+look of cozy survival games; the answer he chose is to stay 3D and make every
+surface belong to one picture. He adopted it on 2026-12-15 ("Yes adopt it").
 
-**The look, in one line:** a faceted low-poly 3D world lit by real light sources,
-with a dark ink outline on characters only.
+**The look, in one line:** a small hand-painted storybook world in 3D — soft
+chunky forms, brushy painted surfaces, one ink line around everything, lit by
+real light.
 
-**World:** low-poly, flat-shaded, visible facets. Chunky, readable shapes over
-fine detail. No photo textures — colour comes from flat materials taken from the
-ramps below. Shadows are real and soft.
+**One picture, not three styles.** v3 failed because the ground, the scenery
+and the characters were three different registers in one frame. The test for
+any new thing is now: put it in a capture beside the cottage and a keeper. If
+it is the odd one out, it is not done.
 
-**Characters (keepers, the crab, every later neighbour):** the same faceted
-modelling, plus a dark outline (#1f1b29) so they read at gameplay size against
-any ground. Nothing else in the world is outlined. That exclusivity is the
-point: the line means "someone".
+**Ground:** one continuous painted surface (`ground_painted.jpg`, baked by
+`art/painted/bake_ground.py` from four painted tiles). Grass, dry sand, wet
+sand and rock blend softly into each other along the same shore function the
+terrain and the tide use; the bank, the worn path and the wrack lines are
+painted in. No facets, no patchwork.
 
-### 6a. The environment is the realistic thing **[v3.1 — author, 2026-12-11]**
+**Buildings, props, furniture, characters:** generated in one painted style
+(§6b) — rounded, chunky, with painted stone, wood and slate detail. Anything
+still modelled by script (the terrain, the interior shells, small pebbles,
+game-state parts such as the stairs and the hull on the slip) wears the
+painted wood or painted stone texture, never a flat colour.
+
+**The ink line is on everything.** A dark line (#1f1b29-ish, drawn as a
+screen pass from depth and surface direction) runs round every form — the
+storybook's drawn edge. v3 kept the line for characters only; that rule is
+retired. Characters keep their own heavier outline on top, so "someone" still
+reads first.
+
+**Scale is set by the keepers.** A keeper fits through every door with about a
+quarter of their height to spare; a crate is waist-high; a fence is hip-high;
+a bed is a bed. A model that breaks this is resized, not excused.
+
+**Sea:** painted too — flat bands of teal with drawn foam lines along the
+shore and on the crests. It still moves, shoals, breaks and rises with the
+tide exactly as §6a describes; what changed is how it is drawn, not what it
+does.
+
+**The page:** a soft vignette and paper grain over the picture.
+
+### 6a. The weather behaves like the real thing **[v3.1 — author, 2026-12-11; drawing revised by v4]**
 
 "I want it to look really realistic, especially the waves in the ocean smashing
 against the shore … rain, fog, all kinds of different weather types. These need
 to feel extremely immersive."
 
-So the look has two registers, on purpose. **What was built is faceted and
-simple** — the tower, the cottage, the rocks, the two of you. **What was not
-built — sea, sky, air, weather — behaves like the real thing.** The contrast is
-the point: a small hand-made place with real weather happening to it.
+So the sea, the sky, the air and the weather **behave** like the real thing —
+a small hand-made place with real weather happening to it. Under v4 they are
+*drawn* in the same painted hand as everything else (flat water bands, drawn
+foam); the behaviour below is unchanged.
 
 - **The sea** shoals: open swell dies over the shallows and stands up again as
   breakers that travel inland along the shore's own shape, run up the sand as
@@ -213,12 +243,11 @@ the point: a small hand-made place with real weather happening to it.
   the pier, and lightning: the sky's own light, briefly, from everywhere.
 - **Every weather is heard**, outdoors and — through the roof — indoors.
 
-The rules that do not bend for it: no photo textures (every pattern is made by
-noise, in code); the palette still supplies every colour the sea and sky start
-from; the weather adds **no light** (three warm lights, still); and it is
+The rules that do not bend for it: every weather pattern is made by noise, in
+code; the palette still supplies every colour the sea and sky start from; the weather adds **no light** (three warm lights, still); and it is
 presentation only — the tide's real reach is still the server's line.
 
-### 6b. Generated models **[v3.2 — author, 2026-12-12]**
+### 6b. Generated models **[v3.2 — author, 2026-12-12; widened by v4]**
 
 Some shapes are beyond what a modelling script draws well: living things, and
 things with a history (a wreck, a bell, a chest). Those may be **generated** —
@@ -237,15 +266,33 @@ What this changes, and only for generated models:
   and settings (`recipe.json`) and the file the service returned, unedited;
   `art/blender/generated.py` is the one script that stands it in the game.
 
-What it does not change: characters still carry the ink outline and nothing
-else does; the warm/cool law; three warm lights; terrain, buildings and
-anything tied to collision or the tide stay scripted; sea, sky and weather
-stay shaders. A generated model is never hand-edited — change the recipe.
+**Widened by v4 (2026-12-15):** buildings, props and furniture are generated
+too, all from one shared style line in the concept prompt (soft rounded chunky
+forms, hand-painted brushy textures, muted earthy storybook palette) so they
+match each other. The painted textures (ground tiles, wood, stone, grass
+tuft) are generated images as well; their prompts and sources live in
+`art/painted/src/`, and the scripts beside them are the only way they reach
+the game.
+
+What it does not change: the warm/cool law; three warm lights; the terrain and
+anything that decides collision or the tide stay scripted; sea, sky and
+weather stay shaders. A generated model is never hand-edited — change the
+recipe.
+
+**How a generated prop stands in the game today (and what is owed):** each
+`painted_<name>.glb` stands in, at run time, for the scripted model whose
+place and footprint it takes (`PaintedLook`, `island_3d.gd`). That kept every
+gameplay position, collision and test marker where it was while the look
+changed. Folding the painted models into the scenes themselves and deleting
+the scripted geometry they cover is owed work, not done.
 
 **Camera:** fixed top-down 3/4, orthographic, looking north. No player camera
-control. Gameplay framing puts a keeper at roughly 6–7% of screen height.
+control. Under v4 the camera sits closer: a keeper is roughly 12–14% of screen
+height when the two are together (frame 10.5 m tall), and it pulls back to
+27 m when they separate (20 m lost a keeper off screen; M1). A feel value set from captures, not yet from a
+playtest.
 
-**Palette (the locked ramps — now material colours, not pixel values):**
+**Palette (the ramps — under v4 the key for light, sea, sky, UI and concept prompts; painted textures are not held to exact hexes):**
 
 | Ramp | Steps |
 |------|-------|
@@ -259,9 +306,10 @@ control. Gameplay framing puts a keeper at roughly 6–7% of screen height.
 | Life greens | #2f4a38, #3d5f4c |
 | Creature corals | #d2603f, #cf6f57, #e88a6a |
 
-Every material's base colour is a ramp colour. What lands on screen is that
-colour *under light*, so screen pixels are no longer expected to be on-ramp —
-the old "no off-ramp hexes" check applies to materials, not to screenshots.
+Lights, the sea, the sky, the UI and every remaining flat material take their
+colour from a ramp. Painted textures and generated models are asked for in
+these colours' family (muted, earthy, cool world / warm people) but are images,
+so no exact-hex check applies to them. The 2D UI art is still checked.
 
 **The warm/cool law (unchanged, and now physical):** cool ramps belong to the
 world; warm ramps belong to people, story, and safety. Every **light source** in
@@ -282,12 +330,12 @@ itself is now visible too — a water plane that actually rises over the sand.
 shape — A: sou'wester brim, yellow coat, lantern arm. B: hair bun, scarf tail,
 red coat. (Customization at new-game: she picks hers first.)
 
-**Asset pipeline:** models are built in Blender 4.5 LTS by script
-(`art/blender/`, reproducible, no hand-saved .blend as the only source),
-exported as glTF into `godot/assets/models/`. Meshy or any other generator may
-be used for *reference* only.
+**Asset pipeline:** every model and texture is rebuilt by `tools/build_models.sh`
+and the two scripts in `art/painted/` from sources in the repo — a Blender
+script (`art/blender/`), or a recorded recipe (`art/generated/<name>/`,
+`art/painted/src/`). Nothing is a hand-saved file.
 
-**Retired by v3:** the 4px pixel grid, the dither law, "no rotation on sprites",
+**Retired by v4:** faceted flat-shaded models, flat palette-colour materials on scenery, the outline on characters only, the far camera. **Retired by v3:** the 4px pixel grid, the dither law, "no rotation on sprites",
 sprite sheets and frame grids. The five UI mocks are NOT retired — UI stays flat,
 hard-edged and on-palette exactly as `design/UI_BRIEF.md` says.
 

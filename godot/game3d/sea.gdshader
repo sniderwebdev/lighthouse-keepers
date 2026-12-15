@@ -36,6 +36,7 @@ uniform vec3 foam_color : source_color = vec3(0.93, 0.89, 0.82);
 uniform vec3 sky_color : source_color = vec3(0.5, 0.4, 0.5);
 uniform float sky_energy = 1.0;
 uniform float caustics = 0.6;
+uniform float painted = 0.0;        // SPIKE: flat painted bands and drawn foam lines
 
 uniform sampler2D foam_noise : repeat_enable, filter_linear_mipmap;
 uniform sampler2D cell_noise : repeat_enable, filter_linear_mipmap;
@@ -204,6 +205,11 @@ void fragment() {
 	// Thin water in a standing crest lets light through; a trough is darker.
 	body *= 0.82 + clamp(h0 * 1.6, -0.25, 0.7);
 	body += shallow_color * 0.3 * clamp(h0 * 1.5, 0.0, 1.0);
+	if (painted > 0.5) {
+		float t = 1.0 - exp(-thick * 0.42);
+		float band = (smoothstep(0.10, 0.13, t) + smoothstep(0.34, 0.37, t) + smoothstep(0.62, 0.65, t)) / 3.0;
+		body = mix(shallow_color * 1.08, deep_color, band) * (0.94 + clamp(h0 * 0.5, -0.08, 0.14));
+	}
 
 	// Foam. The crest itself is solid white. What it leaves behind is dragged
 	// out into streaks along the way the water is going and eaten by holes as
@@ -230,6 +236,14 @@ void fragment() {
 	lace *= smoothstep(0.38, 0.7, cells * 0.9 + grain * 0.3) * 0.55;
 	float foam = clamp(max(max(crest_foam, trail), max(max(caps, lace), touch)), 0.0, 1.0);
 	foam = clamp(foam + clamp(length(rings), 0.0, 1.0) * 0.07, 0.0, 1.0);
+	if (painted > 0.5) {
+		float wob = 0.03 * sin(clock * 0.9 + p.x * 0.7 + p.y * 0.5);
+		float line1 = (1.0 - smoothstep(0.012 + wob * 0.2, 0.026 + wob * 0.2, thick)) * step(0.22, grain + 0.3 * sin(clock * 0.6 + p.x * 1.3 - p.y * 0.9));
+		float line2 = smoothstep(0.11 + wob, 0.125 + wob, thick) * (1.0 - smoothstep(0.165 + wob, 0.18 + wob, thick)) * step(0.45, grain);
+		float line3 = smoothstep(0.30 + wob, 0.315 + wob, thick) * (1.0 - smoothstep(0.335 + wob, 0.35 + wob, thick)) * step(0.6, cells);
+		float hard = step(0.5, max(max(crest_foam, trail), caps));
+		foam = clamp(max(max(line1, line2 * 0.9), max(line3 * 0.7, hard)), 0.0, 1.0);
+	}
 
 	// What it mirrors. Looking down you see into water more than off it, but
 	// the back of every wave tips toward the horizon and takes the sky's light
@@ -248,6 +262,11 @@ void fragment() {
 	ROUGHNESS = mix(mix(0.07, 0.22, max(chop, rain)), 0.95, foam);
 	SPECULAR = mix(0.55, 0.2, foam);
 	METALLIC = 0.0;
+	if (painted > 0.5) {
+		EMISSION *= 0.4;
+		ROUGHNESS = mix(0.75, 0.95, foam);
+		SPECULAR = 0.12;
+	}
 	// Said out loud so this is drawn after the solid world it looks through.
 	ALPHA = 1.0;
 }

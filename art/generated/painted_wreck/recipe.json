@@ -1,0 +1,26 @@
+{
+ "made": "2026-12-15",
+ "concept": {
+  "service": "FLUX (api.bfl.ai)",
+  "endpoint": "/v1/flux-2-pro",
+  "prompt": "The wreck of a small old wooden fishing boat stranded on a low dark sea rock: the hull split open and leaning to one side, bare curved ribs showing where planks are gone, a small square deckhouse with one round window still standing, a snapped mast, faded cream and dark red paint, green weed and barnacles along the waterline, a frayed rope hanging over the side. Stylised hand-painted 3D game asset: soft rounded chunky forms, hand-painted brushy textures with painted stone, wood and slate detail, muted earthy storybook palette, single object centred and fully visible, three-quarter view from above, soft even studio lighting, plain light grey background, no ground, no ground shadow, no text.",
+  "width": 1024,
+  "height": 1024,
+  "output_format": "png",
+  "seed": 5
+ },
+ "model": {
+  "service": "Meshy (api.meshy.ai)",
+  "endpoint": "/openapi/v2/image-to-3d",
+  "input": "concept.png",
+  "ai_model": "latest",
+  "should_texture": true,
+  "texture_model": "meshy-7",
+  "texture_resolution": "2k",
+  "should_remesh": true,
+  "topology": "triangle",
+  "target_polycount": 20000,
+  "task_id": "01a27a80-7c3a-76ed-8a24-06a4253598c1"
+ },
+ "note": "source.glb is what the service returned, unedited. art/blender/generated.py turns it into the game's model."
+}
