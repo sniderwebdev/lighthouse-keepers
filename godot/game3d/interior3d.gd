@@ -160,6 +160,12 @@ func _painted_look() -> void:
 		var h := PaintedLook.stand_in(model, [cold, lit], "painted_hearth", 1.0, deg_to_rad(float(OS.get_environment("TURN_HEARTH"))))
 		if h != null:
 			PaintedLook.ember(lit, h.global_position + Vector3(0, 0.45, 0.25), Vector2(0.7, 0.5))
+	for spec: Array in [["board", "painted_board", 1.0], ["stairs_broken", "painted_stairs_broken", 0.4], ["stairs_fixed", "painted_stairs", 0.4]]:
+		var state_part := model.find_child(String(spec[0]), true, false) as Node3D
+		if state_part != null:
+			var made := PaintedLook.stand_in_child(state_part, String(spec[1]), float(spec[2]), deg_to_rad(float(OS.get_environment("TURN_" + String(spec[0]).to_upper()))))
+			if made != null and String(spec[0]).begins_with("stairs"):
+				made.position.z -= 2.1    # up against the north-east wall, clear of the bed
 	PaintedLook.paint_leftovers(self)
 	PaintedLook.dress(self, _camera)
 	_camera.near_size = 9.0

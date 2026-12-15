@@ -492,11 +492,17 @@ slice 3). The M9 and M10 rows are from their re-run after a test fix.
 
 ## 5. Known gaps — read before trusting anything
 
+- **Painted tower board, stairs (broken and mended) and the four hull stages
+  on the slip (2026-12-15)** — seven more generated models, each shown and
+  hidden by the part it stands under. After them: art check 6/6, M13 18,
+  M5 13, M18 18, M15-act1 26, Act 1 in 3D 15, all 0 failures
+  `[VERIFIED 2026-12-15]`. Other suites not re-run after this change; the
+  binaries in `build/` are from `20d0a33` and predate it (M8 15/16 against
+  those, the failure being the human-playtest gate `[VERIFIED 2026-12-15]`).
 - **Painted look, known faults (2026-12-15):** entering the island stalls
   about 3 s while the stand-in models load (seen headless; the cause of the
-  M2 timing misses); the slip's sections repeat one rope coil and mallet and
-  the hull stages on it are still flat slabs; interior stairs, crank, board,
-  table and rug are old shapes with paint on; decorative beach tide pools are
+  M2 timing misses); the slip's sections repeat one rope coil and mallet;
+  the tower's crank frame and table are old shapes with paint on; decorative beach tide pools are
   flat; the pier is one section repeated; the lit lamp is cut off by the
   closer camera; the sea test room and the feel room are not painted; scale
   and camera distance are the lead's by-eye values, not a playtest's.

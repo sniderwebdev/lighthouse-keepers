@@ -155,6 +155,12 @@ func _painted_look() -> void:
 			s.global_position.y = ground_y(g.x, g.z) - 0.05
 			done.append(s)
 		done.append(slip)
+	# 2c. the hull on the slip, one painted model per stage, each under its own part
+	if slip != null:
+		for stage: Array in [["hull_old", "painted_hull_old"], ["hull_keel", "painted_hull_keel"], ["hull_planked", "painted_hull_planked"], ["hull_pitched", "painted_hull_pitched"], ["hull_oared", "painted_skiff"]]:
+			var hull := slip.find_child(String(stage[0]), true, false) as Node3D
+			if hull != null:
+				PaintedLook.stand_in_child(hull, String(stage[1]), 1.0, deg_to_rad(float(OS.get_environment("TURN_HULL"))))
 	# 3. the fence by the bank
 	var rail := load("res://assets/models/painted_fence.glb") as PackedScene
 	if rail != null:

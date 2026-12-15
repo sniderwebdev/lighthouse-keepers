@@ -66,6 +66,27 @@ static func stand_in(root: Node3D, parts: Array, model: String, fit: float, turn
 	made.set_meta("painted", true)
 	return made
 
+## The same, for a part the game shows and hides by state (stairs broken or
+## mended, the hull at each stage): the painted model goes UNDER the part, so
+## the part's own `visible` still decides whether it is seen.
+static func stand_in_child(part: Node3D, model: String, fit: float, turn := 0.0, lift := 0.0) -> Node3D:
+	var scene := load("res://assets/models/%s.glb" % model) as PackedScene
+	if scene == null or part == null:
+		return null
+	var box := box_of(part, [part])
+	var meshes: Array = part.find_children("*", "MeshInstance3D", true, false)
+	if part is MeshInstance3D:
+		meshes.append(part)
+	for m: MeshInstance3D in meshes:
+		m.layers = 0
+	var made := scene.instantiate() as Node3D
+	part.add_child(made)
+	made.scale = Vector3.ONE * maxf(box.size.x, box.size.z) * fit
+	made.position = Vector3(box.get_center().x, box.position.y + lift, box.get_center().z)
+	made.rotation.y = turn + (PI * 0.5 if box.size.z > box.size.x * 1.15 else 0.0)
+	made.set_meta("painted", true)
+	return made
+
 ## Everything still made of flat colour gets painted wood or painted stone.
 static func paint_leftovers(root: Node, floor_names: PackedStringArray = []) -> void:
 	for mi: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
